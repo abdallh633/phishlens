@@ -3,17 +3,23 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 from rich.console import Console, Group
 from rich.panel import Panel
+from rich.progress import BarColumn, MofNCompleteColumn, Progress, SpinnerColumn, TextColumn
 from rich.table import Table
 from rich.text import Text
 
 from phishlens import __version__
-from phishlens.detectors import run_all
-from phishlens.models import Finding, ParsedEmail, to_json, to_jsonable
+from phishlens.config import get_settings
+from phishlens.detectors import run_all, sort_findings
+from phishlens.detectors.intel_checks import intel_findings
+from phishlens.intel import IntelCache, build_providers, defang_ioc, enrich
+from phishlens.intel.enrich import DEFAULT_INTEL_WAIT, DEFAULT_MAX_LOOKUPS
+from phishlens.intel.virustotal import VirusTotal
+from phishlens.models import Finding, IntelResult, ParsedEmail, to_json, to_jsonable
 from phishlens.parser import PhishLensParseError, parse_email
 from phishlens.utils.defang import defang_email, defang_host, defang_ip, defang_text
 
@@ -42,6 +48,15 @@ _AUTH_STYLES = {
     "temperror": "magenta",
     "permerror": "magenta",
     "none": "dim",
+}
+
+_INTEL_STYLES = {
+    "malicious": "bold red",
+    "suspicious": "yellow",
+    "clean": "green",
+    "unknown": "dim",
+    "skipped": "dim italic",
+    "error": "magenta",
 }
 
 _SEVERITY_STYLES = {
@@ -237,18 +252,120 @@ def parse(
         render_parsed(email, _stdout())
 
 
+def render_intel(results: list[IntelResult]) -> Table:
+    table = Table(title=f"Threat intel ({len(results)} results)", title_justify="left")
+    table.add_column("IOC (defanged)", overflow="fold", ratio=3)
+    table.add_column("Type", no_wrap=True)
+    table.add_column("Origin", no_wrap=True)
+    table.add_column("Provider", no_wrap=True)
+    table.add_column("Status", no_wrap=True)
+    table.add_column("Detail", overflow="fold", ratio=2)
+    table.add_column("Cached", no_wrap=True)
+    for r in results:
+        table.add_row(
+            _t(defang_ioc(r.ioc)),
+            _t(r.ioc.type),
+            _t(r.ioc.origin),
+            _t(r.provider),
+            Text(r.status, style=_INTEL_STYLES.get(r.status, "")),
+            _t(defang_text(r.detail) if r.detail else None),
+            Text("yes" if r.cached else "no", style="dim"),
+        )
+    return table
+
+
+def _run_intel(
+    email: ParsedEmail,
+    findings: list[Finding],
+    *,
+    offline: bool,
+    use_vt: bool,
+    use_urlhaus: bool,
+    use_malwarebazaar: bool,
+    max_lookups: int,
+    intel_wait: float,
+    show_progress: bool,
+) -> tuple[list[IntelResult], list[str]]:
+    settings = get_settings()
+    notes: list[str] = []
+    providers = None
+    if not (offline or settings.offline):
+        providers = build_providers(
+            settings, use_vt=use_vt, use_urlhaus=use_urlhaus, use_malwarebazaar=use_malwarebazaar
+        )
+    kwargs: dict[str, Any] = {
+        "offline": offline,
+        "max_lookups": max_lookups,
+        "intel_wait": intel_wait,
+        "notes": notes,
+    }
+    if not show_progress or not providers:
+        return enrich(email, findings, settings, providers, **kwargs), notes
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        BarColumn(),
+        MofNCompleteColumn(),
+        console=_stderr(),
+        transient=True,
+    ) as bar:
+        task = bar.add_task("Intel lookups", total=None)
+
+        def on_progress(done: int, total: int, label: str) -> None:
+            bar.update(task, completed=done, total=total, description=f"Intel lookups: {label}")
+
+        results = enrich(email, findings, settings, providers, progress=on_progress, **kwargs)
+    return results, notes
+
+
 @app.command()
 def analyze(
     file: Annotated[Path, typer.Argument(help="Path to an .eml file.")],
     as_json: Annotated[
-        bool, typer.Option("--json", help="Print findings and the parsed email as JSON.")
+        bool, typer.Option("--json", help="Print findings, intel and the parsed email as JSON.")
     ] = False,
+    offline: Annotated[
+        bool, typer.Option("--offline", help="No network calls at all (skip threat intel).")
+    ] = False,
+    no_vt: Annotated[bool, typer.Option("--no-vt", help="Skip VirusTotal.")] = False,
+    no_urlhaus: Annotated[bool, typer.Option("--no-urlhaus", help="Skip URLhaus.")] = False,
+    no_malwarebazaar: Annotated[
+        bool, typer.Option("--no-malwarebazaar", help="Skip MalwareBazaar.")
+    ] = False,
+    max_lookups: Annotated[
+        int, typer.Option("--max-lookups", min=0, help="Max IOCs looked up per email.")
+    ] = DEFAULT_MAX_LOOKUPS,
+    intel_wait: Annotated[
+        float,
+        typer.Option("--intel-wait", min=0, help="Max seconds to wait for rate-limit tokens."),
+    ] = DEFAULT_INTEL_WAIT,
 ) -> None:
-    """Parse an .eml file and run every heuristic detector (intel/scoring come later)."""
+    """Parse an .eml file, run the heuristic detectors and enrich IOCs with threat intel."""
     email = _load(file)
     findings = run_all(email)
+    intel, notes = _run_intel(
+        email,
+        findings,
+        offline=offline,
+        use_vt=not no_vt,
+        use_urlhaus=not no_urlhaus,
+        use_malwarebazaar=not no_malwarebazaar,
+        max_lookups=max_lookups,
+        intel_wait=intel_wait,
+        show_progress=not as_json,
+    )
+    findings = sort_findings(findings + intel_findings(intel))
     if as_json:
-        typer.echo(to_json({"findings": to_jsonable(findings), "email": to_jsonable(email)}))
+        typer.echo(
+            to_json(
+                {
+                    "findings": to_jsonable(findings),
+                    "intel": to_jsonable(intel),
+                    "intel_notes": notes,
+                    "email": to_jsonable(email),
+                }
+            )
+        )
         return
     out = _stdout()
     out.print(render_summary(email))
@@ -256,7 +373,53 @@ def analyze(
         out.print(render_findings(findings))
     else:
         out.print(Text("No findings.", style="green"))
+    if intel:
+        out.print(render_intel(intel))
+    for note in dict.fromkeys(notes):
+        out.print(Text(note, style="yellow"))
     out.print(Text("Score: available in Phase 4", style="dim"))
+
+
+# ------------------------------------------------------------------ cache commands
+
+cache_app = typer.Typer(help="Inspect or clear the threat-intel cache.", no_args_is_help=True)
+app.add_typer(cache_app, name="cache")
+
+
+def _open_cache() -> IntelCache:
+    return IntelCache(get_settings().cache_dir / "intel.db")
+
+
+@cache_app.command("stats")
+def cache_stats() -> None:
+    """Cached intel entries per provider and today's VirusTotal budget."""
+    cache = _open_cache()
+    try:
+        stats = cache.stats()
+        used = cache.budget_used(VirusTotal.name)
+    finally:
+        cache.close()
+    out = _stdout()
+    table = Table(title="Intel cache", title_justify="left")
+    table.add_column("Provider")
+    table.add_column("Live entries", justify="right")
+    for provider, count in stats.items():
+        table.add_row(provider, str(count))
+    if not stats:
+        table.add_row(Text("(empty)", style="dim"), "0")
+    out.print(table)
+    out.print(f"VirusTotal daily budget: {used}/{VirusTotal.daily_limit} used today (UTC)")
+
+
+@cache_app.command("clear")
+def cache_clear() -> None:
+    """Delete every cached intel result (the daily quota record is kept)."""
+    cache = _open_cache()
+    try:
+        removed = cache.clear()
+    finally:
+        cache.close()
+    _stdout().print(f"Removed {removed} cached intel result(s).")
 
 
 if __name__ == "__main__":  # pragma: no cover

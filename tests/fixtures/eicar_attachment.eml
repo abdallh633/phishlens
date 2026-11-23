@@ -1,0 +1,21 @@
+From: Accounts <accounts@billing.example.net>
+To: victim@example.com
+Subject: Test file
+Date: Wed, 13 Nov 2024 09:30:00 +0000
+Message-ID: <eicar.com.txt@billing.example.net>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="MIX"
+
+--MIX
+Content-Type: text/plain; charset=utf-8
+
+Attached is the standard EICAR anti-virus test file (harmless).
+
+--MIX
+Content-Type: text/plain; name="eicar.com.txt"
+Content-Disposition: attachment; filename="eicar.com.txt"
+Content-Transfer-Encoding: base64
+
+WDVPIVAlQEFQWzRcUFpYNTQoUF4pN0NDKTd9JEVJQ0FSLVNUQU5EQVJELUFOVElWSVJVUy1URVNU
+LUZJTEUhJEgrSCo=
+--MIX--

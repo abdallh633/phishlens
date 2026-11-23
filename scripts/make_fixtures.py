@@ -107,6 +107,16 @@ Content-Transfer-Encoding: base64
 """.encode()
 
 
+def eicar() -> bytes:
+    """The 68-byte EICAR anti-virus *test* string (harmless by design, every AV flags it).
+
+    Built from pieces so this script itself is not mistaken for the test file.
+    SHA-256 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f.
+    """
+    parts = ["X5O!P%@AP[4\\PZX54(P^)7CC)7}$", "EICAR-STANDARD-", "ANTIVIRUS-TEST-FILE!$H+H*"]
+    return "".join(parts).encode("ascii")
+
+
 def flagged_zip() -> bytes:
     data = bytearray(plain_zip({"statement.txt": b"harmless placeholder text\n"}))
     # Set general-purpose bit 0 ("encrypted") in the local and central headers.
@@ -234,6 +244,15 @@ def main() -> None:
             "secure_docs.zip",
             "application/zip",
             flagged_zip(),
+        )
+    )
+    (FIXTURES / "eicar_attachment.eml").write_bytes(
+        attachment_email(
+            "Test file",
+            "Attached is the standard EICAR anti-virus test file (harmless).",
+            "eicar.com.txt",
+            "text/plain",
+            eicar(),
         )
     )
     print(f"wrote fixtures to {FIXTURES}")
