@@ -1,0 +1,53 @@
+Return-Path: <bounces+4471-ab12-victim=example.com@sendgrid.net>
+Authentication-Results: mx.example.net;
+       spf=pass (sender IP is 198.51.100.77) smtp.mailfrom=sendgrid.net;
+       dkim=pass header.d=contoso-outdoors.com header.s=s1;
+       dkim=pass header.d=sendgrid.net header.s=smtpapi;
+       dmarc=pass (p=QUARANTINE) header.from=contoso-outdoors.com
+Received: from mx.example.net (mx.example.net [192.168.10.5])
+        by mailstore.example.net with LMTP id q8;
+        Tue, 12 Nov 2024 15:00:04 +0000
+Received: from o1.ptr4471.sendgrid.net (o1.ptr4471.sendgrid.net [198.51.100.77])
+        by mx.example.net with ESMTPS id n2
+        for <victim@example.com>; Tue, 12 Nov 2024 15:00:02 +0000
+From: Contoso Outdoors <news@contoso-outdoors.com>
+To: victim@example.com
+Subject: Winter gear is here - up to 40% off jackets
+Date: Tue, 12 Nov 2024 15:00:00 +0000
+Message-ID: <winter-2024.4471@contoso-outdoors.com>
+List-Unsubscribe: <https://u4471.ct.sendgrid.net/asm/unsubscribe/?user_id=4471>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="NEWS"
+
+--NEWS
+Content-Type: text/plain; charset=utf-8
+
+Winter gear is here.
+
+Our new insulated jackets and trail boots just landed, and members save up to
+40% this week. Free shipping on orders over $50.
+
+Shop the sale: https://u4471.ct.sendgrid.net/ls/click?upn=aGVsbG8td2ludGVy
+Find a store: https://www.contoso-outdoors.com/stores
+
+You are receiving this because you signed up at contoso-outdoors.com.
+Unsubscribe: https://u4471.ct.sendgrid.net/asm/unsubscribe/?user_id=4471
+Contoso Outdoors, 100 Example Street, Springfield
+
+--NEWS
+Content-Type: text/html; charset=utf-8
+
+<html><body>
+<img src="https://u4471.ct.sendgrid.net/wf/open?upn=b3Blbi10cmFjaw" width="1" height="1" alt="">
+<p><a href="https://u4471.ct.sendgrid.net/ls/click?upn=dmlldy1icm93c2Vy">View in browser</a></p>
+<h1>Winter gear is here</h1>
+<p>Our new insulated jackets and trail boots just landed, and members save up to 40% this week.</p>
+<p><a href="https://u4471.ct.sendgrid.net/ls/click?upn=aGVsbG8td2ludGVy">Shop the sale</a></p>
+<p><img src="https://cdn.contoso-outdoors.com/img/jackets.jpg" alt="Jackets"></p>
+<p><a href="https://www.contoso-outdoors.com/stores">Find a store</a></p>
+<p style="font-size:11px">You are receiving this because you signed up at
+<a href="https://www.contoso-outdoors.com">contoso-outdoors.com</a>.
+<a href="https://u4471.ct.sendgrid.net/asm/unsubscribe/?user_id=4471">Unsubscribe</a></p>
+</body></html>
+
+--NEWS--

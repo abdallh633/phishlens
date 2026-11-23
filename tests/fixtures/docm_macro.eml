@@ -1,0 +1,28 @@
+From: Accounts <accounts@billing.example.net>
+To: victim@example.com
+Subject: Q3 report
+Date: Wed, 13 Nov 2024 09:30:00 +0000
+Message-ID: <report.docm@billing.example.net>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="MIX"
+
+--MIX
+Content-Type: text/plain; charset=utf-8
+
+Attached is the Q3 report. Enable editing to see the figures.
+
+--MIX
+Content-Type: application/vnd.ms-word.document.macroEnabled.12; name="report.docm"
+Content-Disposition: attachment; filename="report.docm"
+Content-Transfer-Encoding: base64
+
+UEsDBBQAAAAAAAAAYVnuR1hmHQAAAB0AAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbDw/eG1sIHZl
+cnNpb249IjEuMCI/PjxUeXBlcy8+UEsDBBQAAAAAAAAAYVlxtOj2OgAAADoAAAARAAAAd29yZC9k
+b2N1bWVudC54bWw8P3htbCB2ZXJzaW9uPSIxLjAiPz48ZG9jdW1lbnQ+UXVhcnRlcmx5IHJlcG9y
+dDwvZG9jdW1lbnQ+UEsDBBQAAAAAAAAAYVkSRiw2NwAAADcAAAATAAAAd29yZC92YmFQcm9qZWN0
+LmJpblBoaXNoTGVucyBkdW1teSB2YmFQcm9qZWN0LmJpbiAtIGNvbnRhaW5zIG5vIFZCQSBjb2Rl
+LgpQSwECFAAUAAAAAAAAAGFZ7kdYZh0AAAAdAAAAEwAAAAAAAAAAAAAAgAEAAAAAW0NvbnRlbnRf
+VHlwZXNdLnhtbFBLAQIUABQAAAAAAAAAYVlxtOj2OgAAADoAAAARAAAAAAAAAAAAAACAAU4AAAB3
+b3JkL2RvY3VtZW50LnhtbFBLAQIUABQAAAAAAAAAYVkSRiw2NwAAADcAAAATAAAAAAAAAAAAAACA
+AbcAAAB3b3JkL3ZiYVByb2plY3QuYmluUEsFBgAAAAADAAMAwQAAAB8BAAAAAA==
+--MIX--

@@ -1,0 +1,26 @@
+From: Accounts <accounts@billing.example.net>
+To: victim@example.com
+Subject: Shipment documents
+Date: Wed, 13 Nov 2024 09:30:00 +0000
+Message-ID: <shipment_docs.zip@billing.example.net>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="MIX"
+
+--MIX
+Content-Type: text/plain; charset=utf-8
+
+Your shipment documents are attached.
+
+--MIX
+Content-Type: application/zip; name="shipment_docs.zip"
+Content-Disposition: attachment; filename="shipment_docs.zip"
+Content-Transfer-Encoding: base64
+
+UEsDBBQAAAAAAAAAYVlRD+eCGgAAABoAAAAWAAAAc2hpcG1lbnRfbGFiZWwucGRmLnR4dGhhcm1s
+ZXNzIHBsYWNlaG9sZGVyIHRleHQKUEsDBBQAAAAAAAAAYVk+fP/ScwAAAHMAAAAQAAAAZG9jcy9p
+bnZvaWNlLmV4ZU1aAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAABQaGlzaExlbnMgaGFybWxlc3MgdGVzdCBieXRlcyAtIG5vdCBhbiBl
+eGVjdXRhYmxlLgpQSwECFAAUAAAAAAAAAGFZUQ/nghoAAAAaAAAAFgAAAAAAAAAAAAAAgAEAAAAA
+c2hpcG1lbnRfbGFiZWwucGRmLnR4dFBLAQIUABQAAAAAAAAAYVk+fP/ScwAAAHMAAAAQAAAAAAAA
+AAAAAACAAU4AAABkb2NzL2ludm9pY2UuZXhlUEsFBgAAAAACAAIAggAAAO8AAAAAAA==
+--MIX--

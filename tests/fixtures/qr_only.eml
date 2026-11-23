@@ -1,0 +1,23 @@
+From: IT Helpdesk <helpdesk@it-support.example.org>
+To: victim@example.com
+Subject: MFA re-enrolment required
+Date: Sat, 16 Nov 2024 08:15:00 +0000
+Message-ID: <mfa-4471@it-support.example.org>
+MIME-Version: 1.0
+Content-Type: multipart/related; boundary="REL"
+
+--REL
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>Scan the code below with your phone to keep MFA active.</p>
+<img src="cid:qr4471"></body></html>
+
+--REL
+Content-Type: image/png
+Content-ID: <qr4471>
+Content-Disposition: inline
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6
+kgAAAABJRU5ErkJggg==
+--REL--

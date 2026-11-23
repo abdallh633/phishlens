@@ -1,0 +1,13 @@
+Received: from relay.mail-host.example.net (relay.mail-host.example.net [203.0.113.81])
+        by mx.example.net with ESMTP id k1;
+        Thu, 14 Nov 2024 07:10:03 +0000
+From: Service <service@раураl.com>
+To: victim@example.com
+Subject: Your statement is ready
+Date: Thu, 14 Nov 2024 07:10:00 +0000
+Message-ID: <stmt-7781@relay.mail-host.example.net>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Hello, your monthly statement is ready to view in your dashboard.

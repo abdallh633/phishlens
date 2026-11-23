@@ -1,0 +1,26 @@
+From: Accounts <accounts@billing.example.net>
+To: victim@example.com
+Subject: You have a secure message
+Date: Wed, 13 Nov 2024 09:30:00 +0000
+Message-ID: <secure-message.html@billing.example.net>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="MIX"
+
+--MIX
+Content-Type: text/plain; charset=utf-8
+
+A secure message is waiting for you. Open the attachment to read it.
+
+--MIX
+Content-Type: text/html; name="secure-message.html"
+Content-Disposition: attachment; filename="secure-message.html"
+Content-Transfer-Encoding: base64
+
+PCFET0NUWVBFIGh0bWw+CjxodG1sPjxoZWFkPjx0aXRsZT5TZWN1cmUgbWVzc2FnZTwvdGl0bGU+
+PC9oZWFkPjxib2R5Pgo8aDI+U2lnbiBpbiB0byB2aWV3IHlvdXIgc2VjdXJlIG1lc3NhZ2U8L2gy
+Pgo8Zm9ybSBhY3Rpb249Imh0dHBzOi8vY29sbGVjdC5leGFtcGxlLm5ldC9wIiBtZXRob2Q9InBv
+c3QiPgogIDxpbnB1dCB0eXBlPSJlbWFpbCIgbmFtZT0idSIgcGxhY2Vob2xkZXI9IkVtYWlsIj4K
+ICA8aW5wdXQgdHlwZT0icGFzc3dvcmQiIG5hbWU9InAiIHBsYWNlaG9sZGVyPSJQYXNzd29yZCI+
+CiAgPGJ1dHRvbiB0eXBlPSJzdWJtaXQiPlZpZXcgZG9jdW1lbnQ8L2J1dHRvbj4KPC9mb3JtPgo8
+L2JvZHk+PC9odG1sPgo=
+--MIX--

@@ -1,0 +1,18 @@
+Return-Path: <netflix.billing.team@gmail.com>
+Authentication-Results: mx.example.net;
+       spf=pass smtp.mailfrom=gmail.com;
+       dkim=pass header.d=gmail.com header.s=20230601;
+       dmarc=pass header.from=gmail.com
+Received: from mail-sor-f41.google.com (mail-sor-f41.google.com [198.51.100.41])
+        by mx.example.net with ESMTPS id g5;
+        Fri, 15 Nov 2024 11:45:02 +0000
+From: Netflix Billing <netflix.billing.team@gmail.com>
+To: victim@example.com
+Subject: Membership on hold
+Date: Fri, 15 Nov 2024 11:45:00 +0000
+Message-ID: <CAF4471@mail.gmail.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi, we could not process your last payment. Reply to this email with your
+updated card details to keep watching.
