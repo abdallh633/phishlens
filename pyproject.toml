@@ -1,0 +1,102 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "phishlens"
+version = "0.1.0"
+description = "Phishing email analysis & detection tool: parse .eml, detect, enrich, score, report."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mohamed" }]
+keywords = ["phishing", "email", "security", "soc", "dfir", "threat-intel"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Environment :: Console",
+]
+dependencies = [
+    "typer>=0.12",
+    "rich>=13.7",
+    "beautifulsoup4>=4.12",
+    "tldextract>=5.1",
+    "requests>=2.31",
+    "pydantic-settings>=2.2",
+    "jinja2>=3.1",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+full = [
+    "python-magic>=0.4.27",
+    "oletools>=0.60",
+    "pyzbar>=0.1.9",
+    "Pillow>=10.0",
+    "dkimpy>=1.1",
+]
+ml = [
+    "scikit-learn>=1.4",
+    "pandas>=2.1",
+    "joblib>=1.3",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "responses>=0.25",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "types-requests",
+    "types-PyYAML",
+]
+
+[project.scripts]
+phishlens = "phishlens.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/phishlens"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/phishlens", "tests", "README.md", "LICENSE", "pyproject.toml"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["phishlens"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+warn_unused_ignores = true
+# Optional third-party extras (pyzbar, PIL, magic, dkim) are untyped / may be absent.
+disallow_untyped_calls = false
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["phishlens"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]

@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Data / models (only the committed model is tracked)
+data/raw/
+*.joblib
+!src/phishlens/ml/models/url_model.joblib
+
+# Generated reports
+report*.html
+report*.md
+!docs/**/*.md
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
