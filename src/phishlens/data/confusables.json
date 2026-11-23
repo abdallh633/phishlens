@@ -1,0 +1,21 @@
+{
+  "_comment": "Homoglyph -> ASCII skeleton. 'chars' are single characters, 'sequences' are multi-character look-alikes applied after the char map. Subset of Unicode TR39 confusables, tuned for domain labels.",
+  "chars": {
+    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "і": "i",
+    "ј": "j", "ѕ": "s", "һ": "h", "ԁ": "d", "ԛ": "q", "ԝ": "w", "ӏ": "l", "к": "k",
+    "м": "m", "т": "t", "в": "b", "н": "h", "ɡ": "g", "ı": "i", "ℓ": "l",
+    "ο": "o", "ν": "v", "α": "a", "ε": "e", "ι": "i", "κ": "k", "ρ": "p", "τ": "t",
+    "υ": "u", "χ": "x", "ω": "w",
+    "à": "a", "á": "a", "â": "a", "ä": "a", "å": "a", "ã": "a",
+    "è": "e", "é": "e", "ê": "e", "ë": "e",
+    "ì": "i", "í": "i", "î": "i", "ï": "i",
+    "ò": "o", "ó": "o", "ô": "o", "ö": "o", "õ": "o",
+    "ù": "u", "ú": "u", "û": "u", "ü": "u",
+    "ç": "c", "ñ": "n", "ý": "y", "ÿ": "y",
+    "0": "o", "1": "l", "3": "e", "5": "s"
+  },
+  "sequences": {
+    "rn": "m",
+    "vv": "w"
+  }
+}

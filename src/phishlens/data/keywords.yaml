@@ -1,0 +1,56 @@
+# Phishing language, matched (whole phrase, lower-case) against subject + body text.
+# Keep phrases specific: generic words like "account" alone cause false positives.
+
+urgency:
+  - urgent
+  - immediately
+  - action required
+  - immediate action
+  - within 24 hours
+  - within 48 hours
+  - account will be suspended
+  - account has been suspended
+  - account is limited
+  - account has been limited
+  - account will be closed
+  - unusual activity
+  - suspicious activity
+  - unauthorized access
+  - final notice
+  - last warning
+  - failure to comply
+  - avoid suspension
+  - expires today
+  - your mailbox is full
+  - payment failed
+  - overdue
+  - تم تعليق حسابك
+  - إجراء عاجل
+  - خلال 24 ساعة
+  - تنبيه أمني
+
+credential:
+  - verify your account
+  - verify your identity
+  - confirm your identity
+  - confirm your account
+  - confirm your password
+  - update your password
+  - reset your password
+  - password expires
+  - password will expire
+  - enter your password
+  - sign in to your account
+  - log in to your account
+  - login to your account
+  - validate your account
+  - update your account
+  - update your payment
+  - update your billing
+  - re-enter your credentials
+  - security verification
+  - unlock your account
+  - تحديث الحساب
+  - كلمة المرور
+  - تأكيد هويتك
+  - تسجيل الدخول

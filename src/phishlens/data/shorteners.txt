@@ -1,0 +1,26 @@
+# URL shortener domains (one per line). Used by URL_SHORTENER.
+bit.ly
+bitly.com
+tinyurl.com
+t.co
+goo.gl
+ow.ly
+is.gd
+v.gd
+cutt.ly
+rebrand.ly
+s.id
+t.ly
+buff.ly
+shorturl.at
+rb.gy
+tiny.cc
+bl.ink
+lnkd.in
+soo.gd
+shorte.st
+adf.ly
+clck.ru
+qrco.de
+short.io
+t2m.io

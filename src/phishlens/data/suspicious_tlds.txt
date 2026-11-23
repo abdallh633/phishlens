@@ -1,0 +1,32 @@
+# TLDs over-represented in phishing / abuse feeds (one per line, no leading dot).
+# HEURISTIC AND TUNABLE: plenty of legitimate sites use these. URL_SUSPICIOUS_TLD is only "low".
+zip
+mov
+top
+xyz
+click
+link
+cfd
+sbs
+rest
+quest
+buzz
+gq
+tk
+ml
+cf
+ga
+icu
+cyou
+monster
+bond
+lol
+mom
+cam
+support
+work
+fit
+loan
+win
+country
+kim

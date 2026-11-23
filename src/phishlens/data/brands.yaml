@@ -1,0 +1,146 @@
+# Commonly phished brands.
+#   names:   lower-case keywords matched (whole word) against the From display name
+#   domains: the brand's legitimate registered domains (anything else using the brand is suspect)
+# Used by HDR_DISPLAYNAME_SPOOF, HDR_FREEMAIL_BRAND and URL_LOOKALIKE. Heuristic and tunable.
+
+# --- technology / cloud
+microsoft:
+  names: [microsoft, office 365, microsoft 365, outlook, onedrive, sharepoint, teams]
+  domains: [microsoft.com, office.com, office365.com, outlook.com, live.com, hotmail.com,
+            microsoftonline.com, sharepoint.com, onedrive.com, msn.com, azure.com, skype.com]
+google:
+  names: [google, gmail, google drive, google workspace, youtube]
+  domains: [google.com, gmail.com, googlemail.com, youtube.com, googleusercontent.com, goo.gl,
+            withgoogle.com]
+apple:
+  names: [apple, icloud, itunes, app store, apple id]
+  domains: [apple.com, icloud.com, me.com, mac.com, itunes.com]
+amazon:
+  names: [amazon, prime video, aws]
+  domains: [amazon.com, amazon.co.uk, amazon.de, amazon.eg, amazon.sa, amazon.ae, amazonaws.com,
+            amazonses.com, primevideo.com, aws.amazon.com]
+adobe:
+  names: [adobe, acrobat, adobe sign]
+  domains: [adobe.com, adobesign.com, acrobat.com]
+dropbox:
+  names: [dropbox]
+  domains: [dropbox.com, dropboxmail.com]
+docusign:
+  names: [docusign]
+  domains: [docusign.com, docusign.net]
+zoom:
+  names: [zoom]
+  domains: [zoom.us, zoom.com]
+yahoo:
+  names: [yahoo]
+  domains: [yahoo.com, yahoo.co.uk, ymail.com]
+# --- payments / finance
+paypal:
+  names: [paypal]
+  domains: [paypal.com, paypal.me, paypalobjects.com]
+stripe:
+  names: [stripe]
+  domains: [stripe.com]
+visa:
+  names: [visa]
+  domains: [visa.com]
+mastercard:
+  names: [mastercard]
+  domains: [mastercard.com]
+american_express:
+  names: [american express, amex]
+  domains: [americanexpress.com, aexp.com]
+chase:
+  names: [chase, jpmorgan]
+  domains: [chase.com, jpmorgan.com, jpmorganchase.com]
+bank_of_america:
+  names: [bank of america, bofa]
+  domains: [bankofamerica.com, bofa.com]
+wells_fargo:
+  names: [wells fargo]
+  domains: [wellsfargo.com, wf.com]
+citibank:
+  names: [citibank, citi]
+  domains: [citi.com, citibank.com]
+hsbc:
+  names: [hsbc]
+  domains: [hsbc.com, hsbc.co.uk, hsbc.com.eg, hsbc.ae]
+barclays:
+  names: [barclays]
+  domains: [barclays.com, barclays.co.uk]
+coinbase:
+  names: [coinbase]
+  domains: [coinbase.com]
+binance:
+  names: [binance]
+  domains: [binance.com]
+metamask:
+  names: [metamask]
+  domains: [metamask.io]
+# --- social / messaging
+meta:
+  names: [meta, facebook]
+  domains: [facebook.com, facebookmail.com, fb.com, meta.com]
+instagram:
+  names: [instagram]
+  domains: [instagram.com]
+whatsapp:
+  names: [whatsapp]
+  domains: [whatsapp.com, whatsapp.net]
+linkedin:
+  names: [linkedin]
+  domains: [linkedin.com, licdn.com]
+x_twitter:
+  names: [twitter]
+  domains: [twitter.com, x.com]
+telegram:
+  names: [telegram]
+  domains: [telegram.org, t.me]
+# --- streaming / retail
+netflix:
+  names: [netflix]
+  domains: [netflix.com]
+spotify:
+  names: [spotify]
+  domains: [spotify.com]
+ebay:
+  names: [ebay]
+  domains: [ebay.com, ebay.co.uk]
+steam:
+  names: [steam]
+  domains: [steampowered.com, steamcommunity.com]
+# --- shipping
+dhl:
+  names: [dhl]
+  domains: [dhl.com, dhl.de]
+fedex:
+  names: [fedex]
+  domains: [fedex.com]
+ups:
+  names: [ups]
+  domains: [ups.com]
+usps:
+  names: [usps]
+  domains: [usps.com]
+# --- Egypt / MENA
+cib:
+  names: [cib, commercial international bank]
+  domains: [cibeg.com]
+national_bank_of_egypt:
+  names: [national bank of egypt, nbe]
+  domains: [nbe.com.eg]
+banque_misr:
+  names: [banque misr]
+  domains: [banquemisr.com]
+aramex:
+  names: [aramex]
+  domains: [aramex.com]
+fawry:
+  names: [fawry]
+  domains: [fawry.com]
+emirates_nbd:
+  names: [emirates nbd]
+  domains: [emiratesnbd.com]
+al_rajhi:
+  names: [al rajhi, alrajhi]
+  domains: [alrajhibank.com.sa]
