@@ -1,0 +1,17 @@
+Return-Path: <newsletter@example.com>
+Authentication-Results: mx.example.net;
+       spf=pass (sender IP is 203.0.113.10) smtp.mailfrom=example.com;
+       dkim=pass header.d=example.com header.s=s1;
+       dmarc=pass (p=REJECT) header.from=example.com
+Received: from mail.example.com (mail.example.com [203.0.113.10])
+        by mx.example.net with ESMTPS id abc123
+        for <victim@example.com>; Mon, 04 Nov 2024 10:00:05 +0000
+From: Example News <newsletter@example.com>
+To: victim@example.com
+Subject: Your November newsletter
+Date: Mon, 04 Nov 2024 10:00:00 +0000
+Message-ID: <nov-2024@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello! Read this month's news at https://www.example.com/news.

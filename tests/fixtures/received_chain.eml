@@ -1,0 +1,20 @@
+Received: from mx-out.relay.example.org (mx-out.relay.example.org [IPv6:2001:db8::25])
+        by mx.example.net (Postfix) with ESMTPS id 4XYZ
+        for <victim@example.com>; Tue, 05 Nov 2024 09:00:40 +0000
+Received: from smtp.relay.example.org (smtp.relay.example.org [198.51.100.23])
+        by mx-out.relay.example.org with ESMTP id 77;
+        Tue, 05 Nov 2024 09:00:30 +0000
+Received: from laptop.corp.local (unknown [192.168.1.20])
+        by smtp.relay.example.org with ESMTPSA id 55
+        (using TLSv1.3); Tue, 05 Nov 2024 09:00:00 +0000 (UTC)
+Received: by 10.0.0.5 with SMTP id q1; Tue, 5 Nov 2024 08:59:58 +0000
+Received-SPF: softfail (mx.example.net: domain of transitioning bob@relay.example.org
+ does not designate 198.51.100.23 as permitted sender) client-ip=198.51.100.23;
+ envelope-from=bob@relay.example.org; helo=smtp.relay.example.org;
+From: Bob <bob@relay.example.org>
+To: victim@example.com, "Second Person" <second@example.com>
+Subject: chain test
+Date: Tue, 05 Nov 2024 08:59:55 +0000
+Message-ID: <chain@relay.example.org>
+
+Four hops, one from a private address.

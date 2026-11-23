@@ -1,0 +1,19 @@
+From: Billing <billing@example.com>
+To: victim@example.com
+Subject: Café invoice
+Date: Thu, 14 Nov 2024 10:00:00 +0000
+Message-ID: <badcs@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="B1"
+
+--B1
+Content-Type: text/plain; charset="x-bogus-charset"
+Content-Transfer-Encoding: 8bit
+
+Unknown charset: café menu at http://www.example.com/menu
+--B1
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Invalid utf-8: ÿþ ok
+--B1--

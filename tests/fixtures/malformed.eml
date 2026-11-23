@@ -1,0 +1,12 @@
+From: <<<broken@@address
+Reply-To: ,,,
+To:
+Subject: =?bogus-charset?q?garbled=ZZ?= and =?utf-8?b?!!notbase64?=
+Date: not a real date
+Message-ID:
+Authentication-Results: ;;; spf= ; dkim
+Received: totally unparseable junk without keywords
+Content-Type: text/plain; charset="utf-8"; boundary=
+Content-Transfer-Encoding: base64
+
+this is not valid base64 @@@ but should not crash

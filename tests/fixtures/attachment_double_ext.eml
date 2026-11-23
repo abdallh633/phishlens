@@ -1,0 +1,22 @@
+From: Accounts <accounts@billing.example.net>
+To: victim@example.com
+Subject: Invoice #4471 overdue
+Date: Wed, 13 Nov 2024 09:30:00 +0000
+Message-ID: <invoice.pdf.exe@billing.example.net>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="MIX"
+
+--MIX
+Content-Type: text/plain; charset=utf-8
+
+Please review the attached invoice today.
+
+--MIX
+Content-Type: application/pdf; name="invoice.pdf.exe"
+Content-Disposition: attachment; filename="invoice.pdf.exe"
+Content-Transfer-Encoding: base64
+
+TVoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAFBoaXNoTGVucyBoYXJtbGVzcyB0ZXN0IGJ5dGVzIC0gbm90IGFuIGV4ZWN1dGFibGUu
+Cg==
+--MIX--

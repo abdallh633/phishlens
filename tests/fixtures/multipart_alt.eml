@@ -1,0 +1,25 @@
+From: Shop <orders@shop.example.com>
+To: victim@example.com
+Subject: Your order has shipped
+Date: Sun, 10 Nov 2024 16:30:00 +0100
+Message-ID: <alt-1@shop.example.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="ALT-BOUNDARY"
+
+This is a multi-part message in MIME format.
+
+--ALT-BOUNDARY
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+Track your parcel: https://track.shop.example.com/p/12345 (arrives Tuesday).
+Or visit www.shop.example.com.
+
+--ALT-BOUNDARY
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PGh0bWw+PGJvZHk+PHA+VHJhY2sgeW91ciBwYXJjZWw6IDxhIGhyZWY9Imh0dHBzOi8vdHJhY2su
+c2hvcC5leGFtcGxlLmNvbS9wLzEyMzQ1Ij5UcmFjayBwYXJjZWw8L2E+PC9wPjwvYm9keT48L2h0
+bWw+
+--ALT-BOUNDARY--

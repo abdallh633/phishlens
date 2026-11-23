@@ -1,0 +1,22 @@
+From: Accounts <accounts@billing.example.net>
+To: victim@example.com
+Subject: Secure statement
+Date: Wed, 13 Nov 2024 09:30:00 +0000
+Message-ID: <statement.zip@billing.example.net>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="MIX"
+
+--MIX
+Content-Type: text/plain; charset=utf-8
+
+Your statement is attached. Archive password: 4471
+
+--MIX
+Content-Type: application/zip; name="statement.zip"
+Content-Disposition: attachment; filename="statement.zip"
+Content-Transfer-Encoding: base64
+
+UEsDBBQAAQAAABZIdF1RD+eCGgAAABoAAAANAAAAc3RhdGVtZW50LnR4dGhhcm1sZXNzIHBsYWNl
+aG9sZGVyIHRleHQKUEsBAhQAFAABAAAAFkh0XVEP54IaAAAAGgAAAA0AAAAAAAAAAAAAAIABAAAA
+AHN0YXRlbWVudC50eHRQSwUGAAAAAAEAAQA7AAAARQAAAAAA
+--MIX--

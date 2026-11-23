@@ -1,0 +1,26 @@
+Return-Path: <service@paypa1-account.com>
+Authentication-Results: mx.example.net;
+       spf=softfail smtp.mailfrom=paypa1-account.com;
+       dkim=none;
+       dmarc=fail header.from=paypa1-account.com
+Received: from smtp.paypa1-account.com (smtp.paypa1-account.com [198.51.100.66])
+        by mx.example.net with ESMTP id h7ml;
+        Wed, 06 Nov 2024 14:22:12 +0000
+From: "PayPal" <service@paypa1-account.com>
+Reply-To: help@paypal-resolution-center.com
+To: victim@example.com
+Subject: Action required: your account is limited
+Date: Wed, 06 Nov 2024 14:22:10 +0000
+Message-ID: <a1b2c3@paypa1-account.com>
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+<html><head><title>PayPal</title></head><body>
+<p>Dear customer, we noticed unusual activity on your account.</p>
+<p>Please confirm your identity:
+<a href=3D"https://secure-login.paypa1-account.com/verify?id=3D8842&amp;s=3D1">=
+https://paypal.com</a></p>
+<p><a href=3D"https://www.paypal.com/help">Help Center</a></p>
+<p><a href=3D"mailto:help@paypal-resolution-center.com">Contact us</a></p>
+</body></html>

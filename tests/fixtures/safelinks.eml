@@ -1,0 +1,22 @@
+From: IT Helpdesk <it@example.com>
+To: victim@example.com
+Subject: Mailbox quota exceeded
+Date: Tue, 12 Nov 2024 11:11:11 +0000
+Message-ID: <sl@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="SL"
+
+--SL
+Content-Type: text/plain; charset=utf-8
+
+Increase your quota here:
+https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fevil-login.example.net%2Fsignin%3Fu%3D1&data=05%7C01%7Cvictim%40example.com&reserved=0
+
+--SL
+Content-Type: text/html; charset=utf-8
+
+<html><body>
+<a href="https://urldefense.com/v3/__https://phish.example.org/a*b__;Iw!!ABC123!xyz$">Open quota portal</a>
+<a href="https://urldefense.proofpoint.com/v2/url?u=https-3A__docs.example.org_share_file&amp;d=DwMF&amp;c=abc">Shared file</a>
+</body></html>
+--SL--

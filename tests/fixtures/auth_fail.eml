@@ -1,0 +1,20 @@
+Return-Path: <bounce@mailer.paypa1-billing.com>
+Authentication-Results: mx.example.net;
+       spf=fail (sender IP is 198.51.100.7) smtp.mailfrom=bounce@mailer.paypa1-billing.com;
+       dkim=fail (signature did not verify) header.d=paypa1-billing.com header.s=k1;
+       dmarc=fail (p=REJECT sp=REJECT dis=NONE) header.from=paypal.com
+Authentication-Results: relay.paypa1-billing.com; spf=pass smtp.mailfrom=paypal.com;
+       dkim=pass header.d=paypal.com; dmarc=pass header.from=paypal.com
+Received: from mailer.paypa1-billing.com (mailer.paypa1-billing.com [198.51.100.7])
+        by mx.example.net with ESMTP id f00;
+        Thu, 07 Nov 2024 03:14:15 +0000
+From: "PayPal Security" <service@paypal.com>
+Reply-To: support@paypal-help-desk.com
+To: "Victim" <victim@example.com>
+Subject: Your account has been suspended
+Date: Thu, 07 Nov 2024 03:14:00 +0000
+Message-ID: <fail-123@paypa1-billing.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Verify your account within 24 hours: http://paypa1-billing.com/login
