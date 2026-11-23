@@ -105,7 +105,11 @@ def parse_auth_results(headers: dict[str, list[str]]) -> AuthResults:
     rspf = headers.get("received-spf", [])
 
     auth = AuthResults(
-        spf=None, dkim=None, dmarc=None, spf_domain=None, dkim_domain=None,
+        spf=None,
+        dkim=None,
+        dmarc=None,
+        spf_domain=None,
+        dkim_domain=None,
         raw=[*ar, *arc, *rspf],
     )
 

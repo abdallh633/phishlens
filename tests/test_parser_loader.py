@@ -5,8 +5,7 @@ from pathlib import Path
 import pytest
 
 from phishlens.models import ParsedEmail
-from phishlens.parser import PhishLensParseError, load_eml, parse_email
-from phishlens.parser import loader
+from phishlens.parser import PhishLensParseError, load_eml, loader, parse_email
 
 
 def test_missing_file(tmp_path: Path) -> None:

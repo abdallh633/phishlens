@@ -29,7 +29,9 @@ class Settings(BaseSettings):
 
     vt_api_key: SecretStr | None = Field(default=None, validation_alias="VT_API_KEY")
     urlhaus_auth_key: SecretStr | None = Field(default=None, validation_alias="URLHAUS_AUTH_KEY")
-    cache_dir: Path = Field(default_factory=_default_cache_dir, validation_alias="PHISHLENS_CACHE_DIR")
+    cache_dir: Path = Field(
+        default_factory=_default_cache_dir, validation_alias="PHISHLENS_CACHE_DIR"
+    )
     offline: bool = Field(default=False, validation_alias="PHISHLENS_OFFLINE")
 
 

@@ -71,7 +71,11 @@ def test_dkim_pass_wins_among_multiple_signatures() -> None:
     )
     assert [r.result for r in results] == ["fail", "pass"]
     a = parse_auth_results(
-        {"authentication-results": ["mx; dkim=fail header.d=bad.example; dkim=pass header.i=@good.example"]}
+        {
+            "authentication-results": [
+                "mx; dkim=fail header.d=bad.example; dkim=pass header.i=@good.example"
+            ]
+        }
     )
     assert a.dkim == "pass"
     assert a.dkim_domain == "good.example"

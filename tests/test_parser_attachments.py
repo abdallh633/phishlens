@@ -96,7 +96,9 @@ def test_ooxml_detection_and_flags() -> None:
 
 def test_ole_and_html_flags() -> None:
     ole = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\x00" * 8
-    assert "office_ole" in compute_flags("a.doc", "application/msword", "application/x-ole-storage", ole)
+    assert "office_ole" in compute_flags(
+        "a.doc", "application/msword", "application/x-ole-storage", ole
+    )
     html_flags = compute_flags("payment.htm", "text/html", "text/html", b"<html>")
     assert "html_file" in html_flags and "type_mismatch" not in html_flags
 
@@ -125,7 +127,8 @@ def test_inline_filename_and_unnamed_and_rfc822() -> None:
         b"From: a@example.com\nMIME-Version: 1.0\n"
         b'Content-Type: multipart/mixed; boundary="X"\n\n'
         b"--X\nContent-Type: text/plain\n\nbody\n"
-        b'--X\nContent-Type: image/png; name="logo.png"\nContent-Disposition: inline; filename="logo.png"\n'
+        b'--X\nContent-Type: image/png; name="logo.png"\n'
+        b'Content-Disposition: inline; filename="logo.png"\n'
         b"Content-Transfer-Encoding: base64\n\niVBORw0KGgo=\n"
         b"--X\nContent-Type: application/octet-stream\nContent-Disposition: attachment\n\nraw\n"
         b"--X\nContent-Type: message/rfc822\nContent-Disposition: attachment\n\n"

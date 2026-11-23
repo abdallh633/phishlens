@@ -21,9 +21,20 @@ _COMMENT_RE = re.compile(r"\([^()]*\)")
 _NON_PUBLIC_NETS = [
     ipaddress.ip_network(n)
     for n in (
-        "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16",
-        "172.16.0.0/12", "192.168.0.0/16", "224.0.0.0/4", "240.0.0.0/4",
-        "::/128", "::1/128", "fc00::/7", "fe80::/10", "ff00::/8",
+        "0.0.0.0/8",
+        "10.0.0.0/8",
+        "100.64.0.0/10",
+        "127.0.0.0/8",
+        "169.254.0.0/16",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "224.0.0.0/4",
+        "240.0.0.0/4",
+        "::/128",
+        "::1/128",
+        "fc00::/7",
+        "fe80::/10",
+        "ff00::/8",
     )
 ]
 
@@ -71,7 +82,7 @@ def parse_received_header(value: str, index: int = 0) -> ReceivedHop:
     # The sending IP lives in the "from" clause; the "by" clause is the receiver.
     ip: str | None = None
     if from_m:
-        from_clause = _BY_SPLIT_RE.split(body[from_m.start():], maxsplit=1)[0]
+        from_clause = _BY_SPLIT_RE.split(body[from_m.start() :], maxsplit=1)[0]
         ip = next((a for a in find_ips(from_clause) if is_public_ip(a)), None)
 
     return ReceivedHop(

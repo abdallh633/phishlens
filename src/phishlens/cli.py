@@ -189,9 +189,7 @@ def render_parsed(email: ParsedEmail, out: Console) -> None:
 @app.command()
 def parse(
     file: Annotated[Path, typer.Argument(help="Path to an .eml file.")],
-    as_json: Annotated[
-        bool, typer.Option("--json", help="Print the ParsedEmail as JSON.")
-    ] = False,
+    as_json: Annotated[bool, typer.Option("--json", help="Print the ParsedEmail as JSON.")] = False,
 ) -> None:
     """Parse an .eml file and show headers, auth results, hops, URLs and attachments."""
     try:
