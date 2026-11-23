@@ -9,11 +9,17 @@ from __future__ import annotations
 import hashlib
 import io
 import logging
+import re
 import zipfile
 from collections.abc import Callable
 from email.message import Message
+from typing import Any
+
+from bs4 import BeautifulSoup, Tag
 
 from phishlens.models import Attachment
+
+Details = dict[str, str | int | list[str]]
 
 log = logging.getLogger(__name__)
 
@@ -22,6 +28,7 @@ EXECUTABLE_EXTS = frozenset(
         "exe", "scr", "com", "pif", "bat", "cmd", "msi", "msp", "dll", "cpl", "jar",
         "js", "jse", "vbs", "vbe", "wsf", "wsh", "hta", "ps1", "psm1", "lnk", "reg",
         "iso", "img", "vhd", "vhdx", "chm", "application", "appx", "msix", "scf", "url",
+        "one",
     }
 )  # fmt: skip
 DECOY_EXTS = frozenset(
@@ -214,6 +221,153 @@ def compute_flags(filename: str, declared: str, detected: str, data: bytes) -> l
     return flags
 
 
+# ------------------------------------------------------------------ content analysis
+# Everything below inspects the in-memory bytes and keeps only short evidence strings.
+
+_MAX_MEMBERS = 50
+_MAX_NAME = 120
+_MAX_KEYWORDS = 10
+_MAX_HTML_BYTES = 5 * 1024 * 1024
+
+# HTML smuggling indicators (PLAN §6 ATT_HTML_SMUGGLING; ≥2 must match).
+_SMUGGLING_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("atob(", re.compile(r"\batob\s*\(")),
+    ("new Blob(", re.compile(r"\bnew\s+Blob\s*\(")),
+    ("createObjectURL", re.compile(r"\bcreateObjectURL\b")),
+    ("msSaveOrOpenBlob", re.compile(r"\bmsSaveOrOpenBlob\b")),
+    ("a download", re.compile(r"<a\b[^>]*\bdownload\b|\.download\s*=", re.IGNORECASE)),
+    (
+        "click() on created element",
+        re.compile(r"createElement\s*\(\s*['\"]a['\"]\s*\)[\s\S]{0,4000}?\.click\s*\(\s*\)"),
+    ),
+    (
+        "location set to blob",
+        re.compile(r"location(?:\.href)?\s*=\s*[^;\n]{0,200}?(?:blob|createObjectURL)"),
+    ),
+    ("base64 run > 2000 chars", re.compile(r"[A-Za-z0-9+/]{2000,}")),
+]
+
+
+def _short(name: str) -> str:
+    return name if len(name) <= _MAX_NAME else name[: _MAX_NAME - 1] + "…"
+
+
+def _unique(items: list[str]) -> list[str]:
+    return list(dict.fromkeys(items))
+
+
+def archive_details(data: bytes) -> Details:
+    """Member names of a (non-Office) ZIP, read from the central directory only."""
+    infos = _zip_infos(data)
+    if not infos:
+        return {}
+    names = [i.filename for i in infos if not i.is_dir()]
+    if "[Content_Types].xml" in names:  # OOXML document, not an archive the user opens
+        return {}
+    executables = [
+        n for n in names if (ext := extensions(n.rsplit("/", 1)[-1])) and ext[-1] in EXECUTABLE_EXTS
+    ]
+    details: Details = {"archive_members": [_short(n) for n in names[:_MAX_MEMBERS]]}
+    if executables:
+        details["archive_executables"] = [_short(n) for n in executables[:_MAX_MEMBERS]]
+    return details
+
+
+def _load_vba_parser() -> Any | None:
+    """oletools' VBA_Parser class, or None when the optional extra is not installed."""
+    try:
+        from oletools.olevba import VBA_Parser
+    except Exception:  # ImportError, or a broken optional install
+        return None
+    return VBA_Parser
+
+
+def _macros_oletools(filename: str, data: bytes) -> Details | None:
+    """Macro evidence via oletools. ``None`` = unavailable/failed, ``{}`` = no macros."""
+    parser_cls = _load_vba_parser()
+    if parser_cls is None:
+        return None
+    try:
+        vp = parser_cls(filename, data=data)
+        try:
+            if not vp.detect_vba_macros():
+                return {}
+            modules = sum(1 for _ in vp.extract_macros())
+            autoexec: list[str] = []
+            suspicious: list[str] = []
+            for kw_type, keyword, _description in vp.analyze_macros():
+                if kw_type == "AutoExec":
+                    autoexec.append(str(keyword))
+                elif kw_type == "Suspicious":
+                    suspicious.append(str(keyword))
+        finally:
+            vp.close()
+    except Exception:
+        log.debug("oletools failed on %s; using fallback", filename, exc_info=True)
+        return None
+    return {
+        "macro_source": "oletools",
+        "macro_modules": modules,
+        "macro_autoexec": _unique(autoexec)[:_MAX_KEYWORDS],
+        "macro_suspicious": _unique(suspicious)[:_MAX_KEYWORDS],
+    }
+
+
+def macro_details(filename: str, data: bytes) -> Details:
+    """Macro evidence for an Office file (oletools if installed, else OOXML member check)."""
+    found = _macros_oletools(filename, data)
+    if found is not None:
+        return found
+    names = [i.filename.lower() for i in (_zip_infos(data) or [])]
+    if any(n.endswith("vbaproject.bin") for n in names):
+        return {"macro_source": "ooxml_member"}
+    return {}
+
+
+def html_details(data: bytes) -> tuple[list[str], Details]:
+    """Smuggling indicators and credential forms in an HTML attachment."""
+    text = data[:_MAX_HTML_BYTES].decode("utf-8", "replace")
+    flags: list[str] = []
+    details: Details = {}
+    matched = [name for name, pattern in _SMUGGLING_PATTERNS if pattern.search(text)]
+    if matched:
+        details["smuggling_indicators"] = matched
+    if len(matched) >= 2:
+        flags.append("html_smuggling")
+    soup = BeautifulSoup(text, "html.parser")
+    for form in soup.find_all("form"):
+        if not isinstance(form, Tag):  # pragma: no cover - find_all yields Tags
+            continue
+        password = form.find("input", attrs={"type": re.compile(r"^\s*password\s*$", re.I)})
+        if password is not None:
+            flags.append("html_credential_form")
+            action = form.get("action")
+            if isinstance(action, str) and action.strip():
+                details["form_action"] = _short(action.strip())
+            break
+    return flags, details
+
+
+def analyze_content(filename: str, flags: list[str], data: bytes) -> tuple[list[str], Details]:
+    """Extra flags + details derived from the attachment bytes (no disk, no execution)."""
+    extra: list[str] = []
+    details: Details = {}
+    if data[:2] == b"PK":
+        details.update(archive_details(data))
+        if "archive_executables" in details:
+            extra.append("archive_executable")
+    if "office_ooxml" in flags or "office_ole" in flags:
+        macro = macro_details(filename, data)
+        if macro:
+            details.update(macro)
+            extra.append("macro")
+    if "html_file" in flags:
+        html_flags, html_info = html_details(data)
+        extra.extend(html_flags)
+        details.update(html_info)
+    return extra, details
+
+
 # ------------------------------------------------------------------ extraction
 
 
@@ -256,6 +410,8 @@ def _is_attachment_part(part: Message) -> bool:
 
 def build_attachment(filename: str, declared: str, data: bytes) -> Attachment:
     detected = detect_type(data)
+    flags = compute_flags(filename, declared, detected, data)
+    extra, details = analyze_content(filename, flags, data)
     return Attachment(
         filename=filename,
         content_type_declared=declared,
@@ -264,7 +420,8 @@ def build_attachment(filename: str, declared: str, data: bytes) -> Attachment:
         md5=hashlib.md5(data).hexdigest(),
         sha1=hashlib.sha1(data).hexdigest(),
         sha256=hashlib.sha256(data).hexdigest(),
-        flags=compute_flags(filename, declared, detected, data),
+        flags=flags + extra,
+        details=details,
     )
 
 

@@ -31,7 +31,7 @@ class ExtractedURL:
     registered_domain: str  # e.g. "example.co.uk"
     display_text: str | None  # anchor text if from <a>
     # "html_href" | "html_img" | "html_form" | "html_iframe" | "html_meta_refresh"
-    # | "text_body" | "data_uri" | "qr_code" | "attachment"
+    # | "text_body" | "data_uri" | "data_uri_href" | "qr_code" | "attachment"
     source: str
     wrapped_url: str | None = None  # original SafeLinks / urldefense wrapper, if unwrapped
 
@@ -46,8 +46,13 @@ class Attachment:
     sha1: str
     sha256: str
     # "double_extension", "executable_ext", "type_mismatch", "encrypted_archive",
-    # "html_file", "office_ooxml", "office_ole", ...
+    # "html_file", "office_ooxml", "office_ole", "archive_executable", "macro",
+    # "html_smuggling", "html_credential_form"
     flags: list[str] = field(default_factory=list)
+    # Short evidence for detectors (never payload bytes): "archive_members",
+    # "archive_executables", "macro_source", "macro_modules", "macro_autoexec",
+    # "macro_suspicious", "smuggling_indicators", "form_action".
+    details: dict[str, str | int | list[str]] = field(default_factory=dict)
 
 
 @dataclass
