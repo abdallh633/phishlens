@@ -155,7 +155,10 @@ def summarize_headers(msg: Message, headers: dict[str, list[str]]) -> HeaderSumm
 
 
 def domain_of(address: str | None) -> str | None:
-    """``'Bob <bob@Example.com>'`` / ``'bob@example.com'`` / ``'example.com'`` → ``'example.com'``."""
+    """Lower-cased domain of an address or bare domain.
+
+    ``'Bob <bob@Example.com>'`` / ``'bob@example.com'`` / ``'example.com'`` → ``'example.com'``.
+    """
     if not address:
         return None
     address = address.strip().strip("<>").strip()
