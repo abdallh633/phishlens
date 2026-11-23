@@ -226,7 +226,7 @@ def _part_bytes(part: Message) -> bytes:
         return payload
     # message/rfc822 and friends: hash the serialized inner message.
     inner = part.get_payload()
-    if isinstance(inner, list) and inner:
+    if isinstance(inner, list) and inner and isinstance(inner[0], Message):
         try:
             return bytes(inner[0].as_bytes())
         except Exception:  # pragma: no cover
