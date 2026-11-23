@@ -11,17 +11,16 @@ import ipaddress
 import re
 from urllib.parse import parse_qs, unquote, urlsplit
 
-import tldextract
 from bs4 import BeautifulSoup, Tag
 
 from phishlens.models import ExtractedURL
+from phishlens.utils.defang import TEXT_URL_RE as _TEXT_URL_RE
+from phishlens.utils.defang import TLD_EXTRACT as _TLD_EXTRACT
+from phishlens.utils.defang import defang_text, defang_url
 
-# Bundled public-suffix snapshot only: no network fetch, works offline / in CI.
-_TLD_EXTRACT = tldextract.TLDExtract(suffix_list_urls=(), cache_dir=None)
+__all__ = ["defang_text", "defang_url", "extract_urls", "make_extracted_url", "registered_domain"]
 
-_TEXT_URL_RE = re.compile(r"(?:\b(?:https?|ftp)://|\bwww\.)[^\s<>\"'`]+", re.IGNORECASE)
 _SCHEME_RE = re.compile(r"^([a-z][a-z0-9+.-]*):", re.IGNORECASE)
-_DEFANG_SPLIT_RE = re.compile(r"^([a-z][a-z0-9+.-]*)://([^/?#]*)(.*)$", re.IGNORECASE | re.DOTALL)
 _META_URL_RE = re.compile(r"url\s*=\s*['\"]?([^'\"\s>]+)", re.IGNORECASE)
 _PP_V3_RE = re.compile(
     r"^https?://urldefense(?:\.proofpoint)?\.com/v3/__(?P<url>.+?)__;(?P<enc>[^!]*)!!",
@@ -32,7 +31,6 @@ _SKIP_SCHEMES = {"mailto", "cid", "tel", "javascript", "about", "sms", "callto",
 _ALLOWED_SCHEMES = {"http", "https", "ftp"}
 _TRAILING_PUNCT = ".,;:!?'\"*"
 _CLOSERS = {")": "(", "]": "[", "}": "{"}
-_DEFANG_SCHEMES = {"http": "hxxp", "https": "hxxps", "ftp": "fxp"}
 
 
 # ------------------------------------------------------------------ normalisation
@@ -134,26 +132,6 @@ def registered_domain(host: str) -> str:
     return host
 
 
-def defang_url(url: str) -> str:
-    """``https://evil.com/a.b`` → ``hxxps://evil[.]com/a.b`` (dots defanged in the host only)."""
-    m = _DEFANG_SPLIT_RE.match(url)
-    if m:
-        scheme, netloc, rest = m.groups()
-        scheme = _DEFANG_SCHEMES.get(scheme.lower(), scheme)
-        return f"{scheme}://{netloc.replace('.', '[.]')}{rest}"
-    cut = len(url)
-    for sep in "/?#":
-        idx = url.find(sep)
-        if idx != -1:
-            cut = min(cut, idx)
-    return url[:cut].replace(".", "[.]") + url[cut:]
-
-
-def defang_text(text: str) -> str:
-    """Defang every URL-looking token inside free text (for human-readable output)."""
-    return _TEXT_URL_RE.sub(lambda m: defang_url(m.group(0)), text)
-
-
 def make_extracted_url(
     raw: str, source: str, display_text: str | None = None
 ) -> ExtractedURL | None:
@@ -176,7 +154,8 @@ def make_extracted_url(
             domain="",
             registered_domain="",
             display_text=display_text,
-            source="data_uri",
+            # A data: URI the victim can click (<a href>) is riskier than an inline image.
+            source="data_uri_href" if source == "html_href" else "data_uri",
         )
     if scheme in _SKIP_SCHEMES:
         return None
