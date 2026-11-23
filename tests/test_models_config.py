@@ -31,9 +31,33 @@ def test_settings_from_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> N
     assert s.urlhaus_auth_key is None
 
 
+def test_blank_keys_count_as_missing(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("VT_API_KEY", "   ")
+    monkeypatch.setenv("URLHAUS_AUTH_KEY", "")
+    s = Settings()
+    assert s.vt_api_key is None and s.urlhaus_auth_key is None
+
+
+def test_abusech_alias_and_home_expansion(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("URLHAUS_AUTH_KEY", raising=False)
+    monkeypatch.setenv("ABUSECH_AUTH_KEY", "k")
+    monkeypatch.setenv("PHISHLENS_CACHE_DIR", "~/pl-cache")
+    s = Settings()
+    assert s.urlhaus_auth_key is not None and s.urlhaus_auth_key.get_secret_value() == "k"
+    assert "~" not in str(s.cache_dir)
+
+
 def test_settings_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.chdir(tmp_path)
-    for var in ("VT_API_KEY", "URLHAUS_AUTH_KEY", "PHISHLENS_OFFLINE", "PHISHLENS_CACHE_DIR"):
+    for var in (
+        "VT_API_KEY",
+        "URLHAUS_AUTH_KEY",
+        "ABUSECH_AUTH_KEY",
+        "PHISHLENS_OFFLINE",
+        "PHISHLENS_CACHE_DIR",
+    ):
         monkeypatch.delenv(var, raising=False)
     s = Settings()
     assert s.offline is False

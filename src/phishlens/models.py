@@ -98,11 +98,39 @@ class ParsedEmail:
     attachments: list[Attachment]
 
 
+IOCType = Literal["url", "domain", "ip", "sha256"]
+IntelStatus = Literal["malicious", "suspicious", "clean", "unknown", "skipped", "error"]
+
+
+@dataclass(frozen=True)
+class IOC:
+    type: IOCType
+    value: str  # normalized (URL: lower-case scheme/host, no fragment)
+    # "attachment" | "form_action" | "qr_code" | "html_href" | "text_body" | "from" |
+    # "reply_to" | "return_path" | "sender_ip" | ...
+    origin: str
+    priority: int  # lower = looked up first
+
+
+@dataclass
+class IntelResult:
+    provider: str  # "virustotal" | "urlhaus" | "malwarebazaar" | "phishlens" (pipeline skips)
+    ioc: IOC
+    status: IntelStatus
+    malicious: int = 0
+    suspicious: int = 0
+    total: int = 0
+    detail: str = ""  # e.g. "7/94 engines", "online, malware_download, tags: emotet"
+    permalink: str | None = None
+    cached: bool = False
+    raw: dict[str, Any] = field(default_factory=dict)  # trimmed provider response
+
+
 @dataclass
 class AnalysisResult:
     email: ParsedEmail
     findings: list[Finding]
-    intel: dict[str, Any]  # per-IOC lookup results
+    intel: list[IntelResult]  # per-IOC lookup results
     ml: dict[str, Any] | None
     score: int  # 0–100
     verdict: Verdict

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import socket
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from email import policy
@@ -15,6 +16,46 @@ from phishlens.parser import parse_email
 from phishlens.parser.urls import make_extracted_url
 
 FIXTURES = Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture(autouse=True)
+def _isolated_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Every test: no real API keys (even if a developer .env has them), a throw-away cache
+    dir, and *no real network* — any socket connection raises."""
+    for var in ("VT_API_KEY", "URLHAUS_AUTH_KEY", "ABUSECH_AUTH_KEY"):
+        monkeypatch.setenv(var, "")
+    monkeypatch.setenv("PHISHLENS_CACHE_DIR", str(tmp_path / "phishlens-cache"))
+    monkeypatch.setenv("PHISHLENS_OFFLINE", "false")
+
+    def _no_network(*args: Any, **kwargs: Any) -> Any:
+        raise RuntimeError("real network access is disabled in tests (mock it with responses)")
+
+    monkeypatch.setattr(socket.socket, "connect", _no_network)
+    monkeypatch.setattr(socket.socket, "connect_ex", _no_network)
+    monkeypatch.setattr(socket, "create_connection", _no_network)
+
+
+class FakeClock:
+    """Controllable time: ``clock()`` returns now, ``clock.sleep(s)`` advances it."""
+
+    def __init__(self, start: float = 1_731_000_000.0) -> None:  # 2024-11-07 UTC
+        self.now = start
+        self.sleeps: list[float] = []
+
+    def __call__(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+    def advance(self, seconds: float) -> None:
+        self.now += seconds
+
+
+@pytest.fixture
+def clock() -> FakeClock:
+    return FakeClock()
 
 
 @pytest.fixture
