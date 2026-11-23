@@ -1,0 +1,22 @@
+# Registered domains never sent to threat-intel providers (saves quota). Lookups for these are
+# reported as status "skipped" / "allowlisted".
+# Keep this short: anything on these domains is never checked. Hosts that serve user-uploaded
+# content (googleusercontent.com, github.com, raw CDNs) are deliberately NOT listed, because
+# attackers host payloads there. Known gap: forms on docs.google.com / forms.office.com are
+# skipped because google.com / office.com are listed.
+google.com
+googleapis.com
+gstatic.com
+youtube.com
+microsoft.com
+microsoftonline.com
+office.com
+live.com
+apple.com
+icloud.com
+amazon.com
+w3.org
+schema.org
+mozilla.org
+wikipedia.org
+cloudflare.com

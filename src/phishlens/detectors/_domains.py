@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import ipaddress
+from dataclasses import dataclass
 
 from phishlens.detectors.base import Brand, DetectorContext
+from phishlens.models import ParsedEmail
 from phishlens.parser.headers import domain_of
 from phishlens.parser.urls import registered_domain
 from phishlens.utils.defang import TLD_EXTRACT
@@ -83,6 +85,67 @@ def brands_named_in(text: str | None, ctx: DetectorContext) -> list[Brand]:
         return []
     padded = f" {_words(text)} "
     return [b for b in ctx.brands if any(f" {_words(n)} " in padded for n in b.names)]
+
+
+# Words that may accompany an *ambiguous* brand name in a display name ("Apple Support").
+SERVICE_WORDS = frozenset({"support", "id", "account", "security", "billing", "team", "service"})
+# Tokens that make a domain containing an ambiguous brand word look like phishing.
+PHISHING_TOKENS = frozenset(
+    {"login", "signin", "secure", "verify", "account", "support", "update", "billing", "id",
+     "auth", "wallet", "recovery"}
+)  # fmt: skip
+
+
+def claims_brand(display: str, brand: Brand) -> bool:
+    """Does the display name present itself *as* this brand?
+
+    Non-ambiguous brands: the name appearing anywhere is enough. Ambiguous brands (common
+    words like "apple"): the display name must be the brand alone or the brand plus service
+    words, so "Apple Support" counts and "Big Apple Bakery" does not.
+    """
+    words = _words(display).split()
+    padded = f" {' '.join(words)} "
+    for name in brand.names:
+        name_words = _words(name).split()
+        if f" {' '.join(name_words)} " not in padded:
+            continue
+        if not brand.ambiguous:
+            return True
+        rest = list(words)
+        for w in name_words:
+            rest.remove(w)
+        if all(w in SERVICE_WORDS for w in rest):
+            return True
+    return False
+
+
+def brands_claimed_by(display: str | None, ctx: DetectorContext) -> list[Brand]:
+    """Brands the display name claims to be (ambiguous-word rule applied)."""
+    if not display:
+        return []
+    return [b for b in brands_named_in(display, ctx) if claims_brand(display, b)]
+
+
+def has_phishing_token(host: str) -> bool:
+    return any(t in PHISHING_TOKENS for t in host_tokens(host))
+
+
+@dataclass(frozen=True)
+class SenderTrust:
+    dmarc_pass: bool
+    brand: str | None  # brand key when the From domain is owned by a known brand
+
+    @property
+    def brand_authenticated(self) -> bool:
+        """DMARC passed *and* the From domain belongs to a brand in brands.yaml."""
+        return self.dmarc_pass and self.brand is not None
+
+
+def sender_trust(email: ParsedEmail, ctx: DetectorContext) -> SenderTrust:
+    return SenderTrust(
+        dmarc_pass=email.auth.dmarc == "pass",
+        brand=brand_for_domain(email.from_addr, ctx),
+    )
 
 
 def _words(text: str) -> str:

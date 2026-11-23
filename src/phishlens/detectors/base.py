@@ -18,6 +18,7 @@ class Brand:
     key: str
     names: tuple[str, ...]  # lower-case display-name keywords
     domains: frozenset[str]  # legitimate registered domains
+    ambiguous: bool = False  # brand name is also a common word (apple, chase, visa, ...)
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,8 @@ class DetectorContext:
     freemail: frozenset[str] = frozenset()
     shorteners: frozenset[str] = frozenset()
     suspicious_tlds: frozenset[str] = frozenset()
+    esp_trackers: frozenset[str] = frozenset()  # click-tracking domains of mail services
+    intel_allowlist: frozenset[str] = frozenset()  # orgs never sent to intel providers
     keywords: dict[str, tuple[str, ...]] = field(default_factory=dict)
     confusables: dict[str, str] = field(default_factory=dict)  # single char -> ASCII
     confusable_sequences: dict[str, str] = field(default_factory=dict)  # "rn" -> "m"
@@ -57,7 +60,8 @@ def parse_brands(raw: dict[str, Any]) -> tuple[Brand, ...]:
     for key, spec in raw.items():
         names = tuple(str(n).lower().strip() for n in spec.get("names", []) if str(n).strip())
         domains = frozenset(str(d).lower().strip() for d in spec.get("domains", []))
-        brands.append(Brand(key=str(key), names=names, domains=domains))
+        ambiguous = bool(spec.get("ambiguous", False))
+        brands.append(Brand(key=str(key), names=names, domains=domains, ambiguous=ambiguous))
     return tuple(brands)
 
 
@@ -77,6 +81,8 @@ def load_context() -> DetectorContext:
         freemail=parse_list(_read("freemail.txt")),
         shorteners=parse_list(_read("shorteners.txt")),
         suspicious_tlds=parse_list(_read("suspicious_tlds.txt")),
+        esp_trackers=parse_list(_read("esp_trackers.txt")),
+        intel_allowlist=parse_list(_read("intel_allowlist.txt")),
         keywords=parse_keywords(yaml.safe_load(_read("keywords.yaml")) or {}),
         confusables=dict(confusables.get("chars", {})),
         confusable_sequences=dict(confusables.get("sequences", {})),

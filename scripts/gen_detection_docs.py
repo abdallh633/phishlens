@@ -27,7 +27,12 @@ human-readable output is always defanged (`hxxps://evil[.]com`, `bob@evil[.]com`
 example two mismatched links). Phase 4 scoring counts each ID **once at full points**; the extra
 instances are evidence only.
 
-Threat-intel (`INTEL_*`) and ML (`ML_*`) findings arrive in Phases 3 and 5.
+**Downgrades.** Some findings are emitted at `info` / 0 points instead of being dropped, with
+the reason in the evidence (ESP click trackers, a brand's own marketing domains, QR codes that
+point to the sender's own organisation), so an analyst still sees them.
+
+Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](intel.md); ML
+(`ML_*`) findings arrive in Phase 5.
 """
 
 _CATEGORY_TITLES = {
@@ -36,6 +41,7 @@ _CATEGORY_TITLES = {
     "url": "URLs",
     "attachment": "Attachments",
     "content": "Content",
+    "intel": "Threat intel",
     "meta": "Meta",
 }
 

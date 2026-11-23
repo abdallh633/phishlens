@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from phishlens.detectors._domains import brands_named_in, org_of, owns_domain, same_org
+from phishlens.detectors._domains import brands_claimed_by, org_of, owns_domain, same_org
 from phishlens.detectors.base import DetectorContext
 from phishlens.detectors.findings import make_finding
 from phishlens.models import Finding, ParsedEmail
@@ -77,7 +77,7 @@ class HeaderChecks:
                 )
             )
 
-        named = brands_named_in(display, ctx)
+        named = brands_claimed_by(display, ctx)  # ambiguous brand words need "Apple Support"
         # (b) a brand name whose legitimate domains do not include the From domain
         spoofed = [b for b in named if not owns_domain(b, from_org)]
         if spoofed and not foreign:

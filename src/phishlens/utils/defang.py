@@ -17,10 +17,12 @@ TLD_EXTRACT = tldextract.TLDExtract(suffix_list_urls=(), cache_dir=None)
 TEXT_URL_RE = re.compile(r"(?:\b(?:https?|ftp)://|\bwww\.)[^\s<>\"'`]+", re.IGNORECASE)
 _EMAIL_RE = re.compile(r"[\w.+-]+@(?:[\w-]+\.)+[\w-]{2,}", re.UNICODE)
 _DOMAIN_RE = re.compile(r"(?<![\w@.-])(?:[\w-]+\.)+[\w-]{2,}(?![\w-])", re.UNICODE)
-# One pass, left to right: URL first, then e-mail address, then bare domain.
+_IPV4_RE = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])")
+# One pass, left to right: URL, e-mail address, IPv4, then bare domain.
 _IOC_RE = re.compile(
     f"(?P<url>{TEXT_URL_RE.pattern})"
     f"|(?P<email>{_EMAIL_RE.pattern})"
+    f"|(?P<ip>{_IPV4_RE.pattern})"
     f"|(?P<domain>{_DOMAIN_RE.pattern})",
     re.IGNORECASE | re.UNICODE,
 )
@@ -31,6 +33,20 @@ _DEFANG_SCHEMES = {"http": "hxxp", "https": "hxxps", "ftp": "fxp"}
 def defang_domain(domain: str) -> str:
     """``evil.com`` → ``evil[.]com`` (idempotent: already-defanged dots are left alone)."""
     return re.sub(r"(?<!\[)\.(?!\])", "[.]", domain)
+
+
+def defang_ip(ip: str) -> str:
+    """``198.51.100.23`` → ``198.51.100[.]23``; IPv6 ``2001:db8::1`` → ``2001[:]db8[:][:]1``.
+
+    Only the last IPv4 dot is bracketed (the common convention), which already breaks
+    auto-linking and copy-paste use.
+    """
+    if ":" in ip:
+        return re.sub(r"(?<!\[):(?!\])", "[:]", ip)
+    if "[.]" in ip:
+        return ip
+    head, dot, tail = ip.rpartition(".")
+    return f"{head}[.]{tail}" if dot else ip
 
 
 def defang_email(address: str) -> str:
@@ -67,6 +83,8 @@ def _defang_match(m: re.Match[str]) -> str:
         return defang_url(m.group("url"))
     if m.group("email"):
         return defang_email(m.group("email"))
+    if m.group("ip"):
+        return defang_ip(m.group("ip"))
     token = m.group("domain")
     return defang_domain(token) if looks_like_domain(token) else token
 

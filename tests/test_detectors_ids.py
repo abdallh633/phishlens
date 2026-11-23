@@ -157,7 +157,9 @@ def _ids(findings: list[Finding]) -> list[str]:
 
 
 def test_every_finding_id_has_cases() -> None:
-    assert set(CASES) == set(FINDING_DEFS) - {"DETECTOR_ERROR"}
+    # INTEL_* findings come from intel results, not emails: see tests/test_intel_checks.py.
+    heuristic = {i for i in FINDING_DEFS if not i.startswith("INTEL_")} - {"DETECTOR_ERROR"}
+    assert set(CASES) == heuristic
 
 
 @pytest.mark.parametrize("finding_id", sorted(CASES))

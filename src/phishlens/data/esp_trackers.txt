@@ -1,0 +1,46 @@
+# Registered domains of e-mail service provider (ESP) click trackers.
+# A URL_TEXT_MISMATCH whose real target is one of these, in DMARC-authenticated mail whose
+# link text shows the sender's own domain, is downgraded to info (normal newsletter tracking).
+sendgrid.net
+list-manage.com
+mandrillapp.com
+mailchi.mp
+mcsv.net
+hubspotlinks.com
+hs-sites.com
+hubspotemail.net
+exacttarget.com
+sfmc-content.com
+mailgun.org
+mailgun.net
+sparkpostmail.com
+klclick.com
+klclick1.com
+klclick2.com
+klclick3.com
+rs6.net
+cmail19.com
+cmail20.com
+createsend.com
+createsend1.com
+mktoweb.com
+mktossl.com
+mkt.com
+pardot.com
+eloqua.com
+en25.com
+constantcontact.com
+ctctcdn.com
+mailjet.com
+sendibt3.com
+sendinblue.com
+brevo.com
+amazonses.com
+awstrack.me
+postmarkapp.com
+mlsend.com
+mailerlite.com
+acemlna.com
+activehosted.com
+omnisend.com
+customeriomail.com

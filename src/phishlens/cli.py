@@ -15,7 +15,7 @@ from phishlens import __version__
 from phishlens.detectors import run_all
 from phishlens.models import Finding, ParsedEmail, to_json, to_jsonable
 from phishlens.parser import PhishLensParseError, parse_email
-from phishlens.utils.defang import defang_email, defang_host, defang_text
+from phishlens.utils.defang import defang_email, defang_host, defang_ip, defang_text
 
 app = typer.Typer(
     name="phishlens",
@@ -141,7 +141,7 @@ def render_received(email: ParsedEmail) -> Table:
             str(hop.index),
             _t(defang_host(hop.from_host)),
             _t(defang_host(hop.by_host)),
-            _t(hop.ip),
+            _t(defang_ip(hop.ip) if hop.ip else None),
             _t(hop.timestamp.isoformat() if hop.timestamp else None),
             delay or _t(None),
         )

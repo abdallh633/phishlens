@@ -11,7 +11,12 @@ human-readable output is always defanged (`hxxps://evil[.]com`, `bob@evil[.]com`
 example two mismatched links). Phase 4 scoring counts each ID **once at full points**; the extra
 instances are evidence only.
 
-Threat-intel (`INTEL_*`) and ML (`ML_*`) findings arrive in Phases 3 and 5.
+**Downgrades.** Some findings are emitted at `info` / 0 points instead of being dropped, with
+the reason in the evidence (ESP click trackers, a brand's own marketing domains, QR codes that
+point to the sender's own organisation), so an analyst still sees them.
+
+Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](intel.md); ML
+(`ML_*`) findings arrive in Phase 5.
 
 ## Summary
 
@@ -46,6 +51,10 @@ Threat-intel (`INTEL_*`) and ML (`ML_*`) findings arrive in Phases 3 and 5.
 | [`ATT_TYPE_MISMATCH`](#att_type_mismatch) | Attachment type does not match its declared type | medium | 15 | T1566.001 |
 | [`CNT_CREDENTIAL_REQUEST`](#cnt_credential_request) | Asks for credentials or account verification | medium | 10 | — |
 | [`CNT_URGENCY`](#cnt_urgency) | Urgent or threatening language | low | 5 | — |
+| [`INTEL_MALWAREBAZAAR_HIT`](#intel_malwarebazaar_hit) | Attachment hash known to MalwareBazaar | critical | 40 | — |
+| [`INTEL_URLHAUS_HIT`](#intel_urlhaus_hit) | Listed in URLhaus | critical | 40 | — |
+| [`INTEL_VT_MALICIOUS`](#intel_vt_malicious) | VirusTotal: flagged malicious | critical | 40 | — |
+| [`INTEL_VT_SUSPICIOUS`](#intel_vt_suspicious) | VirusTotal: flagged suspicious | medium | 15 | — |
 | [`DETECTOR_ERROR`](#detector_error) | A detector crashed | info | 0 | — |
 
 ## Authentication
@@ -104,15 +113,15 @@ Threat-intel (`INTEL_*`) and ML (`ML_*`) findings arrive in Phases 3 and 5.
 
 **Display name impersonates another sender** — severity `high`, 20 pts, ATT&CK T1566
 
-- **Logic:** (a) the display name contains an address/domain of another organisation, or (b) it names a brand (brands.yaml) but From is not one of that brand's domains.
-- **False positives:** Brand words that are also common words (e.g. Apple, Chase) in unrelated sender names.
+- **Logic:** (a) the display name contains an address/domain of another organisation, or (b) it names a brand (brands.yaml) but From is not one of that brand's domains. For `ambiguous` brands (common words: Apple, Chase, Visa, …) case (b) needs the display name to be the brand alone or brand + service word (support, id, account, security, billing, team, service): "Apple Support" fires, "Big Apple Bakery" does not.
+- **False positives:** Senders whose display name mentions a brand they resell or partner with.
 - **Example evidence:** `display name "PayPal" but From domain is paypa1-account[.]com (not a paypal domain)`
 
 ### HDR_FREEMAIL_BRAND
 
 **Brand name sent from free webmail** — severity `medium`, 15 pts, ATT&CK T1566
 
-- **Logic:** The display name names a brand and the From domain is a freemail provider.
+- **Logic:** The display name claims a brand (same ambiguous-brand rule as HDR_DISPLAYNAME_SPOOF) and the From domain is a freemail provider.
 - **False positives:** Small businesses sometimes use Gmail with their brand name in the display name.
 - **Example evidence:** `display name "Netflix Billing" sent from gmail[.]com`
 
@@ -154,8 +163,8 @@ Threat-intel (`INTEL_*`) and ML (`ML_*`) findings arrive in Phases 3 and 5.
 
 **Domain imitates a known brand** — severity `high`, 25 pts, ATT&CK T1566.002
 
-- **Logic:** For URL, From and Reply-To domains that are not a brand's own: after homoglyph normalisation a label is within Damerau-Levenshtein distance 1–2 of a brand label (labels ≥ 5 chars; distance 2 only for labels ≥ 8), or a brand name appears as a `-`/`.`-separated token of the host.
-- **False positives:** Unrelated words close to short brand names; partner domains containing a brand token.
+- **Logic:** For URL, From and Reply-To domains that are not a brand's own: after homoglyph normalisation a label is within Damerau-Levenshtein distance 1–2 of a brand label (labels ≥ 5 chars; distance 2 only for labels ≥ 8), or a brand name appears as a `-`/`.`-separated token of the host. `ambiguous` brands (common words) match by token or distance only when the host also has a phishing token (login, signin, secure, verify, account, support, update, billing, id, auth, wallet, recovery); homoglyph matches always fire. A brand-token match on a URL in mail DMARC-authenticated as that same brand is downgraded to `info`/0 (likely the brand's marketing domain); homoglyph / edit-distance matches are never downgraded.
+- **False positives:** Partner domains containing a brand token; ordinary words close to a brand name.
 - **Example evidence:** `paypa1-account[.]com resembles paypal[.]com (identical after homoglyph normalization; raw edit distance 1)`
 
 ### URL_PUNYCODE
@@ -170,8 +179,8 @@ Threat-intel (`INTEL_*`) and ML (`ML_*`) findings arrive in Phases 3 and 5.
 
 **Link text shows a different domain than its target** — severity `high`, 20 pts, ATT&CK T1566.002
 
-- **Logic:** Anchor text looks like a URL/domain (valid public suffix) and its organisation differs from the real (unwrapped) link target.
-- **False positives:** Click-tracking redirects in newsletters whose link text shows the brand's domain.
+- **Logic:** Anchor text looks like a URL/domain (valid public suffix) and its organisation differs from the real (unwrapped) link target. Downgraded to `info`/0 when DMARC passed, the text shows the From organisation, and the target is an ESP click tracker (esp_trackers.txt).
+- **False positives:** Click trackers not in esp_trackers.txt, or in mail that fails DMARC.
 - **Example evidence:** `link text "hxxps://paypal[.]com" → actually goes to secure-login[.]paypa1-account[.]com`
 
 ### URL_DATA_URI_HTML
@@ -252,7 +261,7 @@ Threat-intel (`INTEL_*`) and ML (`ML_*`) findings arrive in Phases 3 and 5.
 
 **Office document with VBA macros** — severity `high`, 25 pts, ATT&CK T1566.001
 
-- **Logic:** oletools finds VBA macros, or (fallback) an OOXML file contains `vbaProject.bin`. Escalated to `critical` when auto-exec keywords (AutoOpen, Document_Open, Workbook_Open, …) are present.
+- **Logic:** oletools finds VBA macros. Without oletools: an OOXML file contains `vbaProject.bin`, or (heuristic `ole_string_scan`) an OLE2 file contains the `_VBA_PROJECT` stream name or `Attribute VB_Name`. Escalated to `critical` when oletools reports auto-exec keywords (AutoOpen, Document_Open, Workbook_Open, …).
 - **False positives:** Finance spreadsheets with legitimate internal macros.
 - **Example evidence:** `report.docm contains VBA macros (vbaProject.bin member)`
 
@@ -289,6 +298,40 @@ Threat-intel (`INTEL_*`) and ML (`ML_*`) findings arrive in Phases 3 and 5.
 - **Logic:** Subject + body contain urgency phrases from keywords.yaml (English and Arabic).
 - **False positives:** Genuine security notices and payment reminders.
 - **Example evidence:** `urgency phrases: "action required", "unusual activity"`
+
+## Threat intel
+
+### INTEL_MALWAREBAZAAR_HIT
+
+**Attachment hash known to MalwareBazaar** — severity `critical`, 40 pts, ATT&CK —
+
+- **Logic:** abuse.ch MalwareBazaar knows the attachment's SHA-256 (`query_status: ok`).
+- **False positives:** Practically none: MalwareBazaar only holds malware samples.
+- **Example evidence:** `MalwareBazaar: 275a021b… is AgentTesla (exe) (origin: attachment invoice.exe)`
+
+### INTEL_URLHAUS_HIT
+
+**Listed in URLhaus** — severity `critical`, 40 pts, ATT&CK —
+
+- **Logic:** abuse.ch URLhaus has the URL, host or payload hash on record (`query_status: ok`).
+- **False positives:** Compromised legitimate sites stay listed after clean-up (check url_status).
+- **Example evidence:** `URLhaus: listed hxxp://203[.]0[.]113[.]9/bins/a.exe (online, malware_download, tags: emotet) (origin: html_href)`
+
+### INTEL_VT_MALICIOUS
+
+**VirusTotal: flagged malicious** — severity `critical`, 40 pts, ATT&CK —
+
+- **Logic:** ≥ 3 VirusTotal engines flag the URL / domain / IP / file hash (lookup only; nothing is ever submitted).
+- **False positives:** Shared hosting or parked domains with a bad neighbour; stale verdicts.
+- **Example evidence:** `VirusTotal: 7/94 engines flag hxxps://secure-login[.]paypa1-account[.]com/verify (origin: html_href)`
+
+### INTEL_VT_SUSPICIOUS
+
+**VirusTotal: flagged suspicious** — severity `medium`, 15 pts, ATT&CK —
+
+- **Logic:** 1–2 VirusTotal engines flag the IOC as malicious, or ≥ 1 as suspicious.
+- **False positives:** A single over-eager engine; newly registered but benign domains.
+- **Example evidence:** `VirusTotal: 1/93 engines flag new-shop[.]example (origin: html_href)`
 
 ## Meta
 

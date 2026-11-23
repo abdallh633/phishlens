@@ -229,6 +229,14 @@ _MAX_NAME = 120
 _MAX_KEYWORDS = 10
 _MAX_HTML_BYTES = 5 * 1024 * 1024
 
+# Cheap OLE2 macro fallback (no oletools): the VBA project stream name, stored in the OLE
+# directory as UTF-16LE (and sometimes ASCII), or the module header of VBA source.
+_OLE_VBA_MARKERS = (
+    "_VBA_PROJECT".encode("utf-16-le"),
+    b"_VBA_PROJECT",
+    b"Attribute VB_Name",
+)
+
 # HTML smuggling indicators (PLAN §6 ATT_HTML_SMUGGLING; ≥2 must match).
 _SMUGGLING_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("atob(", re.compile(r"\batob\s*\(")),
@@ -321,6 +329,8 @@ def macro_details(filename: str, data: bytes) -> Details:
     names = [i.filename.lower() for i in (_zip_infos(data) or [])]
     if any(n.endswith("vbaproject.bin") for n in names):
         return {"macro_source": "ooxml_member"}
+    if data.startswith(_OLE_MAGIC) and any(marker in data for marker in _OLE_VBA_MARKERS):
+        return {"macro_source": "ole_string_scan"}  # heuristic: VBA storage names present
     return {}
 
 

@@ -38,7 +38,8 @@ def test_parse_attachments_and_hops(fixture_path) -> None:
     out = runner.invoke(app, ["parse", str(fixture_path("attachment_double_ext.eml"))]).output
     assert "invoice.pdf.exe" in out and "double_extension" in out
     out = runner.invoke(app, ["parse", str(fixture_path("received_chain.eml"))]).output
-    assert "198.51.100.23" in out and "Received hops" in out
+    assert "198.51.100[.]23" in out and "Received hops" in out
+    assert "198.51.100.23" not in out  # IPs are defanged for humans
     out = runner.invoke(app, ["parse", str(fixture_path("safelinks.eml"))]).output
     assert "(unwrapped)" in out
 

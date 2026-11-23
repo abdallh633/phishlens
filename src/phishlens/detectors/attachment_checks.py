@@ -71,6 +71,8 @@ def _macro_finding(att: Attachment, name: str) -> Finding:
         if d.get("macro_suspicious"):
             parts.append(f"suspicious: {_names(d.get('macro_suspicious'), 5)}")
         evidence = f"{name} contains VBA macros ({'; '.join(parts)})"
+    elif d.get("macro_source") == "ole_string_scan":
+        evidence = f"{name} appears to contain VBA macros (OLE string scan, heuristic)"
     else:
         evidence = f"{name} contains VBA macros (vbaProject.bin member)"
     if autoexec:

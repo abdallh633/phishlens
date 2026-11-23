@@ -83,14 +83,19 @@ _DEFS: tuple[FindingDef, ...] = (
         "HDR_DISPLAYNAME_SPOOF", "Display name impersonates another sender", "high", 20,
         "header", "T1566",
         "(a) the display name contains an address/domain of another organisation, or "
-        "(b) it names a brand (brands.yaml) but From is not one of that brand's domains.",
-        "Brand words that are also common words (e.g. Apple, Chase) in unrelated sender names.",
+        "(b) it names a brand (brands.yaml) but From is not one of that brand's domains. "
+        "For `ambiguous` brands (common words: Apple, Chase, Visa, …) case (b) needs the "
+        "display name to be the brand alone or brand + service word (support, id, account, "
+        "security, billing, team, service): \"Apple Support\" fires, \"Big Apple Bakery\" "
+        "does not.",
+        "Senders whose display name mentions a brand they resell or partner with.",
         'display name "PayPal" but From domain is paypa1-account[.]com (not a paypal domain)',
     ),
     FindingDef(
         "HDR_FREEMAIL_BRAND", "Brand name sent from free webmail", "medium", 15, "header",
         "T1566",
-        "The display name names a brand and the From domain is a freemail provider.",
+        "The display name claims a brand (same ambiguous-brand rule as HDR_DISPLAYNAME_SPOOF) "
+        "and the From domain is a freemail provider.",
         "Small businesses sometimes use Gmail with their brand name in the display name.",
         'display name "Netflix Billing" sent from gmail[.]com',
     ),
@@ -105,8 +110,10 @@ _DEFS: tuple[FindingDef, ...] = (
         "URL_TEXT_MISMATCH", "Link text shows a different domain than its target", "high",
         20, "url", "T1566.002",
         "Anchor text looks like a URL/domain (valid public suffix) and its organisation "
-        "differs from the real (unwrapped) link target.",
-        "Click-tracking redirects in newsletters whose link text shows the brand's domain.",
+        "differs from the real (unwrapped) link target. Downgraded to `info`/0 when DMARC "
+        "passed, the text shows the From organisation, and the target is an ESP click "
+        "tracker (esp_trackers.txt).",
+        "Click trackers not in esp_trackers.txt, or in mail that fails DMARC.",
         'link text "hxxps://paypal[.]com" → actually goes to secure-login[.]paypa1-account[.]com',
     ),
     FindingDef(
@@ -133,8 +140,13 @@ _DEFS: tuple[FindingDef, ...] = (
         "For URL, From and Reply-To domains that are not a brand's own: after homoglyph "
         "normalisation a label is within Damerau-Levenshtein distance 1–2 of a brand label "
         "(labels ≥ 5 chars; distance 2 only for labels ≥ 8), or a brand name appears as a "
-        "`-`/`.`-separated token of the host.",
-        "Unrelated words close to short brand names; partner domains containing a brand token.",
+        "`-`/`.`-separated token of the host. `ambiguous` brands (common words) match by token "
+        "or distance only when the host also has a phishing token (login, signin, secure, "
+        "verify, account, support, update, billing, id, auth, wallet, recovery); homoglyph "
+        "matches always fire. A brand-token match on a URL in mail DMARC-authenticated as "
+        "that same brand is downgraded to `info`/0 (likely the brand's marketing domain); "
+        "homoglyph / edit-distance matches are never downgraded.",
+        "Partner domains containing a brand token; ordinary words close to a brand name.",
         "paypa1-account[.]com resembles paypal[.]com (identical after homoglyph "
         "normalization; raw edit distance 1)",
     ),
@@ -193,9 +205,10 @@ _DEFS: tuple[FindingDef, ...] = (
     FindingDef(
         "ATT_MACRO", "Office document with VBA macros", "high", 25, "attachment",
         "T1566.001",
-        "oletools finds VBA macros, or (fallback) an OOXML file contains `vbaProject.bin`. "
-        "Escalated to `critical` when auto-exec keywords (AutoOpen, Document_Open, "
-        "Workbook_Open, …) are present.",
+        "oletools finds VBA macros. Without oletools: an OOXML file contains `vbaProject.bin`, "
+        "or (heuristic `ole_string_scan`) an OLE2 file contains the `_VBA_PROJECT` stream "
+        "name or `Attribute VB_Name`. Escalated to `critical` when oletools reports "
+        "auto-exec keywords (AutoOpen, Document_Open, Workbook_Open, …).",
         "Finance spreadsheets with legitimate internal macros.",
         "report.docm contains VBA macros (vbaProject.bin member)",
     ),
@@ -236,6 +249,35 @@ _DEFS: tuple[FindingDef, ...] = (
         "Subject + body contain credential-request phrases from keywords.yaml.",
         "Real password-reset mail requested by the user.",
         'credential phrases: "verify your account", "confirm your identity"',
+    ),
+    # ------------------------------------------------------------------ intel
+    FindingDef(
+        "INTEL_VT_MALICIOUS", "VirusTotal: flagged malicious", "critical", 40, "intel", None,
+        "≥ 3 VirusTotal engines flag the URL / domain / IP / file hash (lookup only; nothing "
+        "is ever submitted).",
+        "Shared hosting or parked domains with a bad neighbour; stale verdicts.",
+        "VirusTotal: 7/94 engines flag hxxps://secure-login[.]paypa1-account[.]com/verify "
+        "(origin: html_href)",
+    ),
+    FindingDef(
+        "INTEL_VT_SUSPICIOUS", "VirusTotal: flagged suspicious", "medium", 15, "intel", None,
+        "1–2 VirusTotal engines flag the IOC as malicious, or ≥ 1 as suspicious.",
+        "A single over-eager engine; newly registered but benign domains.",
+        "VirusTotal: 1/93 engines flag new-shop[.]example (origin: html_href)",
+    ),
+    FindingDef(
+        "INTEL_URLHAUS_HIT", "Listed in URLhaus", "critical", 40, "intel", None,
+        "abuse.ch URLhaus has the URL, host or payload hash on record (`query_status: ok`).",
+        "Compromised legitimate sites stay listed after clean-up (check url_status).",
+        "URLhaus: listed hxxp://203[.]0[.]113[.]9/bins/a.exe (online, malware_download, "
+        "tags: emotet) (origin: html_href)",
+    ),
+    FindingDef(
+        "INTEL_MALWAREBAZAAR_HIT", "Attachment hash known to MalwareBazaar", "critical", 40,
+        "intel", None,
+        "abuse.ch MalwareBazaar knows the attachment's SHA-256 (`query_status: ok`).",
+        "Practically none: MalwareBazaar only holds malware samples.",
+        "MalwareBazaar: 275a021b… is AgentTesla (exe) (origin: attachment invoice.exe)",
     ),
     # ------------------------------------------------------------------ meta
     FindingDef(

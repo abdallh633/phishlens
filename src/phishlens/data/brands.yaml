@@ -1,11 +1,14 @@
 # Commonly phished brands.
 #   names:   lower-case keywords matched (whole word) against the From display name
 #   domains: the brand's legitimate registered domains (anything else using the brand is suspect)
+#   ambiguous: the brand name is also a common word (Apple, Chase, Visa...). Such brands only
+#              match a display name that is the brand alone or brand + service word, and a
+#              brand-token domain only when it also has a phishing token (login, verify...).
 # Used by HDR_DISPLAYNAME_SPOOF, HDR_FREEMAIL_BRAND and URL_LOOKALIKE. Heuristic and tunable.
 
 # --- technology / cloud
 microsoft:
-  names: [microsoft, office 365, microsoft 365, outlook, onedrive, sharepoint, teams]
+  names: [microsoft, office 365, microsoft 365, outlook, onedrive, sharepoint]
   domains: [microsoft.com, office.com, office365.com, outlook.com, live.com, hotmail.com,
             microsoftonline.com, sharepoint.com, onedrive.com, msn.com, azure.com, skype.com]
 google:
@@ -13,6 +16,7 @@ google:
   domains: [google.com, gmail.com, googlemail.com, youtube.com, googleusercontent.com, goo.gl,
             withgoogle.com]
 apple:
+  ambiguous: true
   names: [apple, icloud, itunes, app store, apple id]
   domains: [apple.com, icloud.com, me.com, mac.com, itunes.com]
 amazon:
@@ -29,6 +33,7 @@ docusign:
   names: [docusign]
   domains: [docusign.com, docusign.net]
 zoom:
+  ambiguous: true
   names: [zoom]
   domains: [zoom.us, zoom.com]
 yahoo:
@@ -39,9 +44,11 @@ paypal:
   names: [paypal]
   domains: [paypal.com, paypal.me, paypalobjects.com]
 stripe:
+  ambiguous: true
   names: [stripe]
   domains: [stripe.com]
 visa:
+  ambiguous: true
   names: [visa]
   domains: [visa.com]
 mastercard:
@@ -51,6 +58,7 @@ american_express:
   names: [american express, amex]
   domains: [americanexpress.com, aexp.com]
 chase:
+  ambiguous: true
   names: [chase, jpmorgan]
   domains: [chase.com, jpmorgan.com, jpmorganchase.com]
 bank_of_america:
@@ -79,6 +87,7 @@ metamask:
   domains: [metamask.io]
 # --- social / messaging
 meta:
+  ambiguous: true
   names: [meta, facebook]
   domains: [facebook.com, facebookmail.com, fb.com, meta.com]
 instagram:
@@ -94,6 +103,7 @@ x_twitter:
   names: [twitter]
   domains: [twitter.com, x.com]
 telegram:
+  ambiguous: true
   names: [telegram]
   domains: [telegram.org, t.me]
 # --- streaming / retail
@@ -107,6 +117,7 @@ ebay:
   names: [ebay]
   domains: [ebay.com, ebay.co.uk]
 steam:
+  ambiguous: true
   names: [steam]
   domains: [steampowered.com, steamcommunity.com]
 # --- shipping
@@ -117,6 +128,7 @@ fedex:
   names: [fedex]
   domains: [fedex.com]
 ups:
+  ambiguous: true
   names: [ups]
   domains: [ups.com]
 usps:

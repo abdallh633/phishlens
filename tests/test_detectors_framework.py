@@ -74,7 +74,7 @@ def test_clean_run_has_no_detector_error() -> None:
 def test_finding_table_is_consistent() -> None:
     for d in FINDING_DEFS.values():
         assert d.severity in SEVERITY_ORDER
-        assert d.category in {"auth", "header", "url", "attachment", "content", "meta"}
+        assert d.category in {"auth", "header", "url", "attachment", "content", "intel", "meta"}
         assert d.logic and d.fp_note and d.example
         assert d.points >= 0
     assert FINDING_DEFS["URL_DATA_URI_HTML"].attack_id == "T1027.006"

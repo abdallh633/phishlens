@@ -58,7 +58,11 @@ def _sender(from_org: str | None) -> str:
 
 
 def check_url(
-    url: ExtractedURL, from_org: str | None, ctx: DetectorContext, c: FindingCollector
+    url: ExtractedURL,
+    from_org: str | None,
+    ctx: DetectorContext,
+    c: FindingCollector,
+    dmarc_pass: bool = False,
 ) -> None:
     shown = defang_url(url.raw)
     host = url.domain
@@ -66,12 +70,22 @@ def check_url(
 
     shown_host = display_domain(url.display_text)
     if url.source == "html_href" and shown_host and not same_org(shown_host, host):
-        c.add(
-            "URL_TEXT_MISMATCH",
-            url.raw,
+        evidence = (
             f'link text "{defang_text(url.display_text or "")}" → actually goes to '
-            f"{defang_domain(host)}{_wrapper_note(url)}",
+            f"{defang_domain(host)}{_wrapper_note(url)}"
         )
+        # Authenticated newsletter: text shows the sender's own domain, link goes through
+        # its mail provider's click tracker. Keep it visible at info / 0.
+        if dmarc_pass and same_org(shown_host, from_org) and org in ctx.esp_trackers:
+            c.add(
+                "URL_TEXT_MISMATCH",
+                url.raw,
+                f"{evidence} via ESP click tracker {defang_domain(org)}",
+                severity="info",
+                score=0,
+            )
+        else:
+            c.add("URL_TEXT_MISMATCH", url.raw, evidence)
     if is_ip(host):
         c.add("URL_IP_HOST", url.raw, shown)
     elif host.rsplit(".", 1)[-1] in ctx.suspicious_tlds:
@@ -101,5 +115,5 @@ class UrlChecks:
                 c.add("URL_DATA_URI_HTML", url.raw, f"link to {url.raw}")
             if url.source in SKIPPED_SOURCES or not url.domain:
                 continue
-            check_url(url, from_org, ctx, c)
+            check_url(url, from_org, ctx, c, dmarc_pass=email.auth.dmarc == "pass")
         return c.findings
