@@ -12,9 +12,10 @@ from rich.table import Table
 from rich.text import Text
 
 from phishlens import __version__
-from phishlens.models import ParsedEmail, to_json
+from phishlens.detectors import run_all
+from phishlens.models import Finding, ParsedEmail, to_json, to_jsonable
 from phishlens.parser import PhishLensParseError, parse_email
-from phishlens.parser.urls import defang_text
+from phishlens.utils.defang import defang_email, defang_host, defang_text
 
 app = typer.Typer(
     name="phishlens",
@@ -41,6 +42,14 @@ _AUTH_STYLES = {
     "temperror": "magenta",
     "permerror": "magenta",
     "none": "dim",
+}
+
+_SEVERITY_STYLES = {
+    "critical": "bold white on red",
+    "high": "bold red",
+    "medium": "yellow",
+    "low": "cyan",
+    "info": "dim",
 }
 
 
@@ -82,20 +91,23 @@ def render_summary(email: ParsedEmail) -> Panel:
     grid = Table.grid(padding=(0, 2))
     grid.add_column(style="bold cyan", no_wrap=True)
     grid.add_column(overflow="fold")
-    from_value = (
-        f'"{email.from_display}" <{email.from_addr}>' if email.from_display else email.from_addr
-    )
-    rows: list[tuple[str, object | None]] = [
-        ("Subject", email.subject),
+    addr = defang_email(email.from_addr) if email.from_addr else None
+    if email.from_display:
+        display = defang_text(email.from_display)
+        from_value: str | None = f'"{display}" <{addr}>' if addr else f'"{display}"'
+    else:
+        from_value = addr
+    rows: list[tuple[str, str | None]] = [
+        ("Subject", defang_text(email.subject) if email.subject else None),
         ("From", from_value),
-        ("Reply-To", email.reply_to),
-        ("Return-Path", email.return_path),
-        ("To", ", ".join(email.to)),
+        ("Reply-To", defang_email(email.reply_to) if email.reply_to else None),
+        ("Return-Path", defang_email(email.return_path) if email.return_path else None),
+        ("To", ", ".join(defang_email(t) for t in email.to)),
         ("Date", email.date.isoformat() if email.date else None),
-        ("Message-ID", email.message_id),
+        ("Message-ID", defang_text(email.message_id) if email.message_id else None),
     ]
     for label, value in rows:
-        grid.add_row(label, _t(defang_text(str(value)) if value else value))
+        grid.add_row(label, _t(value))
     counts = Text(
         f"{len(email.received)} hops · {len(email.urls)} URLs · "
         f"{len(email.attachments)} attachments",
@@ -110,9 +122,9 @@ def render_auth(email: ParsedEmail) -> Table:
     table.add_column("Check", style="bold")
     table.add_column("Result")
     table.add_column("Domain")
-    table.add_row("SPF", _auth_cell(a.spf), _t(a.spf_domain))
-    table.add_row("DKIM", _auth_cell(a.dkim), _t(a.dkim_domain))
-    table.add_row("DMARC", _auth_cell(a.dmarc), _t(a.dmarc_domain))
+    table.add_row("SPF", _auth_cell(a.spf), _t(defang_host(a.spf_domain)))
+    table.add_row("DKIM", _auth_cell(a.dkim), _t(defang_host(a.dkim_domain)))
+    table.add_row("DMARC", _auth_cell(a.dmarc), _t(defang_host(a.dmarc_domain)))
     return table
 
 
@@ -127,8 +139,8 @@ def render_received(email: ParsedEmail) -> Table:
             delay = _t(f"{hop.delay_seconds:+.0f}s", style)
         table.add_row(
             str(hop.index),
-            _t(hop.from_host),
-            _t(hop.by_host),
+            _t(defang_host(hop.from_host)),
+            _t(defang_host(hop.by_host)),
             _t(hop.ip),
             _t(hop.timestamp.isoformat() if hop.timestamp else None),
             delay or _t(None),
@@ -147,7 +159,7 @@ def render_urls(email: ParsedEmail) -> Table:
         if u.wrapped_url:
             url_cell.append("\n(unwrapped)", style="dim")
         display = defang_text(u.display_text) if u.display_text else None
-        table.add_row(url_cell, _t(u.registered_domain), _t(u.source), _t(display))
+        table.add_row(url_cell, _t(defang_host(u.registered_domain)), _t(u.source), _t(display))
     return table
 
 
@@ -183,6 +195,32 @@ def render_parsed(email: ParsedEmail, out: Console) -> None:
         out.print(Text("No attachments.", style="dim"))
 
 
+def render_findings(findings: list[Finding]) -> Table:
+    table = Table(title=f"Findings ({len(findings)})", title_justify="left")
+    table.add_column("Severity", no_wrap=True)
+    table.add_column("ID", no_wrap=True, style="bold")
+    table.add_column("Title", overflow="fold", ratio=2)
+    table.add_column("Evidence (defanged)", overflow="fold", ratio=4)
+    table.add_column("ATT&CK", no_wrap=True)
+    for f in findings:
+        table.add_row(
+            Text(f.severity.upper(), style=_SEVERITY_STYLES.get(f.severity, "")),
+            _t(f.id),
+            _t(f.title),
+            _t(f.evidence),
+            _t(f.attack_id),
+        )
+    return table
+
+
+def _load(file: Path) -> ParsedEmail:
+    try:
+        return parse_email(file)
+    except PhishLensParseError as exc:
+        _stderr().print(Text(f"error: {exc}", style="bold red"))
+        raise typer.Exit(code=1) from exc
+
+
 # ------------------------------------------------------------------ commands
 
 
@@ -192,11 +230,7 @@ def parse(
     as_json: Annotated[bool, typer.Option("--json", help="Print the ParsedEmail as JSON.")] = False,
 ) -> None:
     """Parse an .eml file and show headers, auth results, hops, URLs and attachments."""
-    try:
-        email = parse_email(file)
-    except PhishLensParseError as exc:
-        _stderr().print(Text(f"error: {exc}", style="bold red"))
-        raise typer.Exit(code=1) from exc
+    email = _load(file)
     if as_json:
         typer.echo(to_json(email))
     else:
@@ -205,13 +239,24 @@ def parse(
 
 @app.command()
 def analyze(
-    target: Annotated[Path, typer.Argument(help="An .eml file or a folder of .eml files.")],
+    file: Annotated[Path, typer.Argument(help="Path to an .eml file.")],
+    as_json: Annotated[
+        bool, typer.Option("--json", help="Print findings and the parsed email as JSON.")
+    ] = False,
 ) -> None:
-    """Full analysis with detections, intel and scoring (coming in Phase 2–4)."""
-    _stderr().print(
-        Text("analyze is not implemented yet — use `phishlens parse` for now.", style="yellow")
-    )
-    raise typer.Exit(code=2)
+    """Parse an .eml file and run every heuristic detector (intel/scoring come later)."""
+    email = _load(file)
+    findings = run_all(email)
+    if as_json:
+        typer.echo(to_json({"findings": to_jsonable(findings), "email": to_jsonable(email)}))
+        return
+    out = _stdout()
+    out.print(render_summary(email))
+    if findings:
+        out.print(render_findings(findings))
+    else:
+        out.print(Text("No findings.", style="green"))
+    out.print(Text("Score: available in Phase 4", style="dim"))
 
 
 if __name__ == "__main__":  # pragma: no cover

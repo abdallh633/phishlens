@@ -79,6 +79,39 @@ def test_parse_error_exit_code(tmp_path) -> None:
     assert "not found" in result.output
 
 
-def test_analyze_stub(fixture_path) -> None:
-    result = runner.invoke(app, ["analyze", str(fixture_path("no_auth.eml"))])
-    assert result.exit_code == 2
+def test_parse_defangs_headers(fixture_path) -> None:
+    out = runner.invoke(app, ["parse", str(fixture_path("html_mismatch.eml"))]).output
+    assert "service@paypa1-account[.]com" in out
+    assert "help@paypal-resolution-center[.]com" in out
+    assert "smtp[.]paypa1-account[.]com" in out  # received host
+    assert "service@paypa1-account.com" not in out
+
+
+def test_analyze_table_sorted(fixture_path) -> None:
+    result = runner.invoke(app, ["analyze", str(fixture_path("html_mismatch.eml"))])
+    assert result.exit_code == 0, result.output
+    out = result.output
+    assert "Findings (" in out and "Score: available in Phase 4" in out
+    for finding_id in ("AUTH_DMARC_FAIL", "URL_TEXT_MISMATCH", "URL_LOOKALIKE", "CNT_URGENCY"):
+        assert finding_id in out
+    assert out.index("HIGH") < out.index("MEDIUM") < out.index("LOW")
+    assert "paypa1-account.com" not in out
+
+
+def test_analyze_clean(fixture_path) -> None:
+    result = runner.invoke(app, ["analyze", str(fixture_path("auth_pass.eml"))])
+    assert result.exit_code == 0
+    assert "No findings." in result.output
+
+
+def test_analyze_json(fixture_path) -> None:
+    result = runner.invoke(app, ["analyze", "--json", str(fixture_path("html_mismatch.eml"))])
+    assert result.exit_code == 0
+    data = json.loads(result.output)
+    ids = {f["id"] for f in data["findings"]}
+    assert {"AUTH_DMARC_FAIL", "URL_LOOKALIKE"} <= ids
+    assert data["email"]["from_addr"] == "service@paypa1-account.com"  # JSON keeps raw values
+
+
+def test_analyze_error_exit_code(tmp_path) -> None:
+    assert runner.invoke(app, ["analyze", str(tmp_path / "missing.eml")]).exit_code == 1
