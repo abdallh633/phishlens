@@ -4,14 +4,15 @@
 - [x] Phase 0 — Bootstrap
 - [x] Phase 1 — Parser
 - [x] Phase 2 — Heuristic detectors
-- [ ] Phase 3 — Threat intel (VirusTotal, URLhaus, cache, rate limit)
+- [x] Phase 3 — Threat intel (VirusTotal, URLhaus, cache, rate limit) — real-API smoke test pending keys
 - [ ] Phase 4 — Scoring + reports (JSON / MD / HTML)
 - [ ] Phase 5 — ML URL classifier
 - [ ] Phase 6 — Ship it (samples, case studies, README, Docker, v1.0.0)
 - [ ] Phase 7 — Stretch (optional)
 
 ## Current phase
-Phase 2 complete — waiting for the Phase 3 NEXT_STEP.md.
+Phase 3 complete except the one-off real-API smoke test (`python scripts/smoke_intel.py`
+once keys are in `.env`) — then waiting for the Phase 4 NEXT_STEP.md.
 
 ## Session log
 <!-- Claude Code: append one line per session: date — what was done -->
@@ -26,6 +27,11 @@ Phase 2 complete — waiting for the Phase 3 NEXT_STEP.md.
   parser content checks (archive members, macros, HTML smuggling, credential forms), defang
   utility, `phishlens analyze`, generated docs/detections.md + CI check, 9 new fixtures.
   293 tests, 98% coverage.
+- 2026-11-23 — Phase 3: Part A tune-ups (authenticated-brand and ESP-tracker downgrades,
+  ambiguous brands, OLE macro string scan, defang_ip) and the intel layer (VirusTotal, URLhaus,
+  MalwareBazaar; cache, token buckets, VT daily budget, wait budget, IOC priorities, allowlist,
+  `analyze` intel flags + table, `cache stats/clear`, EICAR fixture, docs/intel.md).
+  413 tests, 99% coverage. No API keys on the machine yet, so the real-API smoke test is pending.
 
 ## Decisions & deviations
 <!-- Claude Code: record any change from PLAN.md with the reason -->
@@ -96,9 +102,62 @@ Phase 2 complete — waiting for the Phase 3 NEXT_STEP.md.
 - **oletools** is optional and untested against real files here (not installed); its code path is
   covered with a fake `VBA_Parser`.
 
+### Phase 3
+- **abuse.ch API — what was verified (docs read 2026-11-23, nothing submitted):**
+  - URLhaus bulk API is at `https://urlhaus-api.abuse.ch/` (the `urlhaus.abuse.ch/api/` page is
+    the Community API and links there). The `Auth-Key` header is **required** (keys from
+    auth.abuse.ch). Lookups are POST forms: `/v1/url/` (`url`), `/v1/host/` (`host`: domain,
+    hostname or IPv4), `/v1/payload/` (`md5_hash` or `sha256_hash`). `query_status` values:
+    `ok`, `no_results`, `http_post_expected`, `invalid_url`, `invalid_host`, `invalid_md5`,
+    `invalid_sha256`. Hit fields used: `url_status`, `threat`, `tags`, `urlhaus_reference`
+    (URL); `url_count`, `urls[].url_status` (host); `file_type`, `signature` (payload).
+  - **Not documented: how a missing or invalid key is signalled.** PhishLens treats HTTP 401/403
+    *and* any key- or auth-related `query_status` as "key rejected" (provider disabled).
+  - MalwareBazaar: `POST https://mb-api.abuse.ch/api/v1/`, same `Auth-Key`, `query=get_info` +
+    `hash`. Statuses: `hash_not_found`, `illegal_hash`, `no_hash_provided`; `no_api_key` and
+    `user_blacklisted` appear in the upload section. **`ok` is not listed verbatim** for
+    get_info, so a hit is `query_status == "ok"` *or* a non-empty `data` list. Fields used:
+    `signature`, `file_type`, `file_name`, `tags`, `first_seen`.
+  - VirusTotal (confirmed): URL id = unpadded **URL-safe** base64, `x-apikey`, 404
+    NotFoundError, 401 WrongCredentialsError / AuthenticationRequiredError, 429
+    QuotaExceededError / TooManyRequestsError (both handled as rate limiting), public API
+    4/min + 500/day. The docs also say queried IOCs are added to the VT dataset: privacy note
+    in docs/intel.md.
+  - Both abuse.ch pages and VT note that commercial use may need a paid plan; PhishLens is a
+    personal / portfolio tool.
+- **`IOC` and `IntelResult` live in `models.py`** (core data model) rather than in `intel/`, as
+  `AnalysisResult.intel` now references them. `IntelResult.provider` can also be
+  `"phishlens"` for pipeline-level skips (`allowlisted`, `max lookups`), which belong to no
+  provider.
+- **`enrich()` has keyword extras** beyond the spec signature: `ctx`, `offline`,
+  `max_lookups`, `intel_wait`, `clock`, `sleep`, `notes` (out-list of user-facing messages),
+  `progress`.
+- **MalwareBazaar built** (`INTEL_MALWAREBAZAAR_HIT`, critical 40). It reuses the abuse.ch key;
+  `ABUSECH_AUTH_KEY` is accepted as an alias of `URLHAUS_AUTH_KEY`. Extra flag:
+  `--no-malwarebazaar`.
+- **Blank keys = not configured** (`VT_API_KEY=` as in .env.example). `PHISHLENS_CACHE_DIR`
+  expands `~`.
+- **Domain IOCs are registered domains** (PLAN §7) for form actions and sender addresses. Form
+  actions get a URL *and* a domain IOC; QR codes only a URL IOC.
+- **"URL with a Phase 2 finding"** = a non-info URL finding whose evidence names the URL or its
+  host (or, for URL_LOOKALIKE, its registered domain).
+- **Documentation IP ranges are skipped for intel** (`ipaddress.is_global`), unlike the parser's
+  "public IP" display rule: looking up TEST-NET addresses wastes quota.
+- **intel_allowlist.txt** leaves out user-content hosts (googleusercontent.com, github.com) and
+  example.com (the smoke test looks it up). Known gap: forms on docs.google.com /
+  forms.office.com are skipped because google.com / office.com are listed.
+- **IPv4 defanging brackets only the last dot** (`198.51.100[.]23`, as in NEXT_STEP); hosts
+  inside URLs keep full defanging (`203[.]0[.]113[.]50`).
+- **Part A extras:** the ambiguous-brand display-name rule also applies to
+  HDR_FREEMAIL_BRAND ("Big Apple Bakery" on gmail is no longer a brand claim); ambiguous
+  brands' *edit-distance* lookalikes also need a phishing token (`phase-one` ≠ `chase`), but
+  homoglyph substitutions (`app1e`) always fire. Ambiguous: apple, chase, visa, steam, meta,
+  zoom, ups, stripe, telegram. "teams" removed from Microsoft's names (too generic).
+- **Tests block real sockets** (autouse fixture) and blank all API keys, so a developer `.env`
+  can never be used by the test suite.
+
 ## Open questions
 <!-- things that need Mohamed or the planner -->
-- Should Received-hop and URL **IP addresses** be defanged too (`198.51.100[.]23`)? Not done yet.
-- Brand-owned marketing domains (e.g. a real PayPal mail using `paypal-communications.com`) will
-  trip URL_LOOKALIKE. Suppress brand-token URL lookalikes when From is that brand's domain **and**
-  DMARC passed? Recommendation: yes, in Phase 4 alongside scoring.
+- Real-API smoke test still to run (`python scripts/smoke_intel.py`) once keys are in `.env`.
+- VirusTotal evidence for a hash shows the full SHA-256. Should Phase 4 reports show the file
+  name alongside (IOC origin is just "attachment")?
