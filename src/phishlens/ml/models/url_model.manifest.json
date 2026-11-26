@@ -1,0 +1,196 @@
+{
+  "model_version": "url-hgb_domain-20261126",
+  "model_file": "url_model.joblib",
+  "model_sha256": "b273f0e69fbf21e1458a30c137ee287b5f846084279f2e5fab50b617e3bd8ed4",
+  "model_size_bytes": 1209943,
+  "feature_version": 1,
+  "feature_set": "domain",
+  "feature_names": [
+    "reg_len",
+    "reg_hyphens",
+    "reg_digits",
+    "reg_digit_ratio",
+    "reg_vowel_ratio",
+    "reg_entropy",
+    "reg_susp_tokens",
+    "reg_brand_token",
+    "is_ip",
+    "is_idn",
+    "is_shortener",
+    "suspicious_tld",
+    "tld_com",
+    "tld_net",
+    "tld_org",
+    "tld_info",
+    "tld_io",
+    "tld_co",
+    "tld_uk",
+    "tld_de",
+    "tld_ru",
+    "tld_br",
+    "tld_in",
+    "tld_xyz",
+    "tld_top",
+    "tld_app",
+    "tld_other"
+  ],
+  "thresholds": {
+    "high": 0.694774,
+    "medium": 0.512443
+  },
+  "threshold_policy": {
+    "high": "validation FPR <= 1%",
+    "medium": "validation FPR <= 5%"
+  },
+  "sklearn_version": "1.9.1",
+  "dataset": {
+    "name": "PhiUSIIL",
+    "file": "PhiUSIIL_Phishing_URL_Dataset.csv",
+    "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "label_mapping": "label=0 -> phishing (1); else benign (0)",
+    "label_check": {
+      "phishing": 0,
+      "benign": 1
+    },
+    "unique_urls": 235152,
+    "phishing": 100302,
+    "dropped_duplicates": 643,
+    "dropped_conflicts": 0,
+    "split": {
+      "train": 164257,
+      "validation": 35072,
+      "test": 35823,
+      "grouped_by": "registered domain"
+    }
+  },
+  "trained_at": "2026-11-26T07:33:35+00:00",
+  "seed": 1337,
+  "params": {
+    "max_iter": 300,
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 31,
+    "calibration": "isotonic",
+    "calibration_folds": 3
+  },
+  "metrics": {
+    "logreg_full": {
+      "feature_set": "full",
+      "thresholds": {
+        "high": 0.047457,
+        "medium": 0.010906
+      },
+      "test": {
+        "roc_auc": 0.9993,
+        "pr_auc": 0.9994,
+        "precision_high": 0.9907,
+        "recall_high": 0.9976,
+        "f1_high": 0.9942,
+        "fpr_high": 0.0072,
+        "precision_medium": 0.9407,
+        "recall_medium": 0.998,
+        "f1_medium": 0.9685,
+        "fpr_medium": 0.0486
+      },
+      "ham_fpr": {
+        "high": 1.0,
+        "medium": 1.0
+      }
+    },
+    "hgb_full": {
+      "feature_set": "full",
+      "thresholds": {
+        "high": 0.016722,
+        "medium": 0.003694
+      },
+      "test": {
+        "roc_auc": 0.9993,
+        "pr_auc": 0.9994,
+        "precision_high": 0.9894,
+        "recall_high": 0.998,
+        "f1_high": 0.9937,
+        "fpr_high": 0.0082,
+        "precision_medium": 0.9429,
+        "recall_medium": 0.9986,
+        "f1_medium": 0.97,
+        "fpr_medium": 0.0466
+      },
+      "ham_fpr": {
+        "high": 1.0,
+        "medium": 1.0
+      }
+    },
+    "hgb_host_tokens": {
+      "feature_set": "host_tokens",
+      "thresholds": {
+        "high": 0.614379,
+        "medium": 0.124198
+      },
+      "test": {
+        "roc_auc": 0.9892,
+        "pr_auc": 0.9895,
+        "precision_high": 0.9902,
+        "recall_high": 0.9633,
+        "f1_high": 0.9765,
+        "fpr_high": 0.0074,
+        "precision_medium": 0.9521,
+        "recall_medium": 0.9727,
+        "f1_medium": 0.9623,
+        "fpr_medium": 0.0378
+      },
+      "ham_fpr": {
+        "high": 0.9997,
+        "medium": 0.9997
+      }
+    },
+    "hgb_host": {
+      "feature_set": "host",
+      "thresholds": {
+        "high": 0.74111,
+        "medium": 0.420176
+      },
+      "test": {
+        "roc_auc": 0.937,
+        "pr_auc": 0.9417,
+        "precision_high": 0.9867,
+        "recall_high": 0.8013,
+        "f1_high": 0.8844,
+        "fpr_high": 0.0083,
+        "precision_medium": 0.93,
+        "recall_medium": 0.838,
+        "f1_medium": 0.8816,
+        "fpr_medium": 0.0487
+      },
+      "ham_fpr": {
+        "high": 0.5076,
+        "medium": 0.5422
+      }
+    },
+    "hgb_domain": {
+      "feature_set": "domain",
+      "thresholds": {
+        "high": 0.694774,
+        "medium": 0.512443
+      },
+      "test": {
+        "roc_auc": 0.7267,
+        "pr_auc": 0.7479,
+        "precision_high": 0.984,
+        "recall_high": 0.4561,
+        "f1_high": 0.6232,
+        "fpr_high": 0.0057,
+        "precision_medium": 0.9214,
+        "recall_medium": 0.48,
+        "f1_medium": 0.6311,
+        "fpr_medium": 0.0316
+      },
+      "ham_fpr": {
+        "high": 0.0067,
+        "medium": 0.0218
+      }
+    }
+  },
+  "cross_dataset": {
+    "ham_urls": 11441,
+    "max_fpr_at_high": 0.03
+  }
+}
