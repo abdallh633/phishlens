@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:;">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>PhishLens report — MALICIOUS 100/100</title>
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #101828; --muted: #667085; --border: #e4e7ec;
+  --ring: #eaecf0; --code-bg: #f2f4f7; --accent: #d92d20;
+  --critical: #b42318; --high: #d92d20; --medium: #dc6803; --low: #1570ef; --info: #667085;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0c111d; --card: #161b26; --text: #f5f5f6; --muted: #94969c;
+          --border: #2a303c; --ring: #2a303c; --code-bg: #1f242f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+       font: 14px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 15px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+     color: var(--muted); margin: 0 0 12px; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+section, header.verdict { background: var(--card); border: 1px solid var(--border);
+          border-radius: 12px; padding: 18px 20px; margin: 0 0 16px; }
+header.verdict { display: flex; gap: 24px; align-items: center; border-top: 6px solid var(--accent); }
+.verdict-text .label { font-size: 30px; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
+.verdict-text .note { color: var(--muted); margin-top: 4px; }
+.verdict-text .coverage-none, .verdict-text .coverage-partial { color: var(--medium); font-weight: 600; }
+.gauge-score { font-size: 30px; font-weight: 700; fill: var(--text); }
+.gauge-max { font-size: 12px; fill: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+td.k { color: var(--muted); width: 140px; white-space: nowrap; }
+code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px;
+       font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; word-break: break-all; }
+.pill { display: inline-block; min-width: 72px; text-align: center; border-radius: 999px;
+        padding: 1px 8px; font-size: 11px; font-weight: 700; color: #fff; letter-spacing: .04em; }
+.pill.critical { background: var(--critical); } .pill.high { background: var(--high); }
+.pill.medium { background: var(--medium); } .pill.low { background: var(--low); }
+.pill.info { background: var(--info); }
+.status { font-weight: 600; } .status.malicious { color: var(--high); }
+.status.suspicious { color: var(--medium); } .status.clean { color: #079455; }
+.status.unknown, .status.skipped, .status.not_checked, .status.allowlisted { color: var(--muted); }
+.status.error { color: #9e165f; }
+details.finding { border-bottom: 1px solid var(--border); padding: 8px 0; }
+details.finding > summary { cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+details.finding > summary::-webkit-details-marker { display: none; }
+details.finding > summary .id { font-weight: 600; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+details.finding > summary .pts { margin-left: auto; color: var(--muted); white-space: nowrap; }
+details.finding .body { padding: 8px 0 4px 82px; color: var(--text); }
+details.finding .body p { margin: 4px 0; }
+details.context > summary, details.raw > summary, details.breakdown > summary { cursor: pointer; color: var(--muted); margin-top: 10px; }
+ol { margin: 0; padding-left: 20px; } ol li { margin: 4px 0; }
+.muted { color: var(--muted); }
+pre.body-text { white-space: pre-wrap; word-break: break-word; background: var(--code-bg);
+                padding: 12px; border-radius: 8px; max-height: 420px; overflow: auto; font-size: 12px; }
+footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
+@media print {
+  body { background: #fff; color: #000; font-size: 11px; }
+  section, header.verdict { break-inside: avoid; border-color: #ccc; }
+  details > *:not(summary) { display: block; }
+  details.finding .body { padding-left: 0; }
+  a { color: #000; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>PhishLens report</h1>
+<header class="verdict">
+  <svg class="gauge" viewBox="0 0 120 120" width="132" height="132" role="img" aria-label="Score 100 of 100"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--ring)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="#d92d20" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0.00" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" class="gauge-score">100</text><text x="60" y="78" text-anchor="middle" class="gauge-max">/ 100</text></svg>
+  <div class="verdict-text">
+    <div class="label">MALICIOUS</div>
+    <div class="note">Score 100 / 100</div>
+    <div class="note coverage-none">Score computed without threat intel.</div>
+    <details class="breakdown"><summary>Score breakdown</summary>
+      <table>
+        <tr><th>Finding</th><th>Category</th><th>Base</th><th>×</th><th>Points</th></tr>
+        <tr><td><code>AUTH_DMARC_FAIL</code></td><td>auth</td><td>25</td>
+            <td>1.0</td><td>25</td></tr>
+        <tr><td><code>HDR_DISPLAYNAME_SPOOF</code></td><td>header</td><td>25</td>
+            <td>1.0</td><td>25</td></tr>
+        <tr><td><code>URL_LOOKALIKE</code></td><td>url</td><td>25</td>
+            <td>1.0</td><td>25</td></tr>
+        <tr><td><code>URL_TEXT_MISMATCH</code></td><td>url</td><td>20</td>
+            <td>0.5</td><td>10</td></tr>
+        <tr><td><code>CNT_CREDENTIAL_REQUEST</code></td><td>content</td><td>10</td>
+            <td>1.0</td><td>10</td></tr>
+        <tr><td><code>HDR_REPLYTO_MISMATCH</code></td><td>header</td><td>15</td>
+            <td>0.5</td><td>8</td></tr>
+        <tr><td><code>AUTH_SPF_SOFTFAIL</code></td><td>auth</td><td>10</td>
+            <td>0.5</td><td>5</td></tr>
+        <tr><td><code>CNT_URGENCY</code></td><td>content</td><td>5</td>
+            <td>0.5</td><td>3</td></tr>
+        <tr><td colspan="4">Raw total (cap 100)</td><td>111</td></tr>
+      </table>
+    </details>
+  </div>
+</header>
+<section><h2>Top reasons</h2>
+<ol><li>DMARC failed: dmarc=fail for header.from paypa1-account[.]com</li><li>Display name impersonates another sender: display name &#34;PayPal&#34; but From domain is paypa1-account[.]com (not a paypal domain)</li><li>Domain imitates a known brand: From domain paypa1-account[.]com resembles paypal[.]com (identical after homoglyph normalization; raw edit distance 1)</li></ol>
+</section>
+<section><h2>Summary</h2>
+  <table><tr><td class="k">Subject</td><td>Action required: your account is limited</td></tr><tr><td class="k">From</td><td>&#34;PayPal&#34; &lt;service@paypa1-account[.]com&gt;</td></tr><tr><td class="k">Reply-To</td><td>help@paypal-resolution-center[.]com</td></tr><tr><td class="k">Return-Path</td><td>service@paypa1-account[.]com</td></tr><tr><td class="k">To</td><td>victim@example[.]com</td></tr><tr><td class="k">Date</td><td>2024-11-06T14:22:10+00:00</td></tr><tr><td class="k">Message-ID</td><td>&lt;a1b2c3@paypa1-account[.]com&gt;</td></tr><tr><td class="k">Counts</td><td>1 hops · 2 URLs · 0 attachments</td></tr></table>
+  <details class="raw"><summary>Message text (escaped, defanged)</summary>
+    <pre class="body-text">Dear customer, we noticed unusual activity on your account.
+Please confirm your identity:
+hxxps://paypal[.]com
+Help Center
+Contact us</pre>
+  </details>
+</section>
+<section><h2>Authentication</h2>
+  <table><tr><th>Check</th><th>Result</th><th>Domain</th></tr>
+<tr><td>SPF</td><td class="status">softfail</td><td><code>paypa1-account[.]com</code></td></tr><tr><td>DKIM</td><td class="status">none</td><td><code>—</code></td></tr><tr><td>DMARC</td><td class="status">fail</td><td><code>paypa1-account[.]com</code></td></tr>  </table>
+</section>
+<section><h2>Findings (9)</h2>
+  <details class="finding">
+    <summary><span class="pill high">HIGH</span>
+      <span class="id">AUTH_DMARC_FAIL</span><span>DMARC failed</span><span class="pts">25 pts</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>dmarc=fail for header.from paypa1-account[.]com</code></p>
+      <p><strong>ATT&amp;CK:</strong> T1566 · <strong>Category:</strong> auth</p>
+<p class="muted"><strong>False positives:</strong> Rare for legitimate bulk senders; usually a forwarding or third-party sender setup.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill high">HIGH</span>
+      <span class="id">HDR_DISPLAYNAME_SPOOF</span><span>Display name impersonates another sender</span><span class="pts">25 pts</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>display name &#34;PayPal&#34; but From domain is paypa1-account[.]com (not a paypal domain)</code></p>
+      <p><strong>ATT&amp;CK:</strong> T1566 · <strong>Category:</strong> header</p>
+<p class="muted"><strong>False positives:</strong> Senders whose display name mentions a brand they resell or partner with.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill high">HIGH</span>
+      <span class="id">URL_LOOKALIKE</span><span>Domain imitates a known brand</span><span class="pts">25 pts</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>From domain paypa1-account[.]com resembles paypal[.]com (identical after homoglyph normalization; raw edit distance 1)</code></p>
+      <p><strong>ATT&amp;CK:</strong> T1566.002 · <strong>Category:</strong> url</p>
+<p class="muted"><strong>False positives:</strong> Partner domains containing a brand token; ordinary words close to a brand name.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill high">HIGH</span>
+      <span class="id">URL_LOOKALIKE</span><span>Domain imitates a known brand</span><span class="pts">25 pts</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>Reply-To domain paypal-resolution-center[.]com contains the brand name &#34;paypal&#34; (legitimate: paypal[.]com)</code></p>
+      <p><strong>ATT&amp;CK:</strong> T1566.002 · <strong>Category:</strong> url</p>
+<p class="muted"><strong>False positives:</strong> Partner domains containing a brand token; ordinary words close to a brand name.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill high">HIGH</span>
+      <span class="id">URL_TEXT_MISMATCH</span><span>Link text shows a different domain than its target</span><span class="pts">20 pts</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>link text &#34;hxxps://paypal[.]com&#34; → actually goes to secure-login[.]paypa1-account[.]com</code></p>
+      <p><strong>ATT&amp;CK:</strong> T1566.002 · <strong>Category:</strong> url</p>
+<p class="muted"><strong>False positives:</strong> Click trackers not in esp_trackers.txt, or in mail that fails DMARC.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill medium">MEDIUM</span>
+      <span class="id">AUTH_SPF_SOFTFAIL</span><span>SPF soft-failed</span><span class="pts">10 pts</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>spf=softfail for smtp.mailfrom paypa1-account[.]com</code></p>
+      <p><strong>ATT&amp;CK:</strong> T1566 · <strong>Category:</strong> auth</p>
+<p class="muted"><strong>False positives:</strong> Many domains publish `~all` and soft-fail on forwarding.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill medium">MEDIUM</span>
+      <span class="id">CNT_CREDENTIAL_REQUEST</span><span>Asks for credentials or account verification</span><span class="pts">10 pts</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>credential phrases: &#34;confirm your identity&#34;</code></p>
+      <p><strong>ATT&amp;CK:</strong> — · <strong>Category:</strong> content</p>
+<p class="muted"><strong>False positives:</strong> Real password-reset mail requested by the user.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill medium">MEDIUM</span>
+      <span class="id">HDR_REPLYTO_MISMATCH</span><span>Reply-To differs from From</span><span class="pts">15 pts</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>Reply-To help@paypal-resolution-center[.]com vs From paypa1-account[.]com</code></p>
+      <p><strong>ATT&amp;CK:</strong> T1566 · <strong>Category:</strong> header</p>
+<p class="muted"><strong>False positives:</strong> Ticketing systems and newsletters sometimes reply to a separate support domain.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill low">LOW</span>
+      <span class="id">CNT_URGENCY</span><span>Urgent or threatening language</span><span class="pts">5 pts</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>urgency phrases: &#34;action required&#34;, &#34;account is limited&#34;, &#34;unusual activity&#34;</code></p>
+      <p><strong>ATT&amp;CK:</strong> — · <strong>Category:</strong> content</p>
+<p class="muted"><strong>False positives:</strong> Genuine security notices and payment reminders.</p>    </div>
+  </details>
+</section>
+<section><h2>Threat intel</h2>
+<p class="muted">No threat-intel lookups.</p></section>
+<section><h2>URLs <span class="muted">(defanged, never visited)</span></h2>
+  <table><tr><th>URL</th><th>Registered domain</th><th>Source</th><th>Link text</th></tr>
+<tr><td><code>hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&amp;s=1</code></td>
+    <td><code>paypa1-account[.]com</code></td><td>html_href</td><td>hxxps://paypal[.]com</td></tr><tr><td><code>hxxps://www[.]paypal[.]com/help</code></td>
+    <td><code>paypal[.]com</code></td><td>html_href</td><td>Help Center</td></tr>  </table>
+</section>
+<section><h2>Attachments <span class="muted">(static analysis only)</span></h2>
+<p class="muted">No attachments.</p></section>
+<section><h2>Received hops <span class="muted">(origin → destination)</span></h2>
+  <table><tr><th>#</th><th>From</th><th>By</th><th>IP</th><th>Timestamp</th><th>Delay</th></tr>
+<tr><td>1</td><td><code>smtp[.]paypa1-account[.]com</code></td><td><code>mx[.]example[.]net</code></td>
+    <td><code>198.51.100[.]66</code></td><td>2024-11-06T14:22:12+00:00</td><td>—</td></tr>  </table>
+</section>
+<section><h2>IOCs</h2>
+  <table><tr><th>IOC (defanged)</th><th>Type</th><th>Origin</th><th>Related findings</th><th>Intel</th></tr>
+<tr><td><code>hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&amp;s=1</code></td><td>url</td><td>html_href</td>
+    <td>URL_TEXT_MISMATCH</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://www[.]paypal[.]com/help</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>paypa1-account[.]com</code></td><td>domain</td><td>from</td>
+    <td>AUTH_DMARC_FAIL, AUTH_SPF_SOFTFAIL, HDR_DISPLAYNAME_SPOOF, HDR_REPLYTO_MISMATCH, URL_LOOKALIKE</td><td class="status not_checked">not_checked</td></tr><tr><td><code>paypal-resolution-center[.]com</code></td><td>domain</td><td>reply_to</td>
+    <td>HDR_REPLYTO_MISMATCH, URL_LOOKALIKE</td><td class="status not_checked">not_checked</td></tr>  </table>
+</section>
+<section><h2>Recommended actions</h2>
+  <ol><li>Quarantine the message tenant-wide (all recipients) and keep the original as evidence.</li><li>Block the listed URLs and domains at the web proxy / DNS filter, and search mail logs for other recipients of this sender or these links.</li><li>If anyone clicked or submitted credentials, reset their password, revoke active sessions and re-register their MFA methods.</li><li>Report the impersonating domain to the brand&#39;s abuse contact (and its registrar) and consider a takedown request.</li><li>Warn the recipients; if a user reported this message, thank them and share the outcome.</li></ol>
+</section>
+<section><h2>Metadata</h2>
+  <table><tr><td class="k">Analyzed at</td><td>2026-01-01T00:00:00+00:00</td></tr><tr><td class="k">Source file</td><td>html_mismatch.eml</td></tr><tr><td class="k">PhishLens version</td><td>0.4.0</td></tr><tr><td class="k">Report schema</td><td>1.0</td></tr></table>
+</section>
+<footer>Generated by PhishLens — static analysis only: no URL in this email was visited and no attachment was opened.</footer>
+</main>
+</body>
+</html>

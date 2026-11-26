@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:;">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>PhishLens report — CLEAN 5/100</title>
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #101828; --muted: #667085; --border: #e4e7ec;
+  --ring: #eaecf0; --code-bg: #f2f4f7; --accent: #079455;
+  --critical: #b42318; --high: #d92d20; --medium: #dc6803; --low: #1570ef; --info: #667085;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0c111d; --card: #161b26; --text: #f5f5f6; --muted: #94969c;
+          --border: #2a303c; --ring: #2a303c; --code-bg: #1f242f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+       font: 14px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 15px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+     color: var(--muted); margin: 0 0 12px; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+section, header.verdict { background: var(--card); border: 1px solid var(--border);
+          border-radius: 12px; padding: 18px 20px; margin: 0 0 16px; }
+header.verdict { display: flex; gap: 24px; align-items: center; border-top: 6px solid var(--accent); }
+.verdict-text .label { font-size: 30px; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
+.verdict-text .note { color: var(--muted); margin-top: 4px; }
+.verdict-text .coverage-none, .verdict-text .coverage-partial { color: var(--medium); font-weight: 600; }
+.gauge-score { font-size: 30px; font-weight: 700; fill: var(--text); }
+.gauge-max { font-size: 12px; fill: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+td.k { color: var(--muted); width: 140px; white-space: nowrap; }
+code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px;
+       font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; word-break: break-all; }
+.pill { display: inline-block; min-width: 72px; text-align: center; border-radius: 999px;
+        padding: 1px 8px; font-size: 11px; font-weight: 700; color: #fff; letter-spacing: .04em; }
+.pill.critical { background: var(--critical); } .pill.high { background: var(--high); }
+.pill.medium { background: var(--medium); } .pill.low { background: var(--low); }
+.pill.info { background: var(--info); }
+.status { font-weight: 600; } .status.malicious { color: var(--high); }
+.status.suspicious { color: var(--medium); } .status.clean { color: #079455; }
+.status.unknown, .status.skipped, .status.not_checked, .status.allowlisted { color: var(--muted); }
+.status.error { color: #9e165f; }
+details.finding { border-bottom: 1px solid var(--border); padding: 8px 0; }
+details.finding > summary { cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+details.finding > summary::-webkit-details-marker { display: none; }
+details.finding > summary .id { font-weight: 600; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+details.finding > summary .pts { margin-left: auto; color: var(--muted); white-space: nowrap; }
+details.finding .body { padding: 8px 0 4px 82px; color: var(--text); }
+details.finding .body p { margin: 4px 0; }
+details.context > summary, details.raw > summary, details.breakdown > summary { cursor: pointer; color: var(--muted); margin-top: 10px; }
+ol { margin: 0; padding-left: 20px; } ol li { margin: 4px 0; }
+.muted { color: var(--muted); }
+pre.body-text { white-space: pre-wrap; word-break: break-word; background: var(--code-bg);
+                padding: 12px; border-radius: 8px; max-height: 420px; overflow: auto; font-size: 12px; }
+footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
+@media print {
+  body { background: #fff; color: #000; font-size: 11px; }
+  section, header.verdict { break-inside: avoid; border-color: #ccc; }
+  details > *:not(summary) { display: block; }
+  details.finding .body { padding-left: 0; }
+  a { color: #000; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>PhishLens report</h1>
+<header class="verdict">
+  <svg class="gauge" viewBox="0 0 120 120" width="132" height="132" role="img" aria-label="Score 5 of 100"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--ring)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="#079455" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="310.39" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" class="gauge-score">5</text><text x="60" y="78" text-anchor="middle" class="gauge-max">/ 100</text></svg>
+  <div class="verdict-text">
+    <div class="label">CLEAN</div>
+    <div class="note">Score 5 / 100</div>
+    <div class="note coverage-none">Score computed without threat intel.</div>
+    <details class="breakdown"><summary>Score breakdown</summary>
+      <table>
+        <tr><th>Finding</th><th>Category</th><th>Base</th><th>×</th><th>Points</th></tr>
+        <tr><td><code>HDR_RETURNPATH_MISMATCH</code></td><td>header</td><td>5</td>
+            <td>1.0</td><td>5</td></tr>
+        <tr><td colspan="4">Raw total (cap 100)</td><td>5</td></tr>
+      </table>
+    </details>
+  </div>
+</header>
+<section><h2>Top reasons</h2>
+<ol><li>Return-Path differs from From: Return-Path bounces+4471-ab12-victim=example.com@sendgrid[.]net vs From contoso-outdoors[.]com</li></ol>
+</section>
+<section><h2>Summary</h2>
+  <table><tr><td class="k">Subject</td><td>Winter gear is here - up to 40% off jackets</td></tr><tr><td class="k">From</td><td>&#34;Contoso Outdoors&#34; &lt;news@contoso-outdoors[.]com&gt;</td></tr><tr><td class="k">Reply-To</td><td>—</td></tr><tr><td class="k">Return-Path</td><td>bounces+4471-ab12-victim=example.com@sendgrid[.]net</td></tr><tr><td class="k">To</td><td>victim@example[.]com</td></tr><tr><td class="k">Date</td><td>2024-11-12T15:00:00+00:00</td></tr><tr><td class="k">Message-ID</td><td>&lt;winter-2024.4471@contoso-outdoors[.]com&gt;</td></tr><tr><td class="k">Counts</td><td>2 hops · 10 URLs · 0 attachments</td></tr></table>
+  <details class="raw"><summary>Message text (escaped, defanged)</summary>
+    <pre class="body-text">Winter gear is here.
+
+Our new insulated jackets and trail boots just landed, and members save up to
+40% this week. Free shipping on orders over $50.
+
+Shop the sale: hxxps://u4471[.]ct[.]sendgrid[.]net/ls/click?upn=aGVsbG8td2ludGVy
+Find a store: hxxps://www[.]contoso-outdoors[.]com/stores
+
+You are receiving this because you signed up at contoso-outdoors[.]com.
+Unsubscribe: hxxps://u4471[.]ct[.]sendgrid[.]net/asm/unsubscribe/?user_id=4471
+Contoso Outdoors, 100 Example Street, Springfield
+</pre>
+  </details>
+</section>
+<section><h2>Authentication</h2>
+  <table><tr><th>Check</th><th>Result</th><th>Domain</th></tr>
+<tr><td>SPF</td><td class="status">pass</td><td><code>sendgrid[.]net</code></td></tr><tr><td>DKIM</td><td class="status">pass</td><td><code>contoso-outdoors[.]com</code></td></tr><tr><td>DMARC</td><td class="status">pass</td><td><code>contoso-outdoors[.]com</code></td></tr>  </table>
+</section>
+<section><h2>Findings (1)</h2>
+  <details class="finding">
+    <summary><span class="pill low">LOW</span>
+      <span class="id">HDR_RETURNPATH_MISMATCH</span><span>Return-Path differs from From</span><span class="pts">5 pts</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>Return-Path bounces+4471-ab12-victim=example.com@sendgrid[.]net vs From contoso-outdoors[.]com</code></p>
+      <p><strong>ATT&amp;CK:</strong> — · <strong>Category:</strong> header</p>
+<p class="muted"><strong>False positives:</strong> Very common for legitimate ESPs that handle bounces (e.g. sendgrid.net) — hence `low`.</p>    </div>
+  </details>
+</section>
+<section><h2>Threat intel</h2>
+<p class="muted">No threat-intel lookups.</p></section>
+<section><h2>URLs <span class="muted">(defanged, never visited)</span></h2>
+  <table><tr><th>URL</th><th>Registered domain</th><th>Source</th><th>Link text</th></tr>
+<tr><td><code>hxxps://u4471[.]ct[.]sendgrid[.]net/ls/click?upn=aGVsbG8td2ludGVy</code></td>
+    <td><code>sendgrid[.]net</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://www[.]contoso-outdoors[.]com/stores</code></td>
+    <td><code>contoso-outdoors[.]com</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://u4471[.]ct[.]sendgrid[.]net/asm/unsubscribe/?user_id=4471</code></td>
+    <td><code>sendgrid[.]net</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://u4471[.]ct[.]sendgrid[.]net/ls/click?upn=dmlldy1icm93c2Vy</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>View in browser</td></tr><tr><td><code>hxxps://u4471[.]ct[.]sendgrid[.]net/ls/click?upn=aGVsbG8td2ludGVy</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Shop the sale</td></tr><tr><td><code>hxxps://www[.]contoso-outdoors[.]com/stores</code></td>
+    <td><code>contoso-outdoors[.]com</code></td><td>html_href</td><td>Find a store</td></tr><tr><td><code>hxxps://www[.]contoso-outdoors[.]com</code></td>
+    <td><code>contoso-outdoors[.]com</code></td><td>html_href</td><td>contoso-outdoors[.]com</td></tr><tr><td><code>hxxps://u4471[.]ct[.]sendgrid[.]net/asm/unsubscribe/?user_id=4471</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Unsubscribe</td></tr><tr><td><code>hxxps://u4471[.]ct[.]sendgrid[.]net/wf/open?upn=b3Blbi10cmFjaw</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_img</td><td>—</td></tr><tr><td><code>hxxps://cdn[.]contoso-outdoors[.]com/img/jackets.jpg</code></td>
+    <td><code>contoso-outdoors[.]com</code></td><td>html_img</td><td>—</td></tr>  </table>
+</section>
+<section><h2>Attachments <span class="muted">(static analysis only)</span></h2>
+<p class="muted">No attachments.</p></section>
+<section><h2>Received hops <span class="muted">(origin → destination)</span></h2>
+  <table><tr><th>#</th><th>From</th><th>By</th><th>IP</th><th>Timestamp</th><th>Delay</th></tr>
+<tr><td>1</td><td><code>o1[.]ptr4471[.]sendgrid[.]net</code></td><td><code>mx[.]example[.]net</code></td>
+    <td><code>198.51.100[.]77</code></td><td>2024-11-12T15:00:02+00:00</td><td>—</td></tr><tr><td>2</td><td><code>mx[.]example[.]net</code></td><td><code>mailstore[.]example[.]net</code></td>
+    <td><code>—</code></td><td>2024-11-12T15:00:04+00:00</td><td>+2s</td></tr>  </table>
+</section>
+<section><h2>IOCs</h2>
+  <table><tr><th>IOC (defanged)</th><th>Type</th><th>Origin</th><th>Related findings</th><th>Intel</th></tr>
+<tr><td><code>hxxps://u4471[.]ct[.]sendgrid[.]net/ls/click?upn=aGVsbG8td2ludGVy</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://www[.]contoso-outdoors[.]com/stores</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4471[.]ct[.]sendgrid[.]net/asm/unsubscribe/?user_id=4471</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4471[.]ct[.]sendgrid[.]net/ls/click?upn=dmlldy1icm93c2Vy</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://www[.]contoso-outdoors[.]com</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>contoso-outdoors[.]com</code></td><td>domain</td><td>from</td>
+    <td>HDR_RETURNPATH_MISMATCH</td><td class="status not_checked">not_checked</td></tr><tr><td><code>sendgrid[.]net</code></td><td>domain</td><td>return_path</td>
+    <td>HDR_RETURNPATH_MISMATCH</td><td class="status not_checked">not_checked</td></tr>  </table>
+</section>
+<section><h2>Recommended actions</h2>
+  <ol><li>Re-run with threat intel enabled (API keys configured, without --offline) before closing: this verdict was computed without threat intel.</li><li>No action needed; close the ticket if the user report has no other context.</li></ol>
+</section>
+<section><h2>Metadata</h2>
+  <table><tr><td class="k">Analyzed at</td><td>2026-01-01T00:00:00+00:00</td></tr><tr><td class="k">Source file</td><td>benign_newsletter.eml</td></tr><tr><td class="k">PhishLens version</td><td>0.4.0</td></tr><tr><td class="k">Report schema</td><td>1.0</td></tr></table>
+</section>
+<footer>Generated by PhishLens — static analysis only: no URL in this email was visited and no attachment was opened.</footer>
+</main>
+</body>
+</html>

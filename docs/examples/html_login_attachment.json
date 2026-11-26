@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.4.0",
+  "verdict": {
+    "verdict": "malicious",
+    "score": 60,
+    "intel_coverage": "none",
+    "raw_total": 60,
+    "overrides": [],
+    "contributions": [
+      {
+        "finding_id": "ATT_HTML_CREDENTIAL_FORM",
+        "category": "attachment",
+        "base_points": 50,
+        "multiplier": 1.0,
+        "applied_points": 50,
+        "instances": 1
+      },
+      {
+        "finding_id": "AUTH_MISSING",
+        "category": "auth",
+        "base_points": 10,
+        "multiplier": 1.0,
+        "applied_points": 10,
+        "instances": 1
+      }
+    ]
+  },
+  "reasons": [
+    "HTML attachment with a login form: secure-message.html has a password form posting to hxxps://collect[.]example[.]net/p",
+    "No authentication results: no SPF, DKIM or DMARC result in the headers"
+  ],
+  "summary": {
+    "subject": "You have a secure message",
+    "from_addr": "accounts@billing.example.net",
+    "from_display": "Accounts",
+    "reply_to": null,
+    "return_path": null,
+    "to": [
+      "victim@example.com"
+    ],
+    "date": "2024-11-13T09:30:00+00:00",
+    "message_id": "<secure-message.html@billing.example.net>"
+  },
+  "authentication": {
+    "spf": null,
+    "dkim": null,
+    "dmarc": null,
+    "spf_domain": null,
+    "dkim_domain": null,
+    "raw": [],
+    "dmarc_domain": null,
+    "source": "none"
+  },
+  "findings": [
+    {
+      "id": "ATT_HTML_CREDENTIAL_FORM",
+      "title": "HTML attachment with a login form",
+      "severity": "high",
+      "score": 50,
+      "evidence": "secure-message.html has a password form posting to hxxps://collect[.]example[.]net/p",
+      "category": "attachment",
+      "attack_id": "T1566.001"
+    },
+    {
+      "id": "AUTH_MISSING",
+      "title": "No authentication results",
+      "severity": "medium",
+      "score": 10,
+      "evidence": "no SPF, DKIM or DMARC result in the headers",
+      "category": "auth",
+      "attack_id": null
+    }
+  ],
+  "intel": [],
+  "urls": [],
+  "attachments": [
+    {
+      "filename": "secure-message.html",
+      "content_type_declared": "text/html",
+      "content_type_detected": "text/html",
+      "size": 356,
+      "md5": "8ee53877c32404f56154ec4bb03fc91f",
+      "sha1": "5bd33f34c109f27a72d057a8aa3acc0b6511afd6",
+      "sha256": "f208d31d07f930699fc2db11e94cb000258880a10340e4c7ad59062d3adb8610",
+      "flags": [
+        "html_file",
+        "html_credential_form"
+      ],
+      "details": {
+        "form_action": "https://collect.example.net/p"
+      }
+    }
+  ],
+  "received": [],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "f208d31d07f930699fc2db11e94cb000258880a10340e4c7ad59062d3adb8610",
+      "defanged": "secure-message.html (sha256 f208d31d…8610)",
+      "origin": "attachment",
+      "filename": "secure-message.html",
+      "related_findings": [
+        "ATT_HTML_CREDENTIAL_FORM"
+      ],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://collect.example.net/p",
+      "defanged": "hxxps://collect[.]example[.]net/p",
+      "origin": "form_action",
+      "filename": null,
+      "related_findings": [
+        "ATT_HTML_CREDENTIAL_FORM"
+      ],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "domain",
+      "value": "example.net",
+      "defanged": "example[.]net",
+      "origin": "form_action",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    }
+  ],
+  "actions": [
+    "Quarantine the message tenant-wide (all recipients) and keep the original as evidence.",
+    "Block the listed URLs and domains at the web proxy / DNS filter, and search mail logs for other recipients of this sender or these links.",
+    "If anyone clicked or submitted credentials, reset their password, revoke active sessions and re-register their MFA methods.",
+    "Block the attachment hashes in the EDR, purge the message from all mailboxes, and open the attachment only inside a sandbox.",
+    "Warn the recipients; if a user reported this message, thank them and share the outcome."
+  ],
+  "metadata": {
+    "analyzed_at": "2026-01-01T00:00:00+00:00",
+    "source": "html_login_attachment.eml",
+    "tool_version": "0.4.0",
+    "notes": []
+  }
+}

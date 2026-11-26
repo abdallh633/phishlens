@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
+import sys
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -101,6 +103,16 @@ def main(
     ] = False,
 ) -> None:
     """PhishLens: parse, detect, enrich and score phishing emails."""
+    _tolerant_streams()
+
+
+def _tolerant_streams() -> None:
+    """Never crash on a console that can't encode a character (e.g. '→' on Windows cp1252)."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            with contextlib.suppress(ValueError, OSError):  # exotic streams: leave as is
+                reconfigure(errors="replace")
 
 
 # ------------------------------------------------------------------ rendering helpers

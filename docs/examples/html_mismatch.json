@@ -1,0 +1,284 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.4.0",
+  "verdict": {
+    "verdict": "malicious",
+    "score": 100,
+    "intel_coverage": "none",
+    "raw_total": 111,
+    "overrides": [],
+    "contributions": [
+      {
+        "finding_id": "AUTH_DMARC_FAIL",
+        "category": "auth",
+        "base_points": 25,
+        "multiplier": 1.0,
+        "applied_points": 25,
+        "instances": 1
+      },
+      {
+        "finding_id": "HDR_DISPLAYNAME_SPOOF",
+        "category": "header",
+        "base_points": 25,
+        "multiplier": 1.0,
+        "applied_points": 25,
+        "instances": 1
+      },
+      {
+        "finding_id": "URL_LOOKALIKE",
+        "category": "url",
+        "base_points": 25,
+        "multiplier": 1.0,
+        "applied_points": 25,
+        "instances": 2
+      },
+      {
+        "finding_id": "URL_TEXT_MISMATCH",
+        "category": "url",
+        "base_points": 20,
+        "multiplier": 0.5,
+        "applied_points": 10,
+        "instances": 1
+      },
+      {
+        "finding_id": "CNT_CREDENTIAL_REQUEST",
+        "category": "content",
+        "base_points": 10,
+        "multiplier": 1.0,
+        "applied_points": 10,
+        "instances": 1
+      },
+      {
+        "finding_id": "HDR_REPLYTO_MISMATCH",
+        "category": "header",
+        "base_points": 15,
+        "multiplier": 0.5,
+        "applied_points": 8,
+        "instances": 1
+      },
+      {
+        "finding_id": "AUTH_SPF_SOFTFAIL",
+        "category": "auth",
+        "base_points": 10,
+        "multiplier": 0.5,
+        "applied_points": 5,
+        "instances": 1
+      },
+      {
+        "finding_id": "CNT_URGENCY",
+        "category": "content",
+        "base_points": 5,
+        "multiplier": 0.5,
+        "applied_points": 3,
+        "instances": 1
+      }
+    ]
+  },
+  "reasons": [
+    "DMARC failed: dmarc=fail for header.from paypa1-account[.]com",
+    "Display name impersonates another sender: display name \"PayPal\" but From domain is paypa1-account[.]com (not a paypal domain)",
+    "Domain imitates a known brand: From domain paypa1-account[.]com resembles paypal[.]com (identical after homoglyph normalization; raw edit distance 1)"
+  ],
+  "summary": {
+    "subject": "Action required: your account is limited",
+    "from_addr": "service@paypa1-account.com",
+    "from_display": "PayPal",
+    "reply_to": "help@paypal-resolution-center.com",
+    "return_path": "service@paypa1-account.com",
+    "to": [
+      "victim@example.com"
+    ],
+    "date": "2024-11-06T14:22:10+00:00",
+    "message_id": "<a1b2c3@paypa1-account.com>"
+  },
+  "authentication": {
+    "spf": "softfail",
+    "dkim": "none",
+    "dmarc": "fail",
+    "spf_domain": "paypa1-account.com",
+    "dkim_domain": null,
+    "raw": [
+      "mx.example.net; spf=softfail smtp.mailfrom=paypa1-account.com; dkim=none; dmarc=fail header.from=paypa1-account.com"
+    ],
+    "dmarc_domain": "paypa1-account.com",
+    "source": "authentication-results"
+  },
+  "findings": [
+    {
+      "id": "AUTH_DMARC_FAIL",
+      "title": "DMARC failed",
+      "severity": "high",
+      "score": 25,
+      "evidence": "dmarc=fail for header.from paypa1-account[.]com",
+      "category": "auth",
+      "attack_id": "T1566"
+    },
+    {
+      "id": "HDR_DISPLAYNAME_SPOOF",
+      "title": "Display name impersonates another sender",
+      "severity": "high",
+      "score": 25,
+      "evidence": "display name \"PayPal\" but From domain is paypa1-account[.]com (not a paypal domain)",
+      "category": "header",
+      "attack_id": "T1566"
+    },
+    {
+      "id": "URL_LOOKALIKE",
+      "title": "Domain imitates a known brand",
+      "severity": "high",
+      "score": 25,
+      "evidence": "From domain paypa1-account[.]com resembles paypal[.]com (identical after homoglyph normalization; raw edit distance 1)",
+      "category": "url",
+      "attack_id": "T1566.002"
+    },
+    {
+      "id": "URL_LOOKALIKE",
+      "title": "Domain imitates a known brand",
+      "severity": "high",
+      "score": 25,
+      "evidence": "Reply-To domain paypal-resolution-center[.]com contains the brand name \"paypal\" (legitimate: paypal[.]com)",
+      "category": "url",
+      "attack_id": "T1566.002"
+    },
+    {
+      "id": "URL_TEXT_MISMATCH",
+      "title": "Link text shows a different domain than its target",
+      "severity": "high",
+      "score": 20,
+      "evidence": "link text \"hxxps://paypal[.]com\" → actually goes to secure-login[.]paypa1-account[.]com",
+      "category": "url",
+      "attack_id": "T1566.002"
+    },
+    {
+      "id": "AUTH_SPF_SOFTFAIL",
+      "title": "SPF soft-failed",
+      "severity": "medium",
+      "score": 10,
+      "evidence": "spf=softfail for smtp.mailfrom paypa1-account[.]com",
+      "category": "auth",
+      "attack_id": "T1566"
+    },
+    {
+      "id": "CNT_CREDENTIAL_REQUEST",
+      "title": "Asks for credentials or account verification",
+      "severity": "medium",
+      "score": 10,
+      "evidence": "credential phrases: \"confirm your identity\"",
+      "category": "content",
+      "attack_id": null
+    },
+    {
+      "id": "HDR_REPLYTO_MISMATCH",
+      "title": "Reply-To differs from From",
+      "severity": "medium",
+      "score": 15,
+      "evidence": "Reply-To help@paypal-resolution-center[.]com vs From paypa1-account[.]com",
+      "category": "header",
+      "attack_id": "T1566"
+    },
+    {
+      "id": "CNT_URGENCY",
+      "title": "Urgent or threatening language",
+      "severity": "low",
+      "score": 5,
+      "evidence": "urgency phrases: \"action required\", \"account is limited\", \"unusual activity\"",
+      "category": "content",
+      "attack_id": null
+    }
+  ],
+  "intel": [],
+  "urls": [
+    {
+      "raw": "https://secure-login.paypa1-account.com/verify?id=8842&s=1",
+      "defanged": "hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&s=1",
+      "domain": "secure-login.paypa1-account.com",
+      "registered_domain": "paypa1-account.com",
+      "display_text": "https://paypal.com",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://www.paypal.com/help",
+      "defanged": "hxxps://www[.]paypal[.]com/help",
+      "domain": "www.paypal.com",
+      "registered_domain": "paypal.com",
+      "display_text": "Help Center",
+      "source": "html_href",
+      "wrapped_url": null
+    }
+  ],
+  "attachments": [],
+  "received": [
+    {
+      "index": 1,
+      "from_host": "smtp.paypa1-account.com",
+      "by_host": "mx.example.net",
+      "ip": "198.51.100.66",
+      "timestamp": "2024-11-06T14:22:12+00:00",
+      "delay_seconds": null,
+      "raw": "from smtp.paypa1-account.com (smtp.paypa1-account.com [198.51.100.66]) by mx.example.net with ESMTP id h7ml; Wed, 06 Nov 2024 14:22:12 +0000"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "url",
+      "value": "https://secure-login.paypa1-account.com/verify?id=8842&s=1",
+      "defanged": "hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&s=1",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [
+        "URL_TEXT_MISMATCH"
+      ],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://www.paypal.com/help",
+      "defanged": "hxxps://www[.]paypal[.]com/help",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "domain",
+      "value": "paypa1-account.com",
+      "defanged": "paypa1-account[.]com",
+      "origin": "from",
+      "filename": null,
+      "related_findings": [
+        "AUTH_DMARC_FAIL",
+        "AUTH_SPF_SOFTFAIL",
+        "HDR_DISPLAYNAME_SPOOF",
+        "HDR_REPLYTO_MISMATCH",
+        "URL_LOOKALIKE"
+      ],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "domain",
+      "value": "paypal-resolution-center.com",
+      "defanged": "paypal-resolution-center[.]com",
+      "origin": "reply_to",
+      "filename": null,
+      "related_findings": [
+        "HDR_REPLYTO_MISMATCH",
+        "URL_LOOKALIKE"
+      ],
+      "intel_status": "not_checked"
+    }
+  ],
+  "actions": [
+    "Quarantine the message tenant-wide (all recipients) and keep the original as evidence.",
+    "Block the listed URLs and domains at the web proxy / DNS filter, and search mail logs for other recipients of this sender or these links.",
+    "If anyone clicked or submitted credentials, reset their password, revoke active sessions and re-register their MFA methods.",
+    "Report the impersonating domain to the brand's abuse contact (and its registrar) and consider a takedown request.",
+    "Warn the recipients; if a user reported this message, thank them and share the outcome."
+  ],
+  "metadata": {
+    "analyzed_at": "2026-01-01T00:00:00+00:00",
+    "source": "html_mismatch.eml",
+    "tool_version": "0.4.0",
+    "notes": []
+  }
+}

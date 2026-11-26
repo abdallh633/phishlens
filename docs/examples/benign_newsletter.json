@@ -1,0 +1,252 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.4.0",
+  "verdict": {
+    "verdict": "clean",
+    "score": 5,
+    "intel_coverage": "none",
+    "raw_total": 5,
+    "overrides": [],
+    "contributions": [
+      {
+        "finding_id": "HDR_RETURNPATH_MISMATCH",
+        "category": "header",
+        "base_points": 5,
+        "multiplier": 1.0,
+        "applied_points": 5,
+        "instances": 1
+      }
+    ]
+  },
+  "reasons": [
+    "Return-Path differs from From: Return-Path bounces+4471-ab12-victim=example.com@sendgrid[.]net vs From contoso-outdoors[.]com"
+  ],
+  "summary": {
+    "subject": "Winter gear is here - up to 40% off jackets",
+    "from_addr": "news@contoso-outdoors.com",
+    "from_display": "Contoso Outdoors",
+    "reply_to": null,
+    "return_path": "bounces+4471-ab12-victim=example.com@sendgrid.net",
+    "to": [
+      "victim@example.com"
+    ],
+    "date": "2024-11-12T15:00:00+00:00",
+    "message_id": "<winter-2024.4471@contoso-outdoors.com>"
+  },
+  "authentication": {
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "spf_domain": "sendgrid.net",
+    "dkim_domain": "contoso-outdoors.com",
+    "raw": [
+      "mx.example.net; spf=pass (sender IP is 198.51.100.77) smtp.mailfrom=sendgrid.net; dkim=pass header.d=contoso-outdoors.com header.s=s1; dkim=pass header.d=sendgrid.net header.s=smtpapi; dmarc=pass (p=QUARANTINE) header.from=contoso-outdoors.com"
+    ],
+    "dmarc_domain": "contoso-outdoors.com",
+    "source": "authentication-results"
+  },
+  "findings": [
+    {
+      "id": "HDR_RETURNPATH_MISMATCH",
+      "title": "Return-Path differs from From",
+      "severity": "low",
+      "score": 5,
+      "evidence": "Return-Path bounces+4471-ab12-victim=example.com@sendgrid[.]net vs From contoso-outdoors[.]com",
+      "category": "header",
+      "attack_id": null
+    }
+  ],
+  "intel": [],
+  "urls": [
+    {
+      "raw": "https://u4471.ct.sendgrid.net/ls/click?upn=aGVsbG8td2ludGVy",
+      "defanged": "hxxps://u4471[.]ct[.]sendgrid[.]net/ls/click?upn=aGVsbG8td2ludGVy",
+      "domain": "u4471.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://www.contoso-outdoors.com/stores",
+      "defanged": "hxxps://www[.]contoso-outdoors[.]com/stores",
+      "domain": "www.contoso-outdoors.com",
+      "registered_domain": "contoso-outdoors.com",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4471.ct.sendgrid.net/asm/unsubscribe/?user_id=4471",
+      "defanged": "hxxps://u4471[.]ct[.]sendgrid[.]net/asm/unsubscribe/?user_id=4471",
+      "domain": "u4471.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4471.ct.sendgrid.net/ls/click?upn=dmlldy1icm93c2Vy",
+      "defanged": "hxxps://u4471[.]ct[.]sendgrid[.]net/ls/click?upn=dmlldy1icm93c2Vy",
+      "domain": "u4471.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "View in browser",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4471.ct.sendgrid.net/ls/click?upn=aGVsbG8td2ludGVy",
+      "defanged": "hxxps://u4471[.]ct[.]sendgrid[.]net/ls/click?upn=aGVsbG8td2ludGVy",
+      "domain": "u4471.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Shop the sale",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://www.contoso-outdoors.com/stores",
+      "defanged": "hxxps://www[.]contoso-outdoors[.]com/stores",
+      "domain": "www.contoso-outdoors.com",
+      "registered_domain": "contoso-outdoors.com",
+      "display_text": "Find a store",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://www.contoso-outdoors.com",
+      "defanged": "hxxps://www[.]contoso-outdoors[.]com",
+      "domain": "www.contoso-outdoors.com",
+      "registered_domain": "contoso-outdoors.com",
+      "display_text": "contoso-outdoors.com",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4471.ct.sendgrid.net/asm/unsubscribe/?user_id=4471",
+      "defanged": "hxxps://u4471[.]ct[.]sendgrid[.]net/asm/unsubscribe/?user_id=4471",
+      "domain": "u4471.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Unsubscribe",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4471.ct.sendgrid.net/wf/open?upn=b3Blbi10cmFjaw",
+      "defanged": "hxxps://u4471[.]ct[.]sendgrid[.]net/wf/open?upn=b3Blbi10cmFjaw",
+      "domain": "u4471.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": null,
+      "source": "html_img",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://cdn.contoso-outdoors.com/img/jackets.jpg",
+      "defanged": "hxxps://cdn[.]contoso-outdoors[.]com/img/jackets.jpg",
+      "domain": "cdn.contoso-outdoors.com",
+      "registered_domain": "contoso-outdoors.com",
+      "display_text": null,
+      "source": "html_img",
+      "wrapped_url": null
+    }
+  ],
+  "attachments": [],
+  "received": [
+    {
+      "index": 1,
+      "from_host": "o1.ptr4471.sendgrid.net",
+      "by_host": "mx.example.net",
+      "ip": "198.51.100.77",
+      "timestamp": "2024-11-12T15:00:02+00:00",
+      "delay_seconds": null,
+      "raw": "from o1.ptr4471.sendgrid.net (o1.ptr4471.sendgrid.net [198.51.100.77]) by mx.example.net with ESMTPS id n2 for <victim@example.com>; Tue, 12 Nov 2024 15:00:02 +0000"
+    },
+    {
+      "index": 2,
+      "from_host": "mx.example.net",
+      "by_host": "mailstore.example.net",
+      "ip": null,
+      "timestamp": "2024-11-12T15:00:04+00:00",
+      "delay_seconds": 2.0,
+      "raw": "from mx.example.net (mx.example.net [192.168.10.5]) by mailstore.example.net with LMTP id q8; Tue, 12 Nov 2024 15:00:04 +0000"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "url",
+      "value": "https://u4471.ct.sendgrid.net/ls/click?upn=aGVsbG8td2ludGVy",
+      "defanged": "hxxps://u4471[.]ct[.]sendgrid[.]net/ls/click?upn=aGVsbG8td2ludGVy",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://www.contoso-outdoors.com/stores",
+      "defanged": "hxxps://www[.]contoso-outdoors[.]com/stores",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4471.ct.sendgrid.net/asm/unsubscribe/?user_id=4471",
+      "defanged": "hxxps://u4471[.]ct[.]sendgrid[.]net/asm/unsubscribe/?user_id=4471",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4471.ct.sendgrid.net/ls/click?upn=dmlldy1icm93c2Vy",
+      "defanged": "hxxps://u4471[.]ct[.]sendgrid[.]net/ls/click?upn=dmlldy1icm93c2Vy",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://www.contoso-outdoors.com",
+      "defanged": "hxxps://www[.]contoso-outdoors[.]com",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "domain",
+      "value": "contoso-outdoors.com",
+      "defanged": "contoso-outdoors[.]com",
+      "origin": "from",
+      "filename": null,
+      "related_findings": [
+        "HDR_RETURNPATH_MISMATCH"
+      ],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "domain",
+      "value": "sendgrid.net",
+      "defanged": "sendgrid[.]net",
+      "origin": "return_path",
+      "filename": null,
+      "related_findings": [
+        "HDR_RETURNPATH_MISMATCH"
+      ],
+      "intel_status": "not_checked"
+    }
+  ],
+  "actions": [
+    "Re-run with threat intel enabled (API keys configured, without --offline) before closing: this verdict was computed without threat intel.",
+    "No action needed; close the ticket if the user report has no other context."
+  ],
+  "metadata": {
+    "analyzed_at": "2026-01-01T00:00:00+00:00",
+    "source": "benign_newsletter.eml",
+    "tool_version": "0.4.0",
+    "notes": []
+  }
+}

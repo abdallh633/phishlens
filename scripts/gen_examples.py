@@ -1,0 +1,61 @@
+"""Generate docs/examples/: offline, fixed-time JSON + Markdown + HTML reports.
+
+    python scripts/gen_examples.py          # (re)write the examples
+    python scripts/gen_examples.py --check  # exit 1 if any example is stale (CI)
+
+Offline (no API keys, no network) and with a fixed analysis time, so the output is fully
+reproducible and only changes when the code or the fixtures change.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "docs" / "examples"
+FIXTURES = ROOT / "tests" / "fixtures"
+EXAMPLES = ("html_mismatch", "benign_newsletter", "html_login_attachment")
+FIXED_TIME = "2026-01-01T00:00:00+00:00"
+
+
+def render_all() -> dict[str, str]:
+    """``{file name: content}`` for every example report."""
+    os.environ["PHISHLENS_FIXED_TIME"] = FIXED_TIME
+    from phishlens.analysis import analyze_email
+    from phishlens.parser import parse_email
+    from phishlens.report import EXTENSIONS, RENDERERS
+
+    out: dict[str, str] = {}
+    for name in EXAMPLES:
+        path = FIXTURES / f"{name}.eml"
+        result = analyze_email(parse_email(path), source=path.name)  # no session: offline
+        for fmt, render in RENDERERS.items():
+            out[f"{name}.{EXTENSIONS[fmt]}"] = render(result)
+    return out
+
+
+def main(argv: list[str]) -> int:
+    files = render_all()
+    if "--check" in argv:
+        stale = [
+            name
+            for name, content in files.items()
+            if not (OUTPUT / name).exists()
+            or (OUTPUT / name).read_text(encoding="utf-8") != content
+        ]
+        if stale:
+            print(f"stale examples: {', '.join(stale)} — run python scripts/gen_examples.py")
+            return 1
+        print(f"{OUTPUT} is up to date ({len(files)} files)")
+        return 0
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    for name, content in files.items():
+        (OUTPUT / name).write_text(content, encoding="utf-8", newline="\n")
+    print(f"wrote {len(files)} files to {OUTPUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
