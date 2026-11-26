@@ -239,6 +239,7 @@ def test_adding_a_finding_never_lowers_the_score(finding_id: str, base: int) -> 
         ("attachment_double_ext.eml", {"malicious"}),
         ("lookalike_from.eml", {"suspicious", "malicious"}),
         ("freemail_brand.eml", {"suspicious", "malicious"}),
+        ("auth_fail_only.eml", {"suspicious"}),
     ],
 )
 def test_fixture_calibration(parsed: Parse, fixture: str, allowed: set[str]) -> None:

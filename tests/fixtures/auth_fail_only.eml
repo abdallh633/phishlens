@@ -1,0 +1,23 @@
+Return-Path: <events@harbor-sailing-club.example.org>
+Authentication-Results: mx.example.net;
+       spf=fail (sender IP is 198.51.100.140) smtp.mailfrom=harbor-sailing-club.example.org;
+       dkim=fail (signature did not verify) header.d=harbor-sailing-club.example.org;
+       dmarc=fail (p=NONE) header.from=harbor-sailing-club.example.org
+Received: from relay.cheap-mail-host.example.net (relay.cheap-mail-host.example.net [198.51.100.140])
+        by mx.example.net with ESMTP id s4;
+        Fri, 22 Nov 2024 18:05:02 +0000
+From: Harbor Sailing Club <events@harbor-sailing-club.example.org>
+To: victim@example.com
+Subject: Saturday regatta moved to 10:00
+Date: Fri, 22 Nov 2024 18:05:00 +0000
+Message-ID: <regatta-1122@harbor-sailing-club.example.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi all,
+
+Because of the forecast, Saturday's club regatta starts at 10:00 instead of 09:00.
+Skippers' briefing is at the clubhouse at 09:30. Bring your own lunch; drinks are on the club.
+
+See you on the water,
+The race committee

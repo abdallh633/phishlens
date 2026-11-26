@@ -32,11 +32,11 @@ from phishlens.intel.enrich import (
 )
 from phishlens.intel.iocs import origin_label
 from phishlens.intel.virustotal import VirusTotal
-from phishlens.models import AnalysisResult, Finding, IntelResult, ParsedEmail, to_json
+from phishlens.models import AnalysisResult, IntelResult, ParsedEmail, to_json
 from phishlens.parser import PhishLensParseError, parse_email
 from phishlens.report import EXTENSIONS, RENDERERS
 from phishlens.report.markdown_report import md
-from phishlens.report.view import COVERAGE_NOTES
+from phishlens.report.view import COVERAGE_NOTES, FindingRow, finding_rows
 from phishlens.scoring.weights import Weights, WeightsError, load_weights
 from phishlens.utils.defang import defang_email, defang_host, defang_ip, defang_text
 
@@ -239,20 +239,22 @@ def render_parsed(email: ParsedEmail, out: Console) -> None:
         out.print(Text("No attachments.", style="dim"))
 
 
-def render_findings(findings: list[Finding]) -> Table:
-    table = Table(title=f"Findings ({len(findings)})", title_justify="left")
+def render_findings(rows: list[FindingRow], title: str = "Findings") -> Table:
+    table = Table(title=f"{title} ({len(rows)})", title_justify="left")
     table.add_column("Severity", no_wrap=True)
     table.add_column("ID", no_wrap=True, style="bold")
     table.add_column("Title", overflow="fold", ratio=2)
     table.add_column("Evidence (defanged)", overflow="fold", ratio=4)
     table.add_column("ATT&CK", no_wrap=True)
-    for f in findings:
+    table.add_column("Points", no_wrap=True, justify="right")
+    for f in rows:
         table.add_row(
             Text(f.severity.upper(), style=_SEVERITY_STYLES.get(f.severity, "")),
             _t(f.id),
             _t(f.title),
             _t(f.evidence),
             _t(f.attack_id),
+            Text(f.points_label, style="" if f.counted else "dim italic"),
         )
     return table
 
@@ -334,15 +336,13 @@ def render_actions(actions: list[str]) -> Panel:
 def render_terminal(result: AnalysisResult, out: Console) -> None:
     out.print(render_verdict(result))
     out.print(render_summary(result.email))
-    main = [f for f in result.findings if f.severity != "info"]
-    context = [f for f in result.findings if f.severity == "info"]
+    main, context = finding_rows(result)
     if main:
         out.print(render_findings(main))
     else:
         out.print(Text("No findings.", style="green"))
     if context:
-        table = render_findings(context)
-        table.title = f"Context: downgraded / informational, 0 points ({len(context)})"
+        table = render_findings(context, "Context: downgraded / informational, 0 points")
         table.style = "dim"
         out.print(table)
     if result.intel:
@@ -477,10 +477,12 @@ class _RunOptions:
     export_iocs: Path | None
     fail_on: FailOn | None
     recursive: bool
+    fail_on_error: bool = False
 
 
 @app.command(
-    epilog="Exit codes: 0 = OK; 1 = --fail-on threshold reached; "
+    epilog="Exit codes: 0 = OK; 1 = --fail-on threshold reached, or (with --fail-on-error) "
+    "an email in a folder could not be analyzed; "
     "2 = usage error, or parse error on single-file input."
 )
 def analyze(
@@ -525,6 +527,14 @@ def analyze(
     recursive: Annotated[
         bool, typer.Option("--recursive", "-r", help="Include sub-folders (folder input).")
     ] = False,
+    fail_on_error: Annotated[
+        bool,
+        typer.Option(
+            "--fail-on-error",
+            help="Exit 1 if any email in a folder could not be parsed or analyzed "
+            "(it may be an evasion attempt).",
+        ),
+    ] = False,
 ) -> None:
     """Analyze an email (or a folder of emails): detectors, threat intel, score and report."""
     chosen = list(formats or [])
@@ -549,7 +559,7 @@ def analyze(
         notes=notes,
     )
     opts = _RunOptions(chosen, output, weights, session, notes, max_lookups, export_iocs,
-                       fail_on, recursive)  # fmt: skip
+                       fail_on, recursive, fail_on_error)  # fmt: skip
     try:
         code = _analyze_batch(target, opts) if target.is_dir() else _analyze_file(target, opts)
     finally:
@@ -647,6 +657,8 @@ def _analyze_batch(root: Path, o: _RunOptions) -> int:
     for note in dict.fromkeys(o.notes):
         out.print(Text(note, style="yellow"))
     _export(results, o.export_iocs)
+    if o.fail_on_error and any(e["verdict"] == "error" for e in entries):
+        return 1
     return 1 if any(_reached(r.verdict, o.fail_on) for r in results) else 0
 
 

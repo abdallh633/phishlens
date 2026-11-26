@@ -55,12 +55,12 @@ Raw total 111 → score 100 (cap 100).
 | HIGH | AUTH\_DMARC\_FAIL | DMARC failed | dmarc=fail for header.from paypa1-account\[.\]com | T1566 | 25 |
 | HIGH | HDR\_DISPLAYNAME\_SPOOF | Display name impersonates another sender | display name "PayPal" but From domain is paypa1-account\[.\]com \(not a paypal domain\) | T1566 | 25 |
 | HIGH | URL\_LOOKALIKE | Domain imitates a known brand | From domain paypa1-account\[.\]com resembles paypal\[.\]com \(identical after homoglyph normalization; raw edit distance 1\) | T1566.002 | 25 |
-| HIGH | URL\_LOOKALIKE | Domain imitates a known brand | Reply-To domain paypal-resolution-center\[.\]com contains the brand name "paypal" \(legitimate: paypal\[.\]com\) | T1566.002 | 25 |
-| HIGH | URL\_TEXT\_MISMATCH | Link text shows a different domain than its target | link text "hxxps://paypal\[.\]com" → actually goes to secure-login\[.\]paypa1-account\[.\]com | T1566.002 | 20 |
-| MEDIUM | AUTH\_SPF\_SOFTFAIL | SPF soft-failed | spf=softfail for smtp.mailfrom paypa1-account\[.\]com | T1566 | 10 |
+| HIGH | URL\_LOOKALIKE | Domain imitates a known brand | Reply-To domain paypal-resolution-center\[.\]com contains the brand name "paypal" \(legitimate: paypal\[.\]com\) | T1566.002 | \+0 · counted once |
+| HIGH | URL\_TEXT\_MISMATCH | Link text shows a different domain than its target | link text "hxxps://paypal\[.\]com" → actually goes to secure-login\[.\]paypa1-account\[.\]com | T1566.002 | 10 \(20 × 0.5\) |
+| MEDIUM | AUTH\_SPF\_SOFTFAIL | SPF soft-failed | spf=softfail for smtp.mailfrom paypa1-account\[.\]com | T1566 | 5 \(10 × 0.5\) |
 | MEDIUM | CNT\_CREDENTIAL\_REQUEST | Asks for credentials or account verification | credential phrases: "confirm your identity" | — | 10 |
-| MEDIUM | HDR\_REPLYTO\_MISMATCH | Reply-To differs from From | Reply-To help@paypal-resolution-center\[.\]com vs From paypa1-account\[.\]com | T1566 | 15 |
-| LOW | CNT\_URGENCY | Urgent or threatening language | urgency phrases: "action required", "account is limited", "unusual activity" | — | 5 |
+| MEDIUM | HDR\_REPLYTO\_MISMATCH | Reply-To differs from From | Reply-To help@paypal-resolution-center\[.\]com vs From paypa1-account\[.\]com | T1566 | 8 \(15 × 0.5\) |
+| LOW | CNT\_URGENCY | Urgent or threatening language | urgency phrases: "action required", "account is limited", "unusual activity" | — | 3 \(5 × 0.5\) |
 
 ### Threat intel
 

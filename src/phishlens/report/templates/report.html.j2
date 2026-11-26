@@ -52,6 +52,7 @@ details.finding > summary { cursor: pointer; list-style: none; display: flex; ga
 details.finding > summary::-webkit-details-marker { display: none; }
 details.finding > summary .id { font-weight: 600; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 details.finding > summary .pts { margin-left: auto; color: var(--muted); white-space: nowrap; }
+details.finding > summary .pts.uncounted { opacity: .6; font-style: italic; }
 details.finding .body { padding: 8px 0 4px 82px; color: var(--text); }
 details.finding .body p { margin: 4px 0; }
 details.context > summary, details.raw > summary, details.breakdown > summary { cursor: pointer; color: var(--muted); margin-top: 10px; }
@@ -120,7 +121,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 2
   {% for f in v.findings %}
   <details class="finding">
     <summary><span class="pill {{ f.severity }}">{{ f.severity|upper }}</span>
-      <span class="id">{{ f.id }}</span><span>{{ f.title }}</span><span class="pts">{{ f.points }} pts</span></summary>
+      <span class="id">{{ f.id }}</span><span>{{ f.title }}</span><span class="pts{% if not f.counted %} uncounted{% endif %}" title="points added to the score">{{ f.points_label }}</span></summary>
     <div class="body">
       <p><strong>Evidence:</strong> <code>{{ f.evidence }}</code></p>
       <p><strong>ATT&amp;CK:</strong> {{ f.attack_id }} · <strong>Category:</strong> {{ f.category }}</p>

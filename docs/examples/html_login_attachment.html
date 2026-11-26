@@ -52,6 +52,7 @@ details.finding > summary { cursor: pointer; list-style: none; display: flex; ga
 details.finding > summary::-webkit-details-marker { display: none; }
 details.finding > summary .id { font-weight: 600; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 details.finding > summary .pts { margin-left: auto; color: var(--muted); white-space: nowrap; }
+details.finding > summary .pts.uncounted { opacity: .6; font-style: italic; }
 details.finding .body { padding: 8px 0 4px 82px; color: var(--text); }
 details.finding .body p { margin: 4px 0; }
 details.context > summary, details.raw > summary, details.breakdown > summary { cursor: pointer; color: var(--muted); margin-top: 10px; }
@@ -107,7 +108,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 2
 <section><h2>Findings (2)</h2>
   <details class="finding">
     <summary><span class="pill high">HIGH</span>
-      <span class="id">ATT_HTML_CREDENTIAL_FORM</span><span>HTML attachment with a login form</span><span class="pts">50 pts</span></summary>
+      <span class="id">ATT_HTML_CREDENTIAL_FORM</span><span>HTML attachment with a login form</span><span class="pts" title="points added to the score">50</span></summary>
     <div class="body">
       <p><strong>Evidence:</strong> <code>secure-message.html has a password form posting to hxxps://collect[.]example[.]net/p</code></p>
       <p><strong>ATT&amp;CK:</strong> T1566.001 · <strong>Category:</strong> attachment</p>
@@ -115,7 +116,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 2
   </details>
   <details class="finding">
     <summary><span class="pill medium">MEDIUM</span>
-      <span class="id">AUTH_MISSING</span><span>No authentication results</span><span class="pts">10 pts</span></summary>
+      <span class="id">AUTH_MISSING</span><span>No authentication results</span><span class="pts" title="points added to the score">10</span></summary>
     <div class="body">
       <p><strong>Evidence:</strong> <code>no SPF, DKIM or DMARC result in the headers</code></p>
       <p><strong>ATT&amp;CK:</strong> — · <strong>Category:</strong> auth</p>

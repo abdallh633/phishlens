@@ -56,7 +56,10 @@ def _kv(rows: list[tuple[str, str]]) -> list[str]:
 def _finding_table(rows: list[FindingRow]) -> list[str]:
     return _table(
         ["Severity", "ID", "Title", "Evidence (defanged)", "ATT&CK", "Points"],
-        [[f.severity.upper(), f.id, f.title, f.evidence, f.attack_id, f.points] for f in rows],
+        [
+            [f.severity.upper(), f.id, f.title, f.evidence, f.attack_id, f.points_label]
+            for f in rows
+        ],
     )
 
 

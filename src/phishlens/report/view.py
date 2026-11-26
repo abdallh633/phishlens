@@ -54,9 +54,11 @@ class FindingRow:
     title: str
     evidence: str
     attack_id: str
-    points: int
+    points: int  # points this row adds to raw_total (0 for extra instances / info)
     category: str
     fp_note: str
+    points_label: str = ""  # "25", "10 (25 × 0.5)", "+0 · counted once", "0 (context)"
+    counted: bool = True  # False for extra instances of an already-counted ID
 
 
 @dataclass
@@ -98,21 +100,52 @@ def _from_value(result: AnalysisResult) -> str:
     return addr or "—"
 
 
-def _finding_row(f: object) -> FindingRow:
-    from phishlens.models import Finding
+def _multiplier(value: float) -> str:
+    return f"{value:g}"
 
-    assert isinstance(f, Finding)
-    d = FINDING_DEFS.get(f.id)
-    return FindingRow(
-        severity=f.severity,
-        id=f.id,
-        title=f.title,
-        evidence=f.evidence,
-        attack_id=f.attack_id or "—",
-        points=f.score,
-        category=f.category,
-        fp_note=d.fp_note if d else "",
-    )
+
+def finding_rows(result: AnalysisResult) -> tuple[list[FindingRow], list[FindingRow]]:
+    """(scoring rows, context rows) with points taken from the score breakdown.
+
+    Each finding ID is counted once (its highest-points instance, as the engine does); that
+    row shows its applied points after the category multiplier, e.g. ``10 (25 × 0.5)``. Extra
+    instances show ``+0 · counted once``. The shown points therefore always sum to
+    ``raw_total``.
+    """
+    contributions = {c.finding_id: c for c in result.breakdown.contributions}
+    counted_ids: set[str] = set()
+    main: list[FindingRow] = []
+    context: list[FindingRow] = []
+    for f in result.findings:
+        d = FINDING_DEFS.get(f.id)
+        row = FindingRow(
+            severity=f.severity,
+            id=f.id,
+            title=f.title,
+            evidence=f.evidence,
+            attack_id=f.attack_id or "—",
+            points=0,
+            category=f.category,
+            fp_note=d.fp_note if d else "",
+        )
+        if f.severity == "info":
+            row.points_label = "0 (context)"
+            context.append(row)
+            continue
+        c = contributions.get(f.id)
+        if c is not None and f.id not in counted_ids and f.score == c.base_points:
+            counted_ids.add(f.id)
+            row.points = c.applied_points
+            row.points_label = (
+                str(c.applied_points)
+                if c.multiplier == 1
+                else f"{c.applied_points} ({c.base_points} × {_multiplier(c.multiplier)})"
+            )
+        else:
+            row.counted = False
+            row.points_label = "+0 · counted once"
+        main.append(row)
+    return main, context
 
 
 def _delay(seconds: float | None) -> str:
@@ -123,6 +156,7 @@ def build_view(result: AnalysisResult) -> ReportView:
     e = result.email
     b = result.breakdown
     body = defang_text(e.body_text or "")
+    rows = finding_rows(result)
     return ReportView(
         verdict=b.verdict,
         score=b.score,
@@ -164,8 +198,8 @@ def build_view(result: AnalysisResult) -> ReportView:
                 ("DMARC", e.auth.dmarc, e.auth.dmarc_domain),
             )
         ],
-        findings=[_finding_row(f) for f in result.findings if f.severity != "info"],
-        context=[_finding_row(f) for f in result.findings if f.severity == "info"],
+        findings=rows[0],
+        context=rows[1],
         intel=[
             {
                 "ioc": defang_ioc(r.ioc),
