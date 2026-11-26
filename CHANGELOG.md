@@ -6,6 +6,36 @@ All notable changes to PhishLens are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-26
+
+### Added
+- ML URL classifier ([docs/ml-model.md](docs/ml-model.md)): 57 lexical features shared by
+  training and inference, a domain-grouped 70/15/15 split, isotonic calibration, thresholds at
+  validation FPR 1% / 5%, and a cross-dataset benign check on 11,441 real legitimate links that
+  picks the shipped variant (registered-domain features: real-world FPR 0.67% at `t_high`).
+- `ML_URL_PHISHY` (url category, 20 high / 10 medium points), an ML section in every report,
+  `analyze --no-ml / --model / --trust-model`, `phishlens predict-url` (never visits URLs)
+  and `phishlens train-url-model`.
+- Safe model loading: SHA-256 verified against the manifest, custom models need
+  `--trust-model`, scikit-learn major.minor check, graceful skip without the `ml` extra.
+- Email-level evaluation on real corpora ([docs/evaluation.md](docs/evaluation.md)):
+  `scripts/evaluate.py`, `scripts/download_data.py`, `scripts/download_eval.py`; README
+  headline metrics.
+- `--fail-on-error` (exit 1 when a batch email cannot be analyzed).
+- `auth_fail_only.eml` calibration guard (authentication failure alone = suspicious, 39).
+- `data/sample_urls.csv` (200-row PhiUSIIL sample) for tests.
+
+### Changed
+- Report points come from the score breakdown: the counted instance shows its applied points
+  (`10 (20 × 0.5)`), extra instances `+0 · counted once`; shown points sum to `raw_total`.
+- JSON report `schema_version` 1.1 (additive `ml` section).
+- From the real-corpus evaluation (hard_ham FPR 42.8% → 19.2%, recall unchanged):
+  `URL_FORM_ACTION` only for forms that can carry credentials (POST or credential inputs);
+  brand tokens only in a subdomain of an unrelated org need a phishing token; bare domains in a
+  display name count only when they are a known brand or the recipient's own domain.
+- The `ml` extra now pins `scikit-learn>=1.9,<1.10` and uses matplotlib instead of pandas;
+  CI installs it.
+
 ## [0.4.0] - 2026-11-26
 
 ### Added

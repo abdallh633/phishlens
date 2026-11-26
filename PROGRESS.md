@@ -6,14 +6,13 @@
 - [x] Phase 2 — Heuristic detectors
 - [x] Phase 3 — Threat intel (VirusTotal, URLhaus, cache, rate limit) — VT smoke-tested live; abuse.ch live test pending a key
 - [x] Phase 4 — Scoring + reports (JSON / MD / HTML) — v0.4.0
-- [ ] Phase 5 — ML URL classifier
+- [x] Phase 5 — ML URL classifier + real-world evaluation — v0.5.0
 - [ ] Phase 6 — Ship it (samples, case studies, README, Docker, v1.0.0)
 - [ ] Phase 7 — Stretch (optional)
 
 ## Current phase
-Phase 4 complete (v0.4.0) — waiting for the Phase 5 NEXT_STEP.md. Still pending from Phase 3:
-the abuse.ch half of the live smoke test (`python scripts/smoke_intel.py` once an abuse.ch key
-is in `.env`; Mohamed will say "done").
+Phase 5 complete (v0.5.0) — waiting for the Phase 6 NEXT_STEP.md. Still pending from Phase 3:
+the abuse.ch half of the live smoke test (Mohamed will say "done" if he adds the key).
 
 ## Session log
 <!-- Claude Code: append one line per session: date — what was done -->
@@ -47,6 +46,11 @@ is in `.env`; Mohamed will say "done").
   JSON (schema) / Markdown / HTML reports, terminal verdict panel, batch mode, exit codes,
   `docs/examples/` + `docs/images/` (headless Edge), docs/scoring.md, CHANGELOG.md, v0.4.0.
   716 tests, 98% coverage. abuse.ch live check still pending.
+
+- 2026-11-26 — Phase 5: breakdown-based report points, `--fail-on-error`, `auth_fail_only.eml`;
+  ML URL model (features, grouped training, calibration, thresholds, safe loading, CLI, reports,
+  schema 1.1); datasets downloaded (PhiUSIIL, SpamAssassin easy/hard ham, Nazario 2024); three
+  evaluation-driven FP fixes; docs/ml-model.md, docs/evaluation.md; v0.5.0. 807 tests, 98%.
 
 ## Decisions & deviations
 <!-- Claude Code: record any change from PLAN.md with the reason -->
@@ -218,7 +222,56 @@ is in `.env`; Mohamed will say "done").
   theme, Rich terminal view exported as SVG with web fonts stripped); not run in CI.
 - **jsonschema** added to the `dev` extra.
 
+### Phase 5
+- **PhiUSIIL label mapping — verified:** raw `label=1` = **legitimate**, `label=0` =
+  **phishing** (as the planner believed). Evidence: the UCI page returned HTTP 500, so it was
+  verified from the data. Label-1 rows are ordinary sites (`uni-mainz.de`,
+  `southbankmosaics.com`, `seamonkey-project.org`); label-0 rows are `*.xsph.ru`, `*.gq`,
+  `*.firebaseapp.com` lures; 10.5% of label-0 URLs use a suspicious TLD vs 0.0% of label-1;
+  0.4% are IP hosts vs 0.0%. Mapped to 1 = phishing / 0 = benign (`--phishing-label 0`).
+  Archive SHA-256 `0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a`.
+- **Homepage bias was extreme, so the shipped model is registered-domain only.** In
+  PhiUSIIL 100% of legitimate URLs are `https://www.<domain>` with no path (phishing: 27% have
+  a path, 41% https, 55% `www.`). Cross-dataset FPR on 11,441 real ham links at `t_high`:
+  full 100%, host_tokens 99.97%, host (no https, `www.` stripped) 50.8%, **domain 0.67%**
+  (shipped; in-dataset ROC-AUC 0.73 vs 0.999 for the shortcut models). Added beyond the
+  NEXT_STEP list: 8 registered-domain features, `www.` stripping, `host` and `domain` feature
+  sets, and the selection rule "real-world benign FPR at t_high <= 3%, then AUC".
+- **Thresholds:** `t_high` 0.695 (validation FPR <= 1%), `t_medium` 0.512 (<= 5%), replacing
+  PLAN's 0.8 / 0.6.
+- **Calibration:** isotonic `CalibratedClassifierCV(ensemble=False)` with grouped CV folds on
+  the training split (no validation data used for calibration).
+- **No pandas:** the `ml` extra is scikit-learn (pinned `>=1.9,<1.10` to match the bundled
+  model's version check) + matplotlib + joblib; CI installs `.[dev,ml]`.
+- **Top-3 feature contributions** are not in the ML evidence (not cheap for a calibrated
+  gradient-boosting model); permutation importance is in the model card instead.
+- **ML runs offline** (it is local): `--offline` disables intel, not ML; `--no-ml` disables ML.
+- **`train-url-model`** writes to the bundled model folder by default (`--out` to override);
+  `--ham` paths drive the cross-dataset check; `--phishing-label` / `--url-col` /
+  `--label-col` for other datasets.
+- **Evaluation scope:** Nazario `phishing-2024` has 403 messages (fewer than `--limit 500`),
+  so all of them are used; hard_ham has 250.
+- **Report points (Q1):** extra instances show `+0 · counted once`; info rows `0 (context)`.
+  The terminal findings table gained a Points column.
+- **`--fail-on-error`** applies to folder input; a single unparsable file still exits 2.
+- **Evaluation-driven tuning (heuristics only, offline; phishing n=403, easy_ham n=500,
+  hard_ham n=250; recall/FPR at >= suspicious):**
+
+  | Change | hard_ham FPR | easy_ham FPR | phishing recall | F1 (vs easy_ham) |
+  |---|---:|---:|---:|---:|
+  | baseline (v0.4.0 rules) | 42.8% | 0.8% | 29.8% | 0.455 |
+  | `URL_FORM_ACTION` only for credential-capable forms (POST / password or login-like inputs); GET search forms → `html_form_get` | | | | |
+  | `URL_LOOKALIKE`: brand token only in a subdomain of an unrelated org needs a phishing token | | | | |
+  | `HDR_DISPLAYNAME_SPOOF` (a): bare domain only if a known brand | 19.2% | 0.4% | **14.1%** ✗ | 0.247 |
+  | …or the recipient's own domain (internal impersonation, 86 phishing emails) | **19.2%** | **0.4%** | **29.5%** | **0.454** |
+
+  Then ML on top: recall 42.4%, precision 0.972, F1 **0.591**, easy_ham FPR 1.0%, hard_ham FPR
+  26.8%. The Phase 4 fixture calibration holds with and without ML (`test_calibration_holds_with_ml`).
+  No weights were changed in Phase 5.
+
 ## Open questions
 <!-- things that need Mohamed or the planner -->
 - **Pending (Phase 3):** abuse.ch half of the live smoke test, once an abuse.ch key is in
   `.env` (Mohamed will say "done").
+- ML fires on 15% of link-heavy hard_ham newsletters (per-email multiple-comparison effect):
+  cap the ML contribution per email by URL count, or keep it as is?

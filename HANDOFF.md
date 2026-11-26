@@ -1,107 +1,111 @@
-# Handoff — Phase 4: Scoring engine + reports + batch mode (v0.4.0)
+# Handoff — Phase 5: ML URL classifier + real-world evaluation (v0.5.0)
 
 ## Completed
-- **Phase 3 follow-ups**
-  - VirusTotal thresholds per IOC type (`intel_thresholds` in weights.yaml: url/sha256 1/3,
-    domain 2/3, ip 2/4); below-threshold hits → `INTEL_VT_SUSPICIOUS` info/0
-    ("1/92 engines flag example[.]net (below threshold for domain; likely noise)"), with the
-    example.net regression test.
-  - Hash IOCs carry `attachment:<filename>`; humans see `invoice.pdf.exe (sha256 275a021b…fd0f)`;
-    JSON / CSV keep full hash and filename separately.
-  - TTLs: malicious/suspicious 24 h, clean 6 h, **unknown 1 h**, configurable
-    (`PHISHLENS_TTL_*`); `analyze --refresh` bypasses cache reads but still writes.
-  - `data/intel_never_allowlist.txt` (50 patterns) overrides the intel allowlist; new
-    `URL_ABUSED_HOSTING` (low, 5, T1566.002) for body URLs, body form actions and HTML-attachment
-    form actions, skipped for the platform's own DMARC-authenticated mail / own SharePoint tenant.
-- **Weights** `src/phishlens/scoring/weights.yaml` (only source of points, pydantic-validated,
-  per-severity `{default, critical}` form), `--weights PATH` with clear errors (exit 2).
-- **Engine** `scoring/engine.py`: info dropped → once per ID (max instance) → category
-  multipliers 1.0/0.5/0.25 with half-up rounding → cap 100 → force_malicious floor 80 →
-  thresholds 30/60. `ScoreBreakdown` (contributions, raw_total, overrides, intel_coverage,
-  top_reasons) on `AnalysisResult.breakdown`.
-- **Recommended actions** `scoring/actions.yaml` + `actions.py` (10 rules, max 6, by priority).
-- **Pipeline** `phishlens/analysis.py` (`analyze_email`, IOC records, CSV export,
-  `PHISHLENS_FIXED_TIME`); one shareable `IntelSession` (cache, buckets, budgets).
-- **Reports** `src/phishlens/report/`: `view.py` (single `SECTIONS` order + defanged view model),
-  `json_report.py` (schema_version 1.0, `docs/report.schema.json`), `markdown_report.py`
-  (GFM, escaped), `html_report.py` + `templates/report.html.j2` (autoescape, CSP meta, no JS,
-  SVG score ring, severity pills, `<details>` findings, context section, light/dark + print CSS,
-  permalink-only links, escaped/defanged/truncated text preview). Terminal: verdict panel, top
-  reasons, context table, recommended actions.
-- **CLI / batch**: `analyze FILE_OR_DIR [--format …]… [-o] [--offline] [--weights]
-  [--export-iocs] [--fail-on] [--recursive] [--refresh]`; per-email reports + `summary.json` /
-  `summary.md`; errors don't stop a batch; exit codes 0/1/2 in `--help` and README.
-- **Docs & extras**: `docs/scoring.md`, `docs/examples/` (9 files, `scripts/gen_examples.py
-  --check` in CI), `docs/images/report-html.png` + `terminal.png` (`scripts/gen_screenshots.py`,
-  headless Edge, not in CI), `CHANGELOG.md` (0.1–0.4), README rewritten, `docs/intel.md`
-  updated, `xss_payload.eml` fixture, version 0.4.0.
+- **Phase 4 follow-ups**
+  - Report points come from the breakdown (`report/view.py::finding_rows`): the counted
+    instance shows applied points (`10 (20 × 0.5)`), extra instances `+0 · counted once`
+    (muted), info rows `0 (context)`; HTML, Markdown and terminal all inherit it. A test checks
+    that shown points sum to `raw_total` for all 25 fixtures.
+  - `--fail-on-error` (exit 1 when a folder email can't be analyzed), in `--help` + README.
+  - ML category reasoning in `docs/scoring.md` ("Why the ML finding shares the `url` category").
+  - `auth_fail_only.eml` → **suspicious, 39** (DMARC 25 + SPF 20 × 0.5 + DKIM 15 × 0.25).
+    `auth_fail.eml` scores 95 = **auth 39 + lure 56** (URL_LOOKALIKE 25, Reply-To mismatch 15,
+    credential request 10, urgency 3, Return-Path 3): the lure, not authentication alone, makes it
+    malicious (pinned by `test_auth_fail_is_malicious_because_of_its_lure`).
+- **ML** `src/phishlens/ml/`: `features.py` (57 lexical features, `FEATURE_VERSION = 1`,
+  feature sets full / host_tokens / host / domain), `train.py` (dedupe, domain-grouped stratified
+  70/15/15 split, LogReg baseline + HGB with isotonic calibration, validation thresholds at FPR
+  1% / 5%, ablations, cross-dataset benign check, plots, manifest), `predict.py` (hash-verified
+  loading, `--trust-model`, sklearn major.minor check, graceful skip), `score.py` (URL selection
+  reusing Phase 3 rules, ≤ 50 URLs, `ML_URL_PHISHY` high 20 / medium 10 in `url`).
+  Bundled model `src/phishlens/ml/models/url_model.joblib` (**1.2 MB**) + manifest.
+- **CLI**: `analyze --no-ml / --model / --trust-model`, `predict-url URL...` (never visits),
+  `train-url-model --data [--out] [--ham] [--plots]`. ML section in terminal / JSON
+  (`schema_version` 1.1) / Markdown / HTML (inline CSS probability bars, no JS).
+- **Data & evaluation**: `scripts/download_data.py`, `scripts/download_eval.py` (resumable, SHA-256
+  recorded, data gitignored), `scripts/evaluate.py` (mbox / tar.bz2 / folders in memory, offline,
+  with and without ML), `data/sample_urls.csv` (200 rows), `docs/eval/results.json`.
+- **Docs**: `docs/ml-model.md` (model card), `docs/evaluation.md`, plots in `docs/images/ml/`,
+  README headline metrics, CHANGELOG 0.5.0, regenerated examples and screenshots.
 
 ## Test & quality status
-- pytest: 716 passed, coverage 98% total (scoring / report / analysis modules 97–100%)
-- ruff check / ruff format --check / mypy --strict src: clean
-- `gen_detection_docs.py --check` and `gen_examples.py --check`: up to date
-- Calibration (offline): benign_newsletter 5 clean · auth_pass 0 clean · html_mismatch 100
-  malicious · html_login_attachment 60 malicious · attachment_double_ext 73 malicious ·
-  lookalike_from 35 suspicious · freemail_brand 33 suspicious · eicar + mocked VT 80 malicious
-  (floor). Monotonicity: every ID × 5 base sets × 2 severities. Schema: all 24 fixtures validate.
-  XSS: no `<script>` / `<img>` / `on*=` attributes in HTML or Markdown; `{{7*7}}` stays literal.
+- pytest: **807 passed**, coverage **98%** total; `phishlens.ml` 97–100% per module
+- ruff check / ruff format --check / mypy --strict src: clean; `gen_detection_docs.py --check`
+  and `gen_examples.py --check`: up to date
+- Safe-loading tests: tampered model refused (hash), custom path without `--trust-model` refused
+  (exit 2), sklearn version mismatch skipped, missing sklearn skipped with the note. Training smoke
+  test on `sample_urls.csv` in ~5 s. `predict-url` with the socket block: zero network.
+- Phase 4 calibration fixtures keep their verdicts **with ML on** (`test_calibration_holds_with_ml`).
 
 ## Demo
 ```
-$ phishlens analyze tests/fixtures/html_mismatch.eml --format html -o report.html --offline
-(exit 0; self-contained report — see docs/images/report-html.png)
+$ phishlens predict-url "https://secure-login.paypa1-account.com/verify" "https://www.wikipedia.org/" \
+      "http://203.0.113.9/login" "https://login-verify.web.app/m365"
+ML URL model url-hgb_domain-20261126 (URLs never visited)
+│ hxxps://secure-login[.]paypa1-account[.]com/verify │ 0.98 │ high │
+│ hxxps://www[.]wikipedia[.]org/                     │ 0.17 │ low  │
+│ hxxp://203[.]0[.]113[.]9/login                     │ 1.00 │ high │
+│ hxxps://login-verify[.]web[.]app/m365              │ 0.78 │ high │
+thresholds: high 0.69 · medium 0.51
 
-$ phishlens analyze tests/fixtures/ -o out/ --format md --format json --offline
-Batch summary (24 emails)
-│ html_mismatch.eml         │ MALICIOUS  │ 100 │ AUTH_DMARC_FAIL          │ none │
-│ auth_fail.eml             │ MALICIOUS  │ 95  │ AUTH_DMARC_FAIL          │ none │
-│ attachment_double_ext.eml │ MALICIOUS  │ 73  │ ATT_DOUBLE_EXT           │ none │
-│ html_login_attachment.eml │ MALICIOUS  │ 60  │ ATT_HTML_CREDENTIAL_FORM │ none │
-│ …                         │            │     │                          │      │
-(out/: 48 reports + summary.json + summary.md)
+$ phishlens analyze tests/fixtures/html_mismatch.eml --offline
+… ML URL model
+│ hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&s=1 │ 0.98 █████████ │ high │
+│ hxxps://www[.]paypal[.]com/help                                │ 0.46 ████      │ low  │
 ```
 
-### Worked example — `html_mismatch.eml` (offline)
+### URL model — held-out test split + real-world benign links
 
-| Finding | Category | Base | × | Points |
-|---|---|---:|---:|---:|
-| AUTH_DMARC_FAIL | auth | 25 | 1.0 | 25 |
-| HDR_DISPLAYNAME_SPOOF | header | 25 | 1.0 | 25 |
-| URL_LOOKALIKE (2 instances) | url | 25 | 1.0 | 25 |
-| CNT_CREDENTIAL_REQUEST | content | 10 | 1.0 | 10 |
-| URL_TEXT_MISMATCH | url | 20 | 0.5 | 10 |
-| HDR_REPLYTO_MISMATCH | header | 15 | 0.5 | 8 |
-| AUTH_SPF_SOFTFAIL | auth | 10 | 0.5 | 5 |
-| CNT_URGENCY | content | 5 | 0.5 | 3 |
-| **Raw total** | | | | **111** |
+| Variant | ROC-AUC | Recall @high | Test FPR @high | **Real benign FPR @high / @medium** |
+|---|---:|---:|---:|---:|
+| logreg_full (baseline) | 0.999 | 0.998 | 0.7% | **100% / 100%** |
+| hgb_full | 0.999 | 0.998 | 0.8% | **100% / 100%** |
+| hgb_host_tokens (ablation) | 0.989 | 0.963 | 0.7% | **99.97% / 99.97%** |
+| hgb_host (ablation) | 0.937 | 0.801 | 0.8% | **50.8% / 54.2%** |
+| **hgb_domain (shipped)** | **0.727** | 0.456 (precision 0.984) | 0.6% | **0.67% / 2.2%** |
 
-→ score **100** (capped) → **MALICIOUS**; intel coverage `none` ("Score computed without
-threat intel."). Top actions: quarantine tenant-wide; block URLs/domains + search mail logs;
-reset credentials if anyone submitted; report to the brand's abuse contact.
+Real benign = 11,441 URLs from SpamAssassin easy_ham + hard_ham. Thresholds: `t_high` 0.695
+(validation FPR ≤ 1%), `t_medium` 0.512 (≤ 5%).
+
+### Email-level evaluation (offline; 403 phishing Nazario 2024 / 500 easy_ham / 250 hard_ham)
+
+| ≥ suspicious | Recall | Precision | F1 | easy_ham FPR | hard_ham FPR |
+|---|---:|---:|---:|---:|---:|
+| v0.4.0 rules (baseline) | 29.8% | 0.968 | 0.455 | 0.8% | 42.8% |
+| tuned rules | 29.5% | 0.984 | 0.454 | 0.4% | 19.2% |
+| **tuned rules + ML** | **42.4%** | 0.972 | **0.591** | 1.0% | 26.8% |
+
+≥ malicious: recall 2.7% → 4.7% with ML, precision 1.0, benign FPR 0%.
 
 ## Deviations from PLAN.md
-All in PROGRESS.md → "Decisions & deviations → Phase 4". Highlights: three calibrated weights
-(`ATT_DOUBLE_EXT` 50, `ATT_HTML_CREDENTIAL_FORM` 50, `HDR_DISPLAYNAME_SPOOF` 25), the
-per-severity mapping form, extra AnalysisResult fields (`iocs`, `actions`, `source`, `notes`),
-`parse` parse errors now exit 2, `--json` kept as a hidden alias, recursive-batch name
-collisions resolved as `sub__name`, CSV export adds `filename` / `source`, HTML text preview is
-also defanged, CLI output uses `errors="replace"` (fixed a cp1252 crash).
+All in PROGRESS.md → "Decisions & deviations → Phase 5", including the verified label mapping
+(PhiUSIIL `label=1` = legitimate, `0` = phishing; checked from the data because the UCI page
+returned HTTP 500) and the tuning table with before/after metrics. Main ones:
+- **Shipped model uses registered-domain features only.** PhiUSIIL's legitimate URLs are 100%
+  `https://www.<domain>` with no path, so path / https / `www.` / subdomain features are
+  shortcuts (real benign FPR 50–100%). Added 8 registered-domain features, `www.` stripping and
+  the `host` / `domain` feature sets; the variant is chosen by real-world benign FPR.
+- Three evaluation-driven detector fixes (credential-capable forms only; subdomain brand tokens
+  need a phishing token; bare display-name domains only if brand or recipient domain). No
+  weight changes in Phase 5.
+- `ml` extra = scikit-learn (pinned 1.9.x) + matplotlib + joblib (no pandas); CI installs it.
+- No per-feature contributions in ML evidence (not cheap for calibrated HGB).
 
 ## Known issues / TODOs
-- **abuse.ch live smoke test still pending** (Phase 3): needs an abuse.ch key in `.env`.
-- Weights are calibrated on crafted fixtures only, not a labelled corpus.
-- The HTML report shows each finding instance with its base points; duplicates of one ID
-  (e.g. two URL_LOOKALIKE) both show 25 pts while the breakdown counts it once. The breakdown
-  table is the source of truth.
-- Rich's terminal width decides wrapping in the terminal screenshot; regenerate screenshots with
-  `python scripts/gen_screenshots.py` after visual changes (needs Edge/Chrome; not in CI).
-- `xss_payload.eml` and other fixtures make `summary` show "AUTH_MISSING" as top finding for
-  many crafted emails (they have no Authentication-Results headers by design).
+- **abuse.ch live smoke test still pending** (Phase 3, needs a key).
+- ML fires on 15% of link-heavy hard_ham newsletters: per-URL FPR is 0.67%, but an email with
+  dozens of links gets dozens of chances.
+- The shipped URL model is narrow (domain + TLD priors, `.app` most important) and ages as
+  attackers change TLDs; it cannot use paths with this dataset.
+- Evaluation corpora are small and old on the benign side (2002 ham has no auth headers, so
+  `AUTH_MISSING` fires on all of it).
+- Example reports now depend on the bundled model; retraining changes them (`gen_examples.py`).
 
 ## Questions for the planner
-- Should duplicate instances of a finding ID be marked "evidence only (0 pts)" in the reports to
-  avoid the 25 + 25 confusion, or is the breakdown table enough?
-- Batch mode: should `--fail-on` also trigger on `error` entries (an unparseable email in a mail
-  pipeline might deserve attention)?
-- Phase 5 (ML): should the ML URL finding count in the `url` category (sharing diminishing
-  returns with the URL heuristics) or get its own `ml` category?
+- ML multiple-comparison effect on link-heavy mail: cap ML at one finding per email (already
+  counted once by ID) *and* require ≥ 2 URLs over `t_high` for emails with > N links, or
+  accept the 26.8% hard_ham FPR at ≥ suspicious?
+- Is there a modern, licensed source of legitimate *deep links* (e.g. Tranco + crawl, or an
+  enterprise ham sample) we may use? It would let the model use path features honestly.
+- Phase 6: should `docs/evaluation.md` numbers be regenerated in CI from a pinned corpus hash,
+  or stay a documented one-off run?
