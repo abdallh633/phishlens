@@ -25,7 +25,8 @@ htmlcov/
 
 # Data / models (only the committed model is tracked)
 data/raw/
-data/eval/       # untrusted email corpora (may contain live phishing links)
+# untrusted email corpora (may contain live phishing links)
+data/eval/
 *.joblib
 !src/phishlens/ml/models/url_model.joblib
 
