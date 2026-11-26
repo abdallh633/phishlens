@@ -72,8 +72,8 @@ def read_labelled_csv(
     path: Path, *, url_col: str, label_col: str, phishing_value: str
 ) -> Iterator[tuple[str, int]]:
     """Rows of a CSV as (url, 1 = phishing / 0 = benign). Ignores every other column."""
-    with path.open(encoding="utf-8", errors="replace", newline="") as fh:
-        reader = csv.DictReader(fh)
+    with path.open(encoding="utf-8-sig", errors="replace", newline="") as fh:
+        reader = csv.DictReader(line for line in fh if not line.startswith("#"))
         for row in reader:
             url = (row.get(url_col) or "").strip()
             raw = (row.get(label_col) or "").strip()
@@ -82,10 +82,22 @@ def read_labelled_csv(
 
 
 def label_check(rows: Iterable[tuple[str, int]]) -> dict[str, int]:
-    """How well-known legitimate homepages are labelled — verifies the label mapping."""
+    """How the *homepages* of well-known legitimate sites are labelled (verifies the mapping).
+
+    Only bare homepages count: deep links on google.com / github.com are often phishing pages
+    hosted on those platforms (Google Sites, Docs, Pages), so they say nothing about labels.
+    """
+    from urllib.parse import urlsplit
+
     counts = {"phishing": 0, "benign": 0}
     for url, label in rows:
-        if registered_domain(_host_of(normalize(url))) in KNOWN_LEGIT:
+        norm = normalize(url)
+        try:
+            parts = urlsplit(norm)
+        except ValueError:
+            continue
+        host = (parts.hostname or "").removeprefix("www.")
+        if host in KNOWN_LEGIT and parts.path.strip("/") == "" and not parts.query:
             counts["phishing" if label else "benign"] += 1
     return counts
 
@@ -275,6 +287,8 @@ def train(data: Path, out_dir: Path, cfg: TrainConfig, *, url_col: str = "URL",
         ("logreg_full", "full", "logreg"),
         ("hgb_full", "full", "hgb"),
         ("hgb_host_tokens", "host_tokens", "hgb"),
+        ("hgb_host", "host", "hgb"),
+        ("hgb_domain", "domain", "hgb"),
     ):
         names = FEATURE_SETS[feature_set]
         x = _matrix(ds.urls, names)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from phishlens.ml.features import (
+    DOMAIN_FEATURES,
     FEATURE_NAMES,
     FEATURE_SETS,
     FEATURE_VERSION,
@@ -18,7 +19,7 @@ from phishlens.ml.features import (
 
 def test_feature_order_is_stable() -> None:
     assert FEATURE_VERSION == 1
-    assert len(FEATURE_NAMES) == 49 == len(set(FEATURE_NAMES))
+    assert len(FEATURE_NAMES) == 57 == len(set(FEATURE_NAMES))
     assert FEATURE_NAMES[:4] == ("host_len", "longest_label_len", "host_dots", "host_hyphens")
     assert FEATURE_NAMES[-3:] == ("query_params", "path_depth", "path_entropy")
     assert list(extract_features("https://a.example.com/")) == list(FEATURE_NAMES)
@@ -89,3 +90,22 @@ def test_malformed_urls_do_not_crash() -> None:
 def test_feature_vector_subset_order() -> None:
     names = ("is_https", "host_len")
     assert feature_vector("https://ab.example.com/", names) == [1.0, 14.0]
+
+
+def test_registered_domain_features() -> None:
+    f = extract_features("https://secure-login.paypa1-account.com/verify")
+    assert (f["reg_len"], f["reg_hyphens"], f["reg_digits"]) == (14.0, 1.0, 1.0)
+    assert f["reg_susp_tokens"] == 1.0  # "account"
+    brand = extract_features("https://login.paypal-help.example.com/")  # reg label "example"
+    assert brand["reg_brand_token"] == 0.0 and brand["brand_token_nonbrand"] == 1.0
+    assert extract_features("https://paypal-help.com/")["reg_brand_token"] == 1.0
+
+
+def test_www_is_ignored_and_domain_set_has_no_shortcuts() -> None:
+    host_names = FEATURE_SETS["host"]
+    with_www = feature_vector("https://www.example.com/", host_names)
+    assert with_www == feature_vector("https://example.com/", host_names)
+    domain = set(FEATURE_SETS["domain"])
+    assert set(DOMAIN_FEATURES) <= domain
+    assert not domain & {"is_https", "subdomains", "path_len", "has_query", "url_len"}
+    assert "is_https" not in FEATURE_SETS["host"]

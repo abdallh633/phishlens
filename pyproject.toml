@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "phishlens"
-version = "0.4.0"
+version = "0.5.0"
 description = "Phishing email analysis & detection tool: parse .eml, detect, enrich, score, report."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -39,7 +39,7 @@ full = [
     "dkimpy>=1.1",
 ]
 ml = [
-    "scikit-learn>=1.4",
+    "scikit-learn>=1.9,<1.10",  # the bundled model is version-checked at major.minor
     "matplotlib>=3.8",
     "joblib>=1.3",
 ]

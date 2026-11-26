@@ -44,16 +44,37 @@ HOST_FEATURES = (
     "brand_token_nonbrand", "susp_tokens_host",
     *(f"tld_{t}" for t in TOP_TLDS), "tld_other",
 )  # fmt: skip
+# Registered-domain features: the label in front of the public suffix ("paypa1-account").
+DOMAIN_FEATURES = (
+    "reg_len", "reg_hyphens", "reg_digits", "reg_digit_ratio", "reg_vowel_ratio",
+    "reg_entropy", "reg_susp_tokens", "reg_brand_token",
+)  # fmt: skip
 PATH_TOKEN_FEATURES = ("susp_tokens_path", "has_query", "n_at", "double_slash_path")
 PATH_LENGTH_FEATURES = (
     "url_len", "path_len", "query_len", "url_dots", "url_hyphens", "url_digits",
     "n_percent", "n_equals", "n_amp", "n_tilde", "query_params", "path_depth", "path_entropy",
 )  # fmt: skip
 
-FEATURE_NAMES: tuple[str, ...] = HOST_FEATURES + PATH_TOKEN_FEATURES + PATH_LENGTH_FEATURES
+FEATURE_NAMES: tuple[str, ...] = (
+    HOST_FEATURES + DOMAIN_FEATURES + PATH_TOKEN_FEATURES + PATH_LENGTH_FEATURES
+)
 FEATURE_SETS: dict[str, tuple[str, ...]] = {
     "full": FEATURE_NAMES,
-    "host_tokens": HOST_FEATURES + PATH_TOKEN_FEATURES,
+    "host_tokens": HOST_FEATURES + DOMAIN_FEATURES + PATH_TOKEN_FEATURES,
+    # Host-only, without the scheme: every "legitimate" PhiUSIIL URL is https (an artifact).
+    "host": tuple(f for f in HOST_FEATURES + DOMAIN_FEATURES if f != "is_https"),
+    # Registered domain only. PhiUSIIL's legitimate URLs are all https://www.<domain> with no
+    # path: the registered domain is the only part both classes share, so it is the only part
+    # the model can learn without shortcuts (path, subdomains, scheme, "www.").
+    "domain": DOMAIN_FEATURES
+    + (
+        "is_ip",
+        "is_idn",
+        "is_shortener",
+        "suspicious_tld",
+        *(f"tld_{t}" for t in TOP_TLDS),
+        "tld_other",
+    ),  # fmt: skip
 }
 
 
@@ -131,6 +152,9 @@ def extract_features(url: str, ctx: DetectorContext | None = None) -> dict[str, 
     ctx = ctx or load_context()
     url = normalize(url)
     scheme, host, path, query, port, _netloc = _split(url)
+    # "www." carries no signal on the real web but every "legitimate" PhiUSIIL URL has it:
+    # drop it so the model cannot learn that shortcut (docs/ml-model.md, dataset traps).
+    host = host.removeprefix("www.")
     is_ip = _is_ip(host)
     labels = [label for label in host.split(".") if label] if host and not is_ip else []
     ext = TLD_EXTRACT(host) if host and not is_ip else None
@@ -164,6 +188,27 @@ def extract_features(url: str, ctx: DetectorContext | None = None) -> dict[str, 
         ),
         "susp_tokens_host": _token_count(host),
     }
+    reg = (ext.domain if ext and ext.domain else "").lower()
+    reg_letters = [ch for ch in reg if ch.isalpha()]
+    reg_tokens = {tok for tok in _TOKEN_SPLIT.split(reg) if tok}
+    f.update(
+        {
+            "reg_len": float(len(reg)),
+            "reg_hyphens": float(reg.count("-")),
+            "reg_digits": float(sum(ch.isdigit() for ch in reg)),
+            "reg_digit_ratio": (
+                sum(ch.isdigit() for ch in reg) / len(reg_letters) if reg_letters else 0.0
+            ),
+            "reg_vowel_ratio": (
+                sum(ch in _VOWELS for ch in reg_letters) / len(reg_letters) if reg_letters else 0.0
+            ),
+            "reg_entropy": entropy(reg),
+            "reg_susp_tokens": _token_count(reg),
+            "reg_brand_token": float(
+                bool(reg_tokens & _brand_tokens()) and brand_for_domain(host, ctx) is None
+            ),
+        }
+    )
     for tld in TOP_TLDS:
         f[f"tld_{tld}"] = float(suffix == tld)
     f["tld_other"] = float(suffix not in TOP_TLDS)

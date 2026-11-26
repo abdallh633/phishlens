@@ -61,8 +61,15 @@ def test_training_smoke(tiny_model: Path) -> None:
     manifest = json.loads((tiny_model / "url_model.manifest.json").read_text("utf-8"))
     assert (tiny_model / "url_model.joblib").stat().st_size < 5 * 1024 * 1024
     assert manifest["feature_version"] == 1 and manifest["seed"] == 1337
-    assert 0 < manifest["thresholds"]["medium"] <= manifest["thresholds"]["high"] <= 1
-    assert set(manifest["metrics"]) == {"logreg_full", "hgb_full", "hgb_host_tokens"}
+    # (a 200-row sample can calibrate every benign probability to 0.0, hence >= 0)
+    assert 0 <= manifest["thresholds"]["medium"] <= manifest["thresholds"]["high"] <= 1
+    assert set(manifest["metrics"]) == {
+        "logreg_full",
+        "hgb_full",
+        "hgb_host_tokens",
+        "hgb_host",
+        "hgb_domain",
+    }
     assert manifest["dataset"]["split"]["grouped_by"] == "registered domain"
     for name in ("confusion_matrix", "roc_curve", "pr_curve", "feature_importance"):
         assert (tiny_model / "plots" / f"{name}.png").stat().st_size > 1000
@@ -80,8 +87,13 @@ def test_dataset_dedupe_conflicts_and_groups() -> None:
     assert ds.urls == ["http://a.example.com/x", "http://c.example.org"]
     assert ds.labels == [1, 0] and ds.groups == ["example.com", "example.org"]
     assert (ds.dropped_duplicates, ds.dropped_conflicts) == (2, 1)
-    assert label_check([("https://www.google.com", 0), ("https://en.wikipedia.org/x", 0),
-                        ("http://evil.example", 1)]) == {"phishing": 0, "benign": 2}  # fmt: skip
+    rows = [
+        ("https://www.google.com", 0),  # homepage of a known site: counted
+        ("https://wikipedia.org/", 0),  # homepage: counted
+        ("https://sites.google.com/view/x", 1),  # deep link (often hosted phishing): ignored
+        ("http://evil.example", 1),
+    ]
+    assert label_check(rows) == {"phishing": 0, "benign": 2}
 
 
 def test_threshold_at_fpr() -> None:
@@ -245,3 +257,38 @@ def test_train_command(tmp_path: Path) -> None:
                                  "--max-iter", "10"])  # fmt: skip
     assert result.exit_code == 0, result.output
     assert (tmp_path / "url_model.manifest.json").exists()
+
+
+def test_ham_urls_from_archive_and_folder(tmp_path: Path) -> None:
+    import tarfile
+
+    from phishlens.ml.train import ham_urls
+
+    fixtures = ROOT / "tests" / "fixtures"
+    archive = tmp_path / "ham.tar.bz2"
+    with tarfile.open(archive, "w:bz2") as tar:
+        tar.add(fixtures / "benign_newsletter.eml", arcname="ham/0001")
+        tar.add(fixtures / "auth_pass.eml", arcname="ham/0002")
+    folder = tmp_path / "dir"
+    folder.mkdir()
+    (folder / "a.eml").write_bytes((fixtures / "html_mismatch.eml").read_bytes())
+    (folder / "broken").write_bytes(b"")  # unparsable: skipped
+    urls = ham_urls([archive, folder])
+    assert "https://www.contoso-outdoors.com/stores" in urls
+    assert "https://www.example.com/news" in urls
+    assert not any("sendgrid.net/wf/open" in u for u in urls)  # images are skipped
+    assert "https://www.paypal.com/help" in urls
+    assert ham_urls([archive], limit=2) == urls[:2]
+
+
+def test_train_with_ham_check(tmp_path: Path) -> None:
+    import tarfile
+
+    archive = tmp_path / "ham.tar.bz2"
+    with tarfile.open(archive, "w:bz2") as tar:
+        tar.add(ROOT / "tests" / "fixtures" / "benign_newsletter.eml", arcname="ham/1")
+    cfg = TrainConfig(max_iter=10, calibration_folds=2, ham_paths=[archive])
+    manifest = train(SAMPLE, tmp_path / "m", cfg, url_col="url", phishing_value="1",
+                     log=lambda m: None)  # fmt: skip
+    assert manifest["cross_dataset"]["ham_urls"] >= 3
+    assert all("high" in v["ham_fpr"] for v in manifest["metrics"].values())
