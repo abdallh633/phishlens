@@ -1,0 +1,41 @@
+From: "\"><img src=x onerror=alert(1)> Support {{7*7}}"
+ <support@xss-test.example.net>
+To: victim@example.com
+Subject:
+ <script>alert(1)</script> Invoice {{7*7}} | "><img src=x onerror=alert(1)>
+Date: Mon, 18 Nov 2024 10:00:00 +0000
+Message-ID: <xss-1@xss-test.example.net>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============7517139328682099005=="
+
+--===============7517139328682099005==
+Content-Type: multipart/alternative;
+ boundary="===============5202581100456883150=="
+
+--===============5202581100456883150==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Plain text with <script>alert(1)</script> and {{7*7}}.
+
+--===============5202581100456883150==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><a href=3D"https://evil.xss-test.example.net/x">&lt;script&gt;ale=
+rt(1)&lt;/script&gt; {{7*7}}</a> <a href=3D"https://evil.xss-test.example.net=
+/y">&quot;&gt;&lt;img src=3Dx onerror=3Dalert(1)&gt;</a></body></html>
+
+--===============5202581100456883150==--
+
+--===============7517139328682099005==
+Content-Type: text/plain
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment;
+ filename="\"><img src=x onerror=alert(1)>{{7*7}}.txt"
+MIME-Version: 1.0
+
+aGFybWxlc3MgcGxhY2Vob2xkZXIgdGV4dAo=
+
+--===============7517139328682099005==--

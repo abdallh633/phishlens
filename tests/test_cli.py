@@ -76,7 +76,7 @@ def test_parse_json_keeps_raw_and_defanged(fixture_path) -> None:
 
 def test_parse_error_exit_code(tmp_path) -> None:
     result = runner.invoke(app, ["parse", str(tmp_path / "missing.eml")])
-    assert result.exit_code == 1
+    assert result.exit_code == 2
     assert "not found" in result.output
 
 
@@ -92,7 +92,7 @@ def test_analyze_table_sorted(fixture_path) -> None:
     result = runner.invoke(app, ["analyze", str(fixture_path("html_mismatch.eml"))])
     assert result.exit_code == 0, result.output
     out = result.output
-    assert "Findings (" in out and "Score: available in Phase 4" in out
+    assert "Findings (" in out and "Verdict" in out and "Recommended actions" in out
     for finding_id in ("AUTH_DMARC_FAIL", "URL_TEXT_MISMATCH", "URL_LOOKALIKE", "CNT_URGENCY"):
         assert finding_id in out
     assert out.index("HIGH") < out.index("MEDIUM") < out.index("LOW")
@@ -106,13 +106,15 @@ def test_analyze_clean(fixture_path) -> None:
 
 
 def test_analyze_json(fixture_path) -> None:
-    result = runner.invoke(app, ["analyze", "--json", str(fixture_path("html_mismatch.eml"))])
+    result = runner.invoke(
+        app, ["analyze", "--format", "json", "--offline", str(fixture_path("html_mismatch.eml"))]
+    )
     assert result.exit_code == 0
     data = json.loads(result.output)
     ids = {f["id"] for f in data["findings"]}
     assert {"AUTH_DMARC_FAIL", "URL_LOOKALIKE"} <= ids
-    assert data["email"]["from_addr"] == "service@paypa1-account.com"  # JSON keeps raw values
+    assert data["summary"]["from_addr"] == "service@paypa1-account.com"  # JSON keeps raw values
 
 
 def test_analyze_error_exit_code(tmp_path) -> None:
-    assert runner.invoke(app, ["analyze", str(tmp_path / "missing.eml")]).exit_code == 1
+    assert runner.invoke(app, ["analyze", str(tmp_path / "missing.eml")]).exit_code == 2

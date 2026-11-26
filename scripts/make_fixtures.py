@@ -117,6 +117,43 @@ def eicar() -> bytes:
     return "".join(parts).encode("ascii")
 
 
+XSS = "<script>alert(1)</script>"
+XSS_IMG = '"><img src=x onerror=alert(1)>'
+TEMPLATE_INJECTION = "{{7*7}}"
+
+
+def xss_email() -> bytes:
+    """Attacker-controlled fields full of XSS / template-injection payloads (all inert text)."""
+    from email.headerregistry import Address
+    from email.message import EmailMessage
+    from email.policy import SMTP
+
+    msg = EmailMessage()
+    msg["From"] = Address(display_name=f"{XSS_IMG} Support {TEMPLATE_INJECTION}",
+                          addr_spec="support@xss-test.example.net")  # fmt: skip
+    msg["To"] = "victim@example.com"
+    msg["Subject"] = f"{XSS} Invoice {TEMPLATE_INJECTION} | {XSS_IMG}"
+    msg["Date"] = "Mon, 18 Nov 2024 10:00:00 +0000"
+    msg["Message-ID"] = "<xss-1@xss-test.example.net>"
+    msg.set_content(f"Plain text with {XSS} and {TEMPLATE_INJECTION}.\n")
+    msg.add_alternative(
+        "<html><body>"
+        '<a href="https://evil.xss-test.example.net/x">&lt;script&gt;alert(1)&lt;/script&gt; '
+        f"{TEMPLATE_INJECTION}</a> "
+        '<a href="https://evil.xss-test.example.net/y">'
+        "&quot;&gt;&lt;img src=x onerror=alert(1)&gt;</a>"
+        "</body></html>",
+        subtype="html",
+    )
+    msg.add_attachment(
+        b"harmless placeholder text\n",
+        maintype="text",
+        subtype="plain",
+        filename=f"{XSS_IMG}{TEMPLATE_INJECTION}.txt",
+    )
+    return msg.as_bytes(policy=SMTP.clone(linesep="\n"))
+
+
 def flagged_zip() -> bytes:
     data = bytearray(plain_zip({"statement.txt": b"harmless placeholder text\n"}))
     # Set general-purpose bit 0 ("encrypted") in the local and central headers.
@@ -255,6 +292,7 @@ def main() -> None:
             eicar(),
         )
     )
+    (FIXTURES / "xss_payload.eml").write_bytes(xss_email())
     print(f"wrote fixtures to {FIXTURES}")
 
 

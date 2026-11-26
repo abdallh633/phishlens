@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/phishlens/phishlens/docs/report.schema.json",
+  "title": "PhishLens JSON report",
+  "description": "Output of `phishlens analyze --format json` (schema_version 1.0). Values are raw; defanged companion fields exist where noted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "tool_version", "verdict", "reasons", "summary", "authentication",
+               "findings", "intel", "urls", "attachments", "received", "iocs", "actions", "metadata"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "tool_version": {"type": "string"},
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "score", "intel_coverage", "raw_total", "overrides", "contributions"],
+      "properties": {
+        "verdict": {"$ref": "#/$defs/verdict"},
+        "score": {"type": "integer", "minimum": 0, "maximum": 100},
+        "intel_coverage": {"enum": ["full", "partial", "none"]},
+        "raw_total": {"type": "integer", "minimum": 0},
+        "overrides": {"type": "array", "items": {"type": "string"}},
+        "contributions": {"type": "array", "items": {"$ref": "#/$defs/contribution"}}
+      }
+    },
+    "reasons": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "from_addr", "from_display", "reply_to", "return_path", "to", "date", "message_id"],
+      "properties": {
+        "subject": {"type": "string"},
+        "from_addr": {"type": ["string", "null"]},
+        "from_display": {"type": ["string", "null"]},
+        "reply_to": {"type": ["string", "null"]},
+        "return_path": {"type": ["string", "null"]},
+        "to": {"type": "array", "items": {"type": "string"}},
+        "date": {"type": ["string", "null"], "format": "date-time"},
+        "message_id": {"type": ["string", "null"]}
+      }
+    },
+    "authentication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spf", "dkim", "dmarc", "spf_domain", "dkim_domain", "raw", "dmarc_domain", "source"],
+      "properties": {
+        "spf": {"type": ["string", "null"]},
+        "dkim": {"type": ["string", "null"]},
+        "dmarc": {"type": ["string", "null"]},
+        "spf_domain": {"type": ["string", "null"]},
+        "dkim_domain": {"type": ["string", "null"]},
+        "dmarc_domain": {"type": ["string", "null"]},
+        "raw": {"type": "array", "items": {"type": "string"}},
+        "source": {"enum": ["authentication-results", "arc-authentication-results", "received-spf", "none"]}
+      }
+    },
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "intel": {"type": "array", "items": {"$ref": "#/$defs/intel_result"}},
+    "urls": {"type": "array", "items": {"$ref": "#/$defs/url"}},
+    "attachments": {"type": "array", "items": {"$ref": "#/$defs/attachment"}},
+    "received": {"type": "array", "items": {"$ref": "#/$defs/hop"}},
+    "iocs": {"type": "array", "items": {"$ref": "#/$defs/ioc_record"}},
+    "actions": {"type": "array", "maxItems": 6, "items": {"type": "string"}},
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["analyzed_at", "source", "tool_version", "notes"],
+      "properties": {
+        "analyzed_at": {"type": "string", "format": "date-time"},
+        "source": {"type": "string"},
+        "tool_version": {"type": "string"},
+        "notes": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  },
+  "$defs": {
+    "verdict": {"enum": ["clean", "suspicious", "malicious"]},
+    "severity": {"enum": ["info", "low", "medium", "high", "critical"]},
+    "ioc_type": {"enum": ["url", "domain", "ip", "sha256"]},
+    "contribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["finding_id", "category", "base_points", "multiplier", "applied_points", "instances"],
+      "properties": {
+        "finding_id": {"type": "string"},
+        "category": {"type": "string"},
+        "base_points": {"type": "integer", "minimum": 0},
+        "multiplier": {"type": "number", "minimum": 0, "maximum": 1},
+        "applied_points": {"type": "integer", "minimum": 0},
+        "instances": {"type": "integer", "minimum": 1}
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "severity", "score", "evidence", "category", "attack_id"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]+$"},
+        "title": {"type": "string"},
+        "severity": {"$ref": "#/$defs/severity"},
+        "score": {"type": "integer", "minimum": 0},
+        "evidence": {"type": "string", "description": "Defanged, human-readable proof."},
+        "category": {"type": "string"},
+        "attack_id": {"type": ["string", "null"]}
+      }
+    },
+    "ioc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "value", "origin", "priority"],
+      "properties": {
+        "type": {"$ref": "#/$defs/ioc_type"},
+        "value": {"type": "string"},
+        "origin": {"type": "string"},
+        "priority": {"type": "integer", "minimum": 0}
+      }
+    },
+    "intel_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "ioc", "status", "malicious", "suspicious", "total", "detail", "permalink", "cached", "raw"],
+      "properties": {
+        "provider": {"type": "string"},
+        "ioc": {"$ref": "#/$defs/ioc"},
+        "status": {"enum": ["malicious", "suspicious", "clean", "unknown", "skipped", "error"]},
+        "malicious": {"type": "integer", "minimum": 0},
+        "suspicious": {"type": "integer", "minimum": 0},
+        "total": {"type": "integer", "minimum": 0},
+        "detail": {"type": "string"},
+        "permalink": {"type": ["string", "null"]},
+        "cached": {"type": "boolean"},
+        "raw": {"type": "object"}
+      }
+    },
+    "url": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw", "defanged", "domain", "registered_domain", "display_text", "source", "wrapped_url"],
+      "properties": {
+        "raw": {"type": "string"},
+        "defanged": {"type": "string"},
+        "domain": {"type": "string"},
+        "registered_domain": {"type": "string"},
+        "display_text": {"type": ["string", "null"]},
+        "source": {"type": "string"},
+        "wrapped_url": {"type": ["string", "null"]}
+      }
+    },
+    "attachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["filename", "content_type_declared", "content_type_detected", "size", "md5", "sha1", "sha256", "flags", "details"],
+      "properties": {
+        "filename": {"type": "string"},
+        "content_type_declared": {"type": "string"},
+        "content_type_detected": {"type": "string"},
+        "size": {"type": "integer", "minimum": 0},
+        "md5": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+        "sha1": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "flags": {"type": "array", "items": {"type": "string"}},
+        "details": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "array", "items": {"type": "string"}}]
+          }
+        }
+      }
+    },
+    "hop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "from_host", "by_host", "ip", "timestamp", "delay_seconds", "raw"],
+      "properties": {
+        "index": {"type": "integer", "minimum": 1},
+        "from_host": {"type": ["string", "null"]},
+        "by_host": {"type": ["string", "null"]},
+        "ip": {"type": ["string", "null"]},
+        "timestamp": {"type": ["string", "null"], "format": "date-time"},
+        "delay_seconds": {"type": ["number", "null"]},
+        "raw": {"type": "string"}
+      }
+    },
+    "ioc_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "value", "defanged", "origin", "filename", "related_findings", "intel_status"],
+      "properties": {
+        "type": {"$ref": "#/$defs/ioc_type"},
+        "value": {"type": "string", "description": "Raw (live) value."},
+        "defanged": {"type": "string"},
+        "origin": {"type": "string"},
+        "filename": {"type": ["string", "null"]},
+        "related_findings": {"type": "array", "items": {"type": "string"}},
+        "intel_status": {"enum": ["malicious", "suspicious", "clean", "unknown", "error", "skipped", "allowlisted", "not_checked"]}
+      }
+    }
+  }
+}

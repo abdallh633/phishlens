@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{ csp }}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>PhishLens report — {{ v.verdict|upper }} {{ v.score }}/100</title>
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #101828; --muted: #667085; --border: #e4e7ec;
+  --ring: #eaecf0; --code-bg: #f2f4f7; --accent: {{ verdict_color }};
+  --critical: #b42318; --high: #d92d20; --medium: #dc6803; --low: #1570ef; --info: #667085;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0c111d; --card: #161b26; --text: #f5f5f6; --muted: #94969c;
+          --border: #2a303c; --ring: #2a303c; --code-bg: #1f242f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+       font: 14px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 15px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+     color: var(--muted); margin: 0 0 12px; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+section, header.verdict { background: var(--card); border: 1px solid var(--border);
+          border-radius: 12px; padding: 18px 20px; margin: 0 0 16px; }
+header.verdict { display: flex; gap: 24px; align-items: center; border-top: 6px solid var(--accent); }
+.verdict-text .label { font-size: 30px; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
+.verdict-text .note { color: var(--muted); margin-top: 4px; }
+.verdict-text .coverage-none, .verdict-text .coverage-partial { color: var(--medium); font-weight: 600; }
+.gauge-score { font-size: 30px; font-weight: 700; fill: var(--text); }
+.gauge-max { font-size: 12px; fill: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+td.k { color: var(--muted); width: 140px; white-space: nowrap; }
+code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px;
+       font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; word-break: break-all; }
+.pill { display: inline-block; min-width: 72px; text-align: center; border-radius: 999px;
+        padding: 1px 8px; font-size: 11px; font-weight: 700; color: #fff; letter-spacing: .04em; }
+.pill.critical { background: var(--critical); } .pill.high { background: var(--high); }
+.pill.medium { background: var(--medium); } .pill.low { background: var(--low); }
+.pill.info { background: var(--info); }
+.status { font-weight: 600; } .status.malicious { color: var(--high); }
+.status.suspicious { color: var(--medium); } .status.clean { color: #079455; }
+.status.unknown, .status.skipped, .status.not_checked, .status.allowlisted { color: var(--muted); }
+.status.error { color: #9e165f; }
+details.finding { border-bottom: 1px solid var(--border); padding: 8px 0; }
+details.finding > summary { cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+details.finding > summary::-webkit-details-marker { display: none; }
+details.finding > summary .id { font-weight: 600; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+details.finding > summary .pts { margin-left: auto; color: var(--muted); white-space: nowrap; }
+details.finding .body { padding: 8px 0 4px 82px; color: var(--text); }
+details.finding .body p { margin: 4px 0; }
+details.context > summary, details.raw > summary, details.breakdown > summary { cursor: pointer; color: var(--muted); margin-top: 10px; }
+ol { margin: 0; padding-left: 20px; } ol li { margin: 4px 0; }
+.muted { color: var(--muted); }
+pre.body-text { white-space: pre-wrap; word-break: break-word; background: var(--code-bg);
+                padding: 12px; border-radius: 8px; max-height: 420px; overflow: auto; font-size: 12px; }
+footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
+@media print {
+  body { background: #fff; color: #000; font-size: 11px; }
+  section, header.verdict { break-inside: avoid; border-color: #ccc; }
+  details > *:not(summary) { display: block; }
+  details.finding .body { padding-left: 0; }
+  a { color: #000; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>PhishLens report</h1>
+{% for key, title in sections %}
+{% if key == "verdict" %}
+<header class="verdict">
+  {{ gauge }}
+  <div class="verdict-text">
+    <div class="label">{{ v.verdict|upper }}</div>
+    <div class="note">Score {{ v.score }} / 100</div>
+    <div class="note coverage-{{ v.coverage }}">{{ v.coverage_note }}</div>
+    {% for o in v.overrides %}<div class="note">Override: {{ o }}</div>{% endfor %}
+    {% if v.contributions %}
+    <details class="breakdown"><summary>Score breakdown</summary>
+      <table>
+        <tr><th>Finding</th><th>Category</th><th>Base</th><th>×</th><th>Points</th></tr>
+        {% for c in v.contributions %}
+        <tr><td><code>{{ c.id }}</code></td><td>{{ c.category }}</td><td>{{ c.base }}</td>
+            <td>{{ c.multiplier }}</td><td>{{ c.applied }}</td></tr>
+        {% endfor %}
+        <tr><td colspan="4">Raw total (cap 100)</td><td>{{ v.raw_total }}</td></tr>
+      </table>
+    </details>
+    {% endif %}
+  </div>
+</header>
+{% elif key == "reasons" %}
+<section><h2>{{ title }}</h2>
+  {% if v.reasons %}<ol>{% for r in v.reasons %}<li>{{ r }}</li>{% endfor %}</ol>
+  {% else %}<p class="muted">No scoring findings.</p>{% endif %}
+</section>
+{% elif key == "summary" %}
+<section><h2>{{ title }}</h2>
+  <table>{% for k, val in v.summary %}<tr><td class="k">{{ k }}</td><td>{{ val }}</td></tr>{% endfor %}</table>
+  {% if v.body_preview %}
+  <details class="raw"><summary>Message text (escaped, defanged{% if v.body_truncated %}, truncated{% endif %})</summary>
+    <pre class="body-text">{{ v.body_preview }}</pre>
+  </details>
+  {% endif %}
+</section>
+{% elif key == "authentication" %}
+<section><h2>{{ title }}</h2>
+  <table><tr><th>Check</th><th>Result</th><th>Domain</th></tr>
+  {% for name, res, dom in v.authentication %}<tr><td>{{ name }}</td><td class="status">{{ res }}</td><td><code>{{ dom }}</code></td></tr>{% endfor %}
+  </table>
+</section>
+{% elif key == "findings" %}
+<section><h2>{{ title }} ({{ v.findings|length }})</h2>
+  {% for f in v.findings %}
+  <details class="finding">
+    <summary><span class="pill {{ f.severity }}">{{ f.severity|upper }}</span>
+      <span class="id">{{ f.id }}</span><span>{{ f.title }}</span><span class="pts">{{ f.points }} pts</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>{{ f.evidence }}</code></p>
+      <p><strong>ATT&amp;CK:</strong> {{ f.attack_id }} · <strong>Category:</strong> {{ f.category }}</p>
+      {% if f.fp_note %}<p class="muted"><strong>False positives:</strong> {{ f.fp_note }}</p>{% endif %}
+    </div>
+  </details>
+  {% else %}<p class="muted">No findings.</p>
+  {% endfor %}
+  {% if v.context %}
+  <details class="context"><summary>Context (downgraded / informational, 0 points) — {{ v.context|length }}</summary>
+    {% for f in v.context %}
+    <details class="finding"><summary><span class="pill info">INFO</span><span class="id">{{ f.id }}</span><span>{{ f.title }}</span></summary>
+      <div class="body"><p><code>{{ f.evidence }}</code></p></div></details>
+    {% endfor %}
+  </details>
+  {% endif %}
+</section>
+{% elif key == "intel" %}
+<section><h2>{{ title }}</h2>
+  {% if v.intel %}
+  <table><tr><th>IOC (defanged)</th><th>Type</th><th>Origin</th><th>Provider</th><th>Status</th><th>Detail</th><th>Cached</th></tr>
+  {% for r in v.intel %}
+  <tr><td><code>{{ r.ioc }}</code></td><td>{{ r.type }}</td><td>{{ r.origin }}</td><td>{{ r.provider }}</td>
+      <td class="status {{ r.status }}">{{ r.status }}</td>
+      <td>{{ r.detail }}{% if r.permalink %} · <a href="{{ r.permalink }}" rel="noopener noreferrer" target="_blank">report</a>{% endif %}</td>
+      <td>{{ r.cached }}</td></tr>
+  {% endfor %}</table>
+  {% else %}<p class="muted">No threat-intel lookups.</p>{% endif %}
+  {% for n in v.notes %}<p class="muted">{{ n }}</p>{% endfor %}
+</section>
+{% elif key == "urls" %}
+<section><h2>{{ title }} <span class="muted">(defanged, never visited)</span></h2>
+  {% if v.urls %}
+  <table><tr><th>URL</th><th>Registered domain</th><th>Source</th><th>Link text</th></tr>
+  {% for u in v.urls %}<tr><td><code>{{ u.url }}</code>{% if u.unwrapped %} <span class="muted">(unwrapped)</span>{% endif %}</td>
+    <td><code>{{ u.domain }}</code></td><td>{{ u.source }}</td><td>{{ u.display_text }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p class="muted">No URLs.</p>{% endif %}
+</section>
+{% elif key == "attachments" %}
+<section><h2>{{ title }} <span class="muted">(static analysis only)</span></h2>
+  {% if v.attachments %}
+  <table><tr><th>Name</th><th>Declared / detected</th><th>Size</th><th>SHA-256</th><th>Flags</th></tr>
+  {% for a in v.attachments %}<tr><td><code>{{ a.filename }}</code></td><td>{{ a.declared }}<br><span class="muted">{{ a.detected }}</span></td>
+    <td>{{ a.size }}</td><td><code>{{ a.sha256 }}</code></td><td>{{ a.flags }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p class="muted">No attachments.</p>{% endif %}
+</section>
+{% elif key == "received" %}
+<section><h2>{{ title }} <span class="muted">(origin → destination)</span></h2>
+  {% if v.received %}
+  <table><tr><th>#</th><th>From</th><th>By</th><th>IP</th><th>Timestamp</th><th>Delay</th></tr>
+  {% for h in v.received %}<tr><td>{{ h.index }}</td><td><code>{{ h.from }}</code></td><td><code>{{ h.by }}</code></td>
+    <td><code>{{ h.ip }}</code></td><td>{{ h.timestamp }}</td><td>{{ h.delay }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p class="muted">No Received headers.</p>{% endif %}
+</section>
+{% elif key == "iocs" %}
+<section><h2>{{ title }}</h2>
+  {% if v.iocs %}
+  <table><tr><th>IOC (defanged)</th><th>Type</th><th>Origin</th><th>Related findings</th><th>Intel</th></tr>
+  {% for i in v.iocs %}<tr><td><code>{{ i.ioc }}</code></td><td>{{ i.type }}</td><td>{{ i.origin }}</td>
+    <td>{{ i.related }}</td><td class="status {{ i.intel_status }}">{{ i.intel_status }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p class="muted">No IOCs.</p>{% endif %}
+</section>
+{% elif key == "actions" %}
+<section><h2>{{ title }}</h2>
+  <ol>{% for a in v.actions %}<li>{{ a }}</li>{% endfor %}</ol>
+</section>
+{% elif key == "metadata" %}
+<section><h2>{{ title }}</h2>
+  <table>{% for k, val in v.metadata %}<tr><td class="k">{{ k }}</td><td>{{ val }}</td></tr>{% endfor %}</table>
+</section>
+{% endif %}
+{% endfor %}
+<footer>Generated by PhishLens — static analysis only: no URL in this email was visited and no attachment was opened.</footer>
+</main>
+</body>
+</html>

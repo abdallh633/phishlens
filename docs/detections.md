@@ -30,7 +30,7 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 | [`AUTH_MISSING`](#auth_missing) | No authentication results | medium | 10 | — |
 | [`AUTH_SPF_SOFTFAIL`](#auth_spf_softfail) | SPF soft-failed | medium | 10 | T1566 |
 | [`AUTH_DKIM_DOMAIN_MISALIGNED`](#auth_dkim_domain_misaligned) | DKIM domain not aligned with From | low | 5 | — |
-| [`HDR_DISPLAYNAME_SPOOF`](#hdr_displayname_spoof) | Display name impersonates another sender | high | 20 | T1566 |
+| [`HDR_DISPLAYNAME_SPOOF`](#hdr_displayname_spoof) | Display name impersonates another sender | high | 25 | T1566 |
 | [`HDR_FREEMAIL_BRAND`](#hdr_freemail_brand) | Brand name sent from free webmail | medium | 15 | T1566 |
 | [`HDR_REPLYTO_MISMATCH`](#hdr_replyto_mismatch) | Reply-To differs from From | medium | 15 | T1566 |
 | [`HDR_RETURNPATH_MISMATCH`](#hdr_returnpath_mismatch) | Return-Path differs from From | low | 5 | — |
@@ -45,9 +45,9 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 | [`URL_ABUSED_HOSTING`](#url_abused_hosting) | Link to a commonly abused hosting service | low | 5 | T1566.002 |
 | [`URL_SHORTENER`](#url_shortener) | URL shortener | low | 5 | T1566.002 |
 | [`URL_SUSPICIOUS_TLD`](#url_suspicious_tld) | Suspicious top-level domain | low | 5 | — |
-| [`ATT_DOUBLE_EXT`](#att_double_ext) | Executable hidden behind a double extension | critical | 35 | T1566.001 |
+| [`ATT_DOUBLE_EXT`](#att_double_ext) | Executable hidden behind a double extension | critical | 50 | T1566.001 |
 | [`ATT_EXECUTABLE`](#att_executable) | Executable or script attachment | high | 25 | T1566.001 |
-| [`ATT_HTML_CREDENTIAL_FORM`](#att_html_credential_form) | HTML attachment with a login form | high | 20 | T1566.001 |
+| [`ATT_HTML_CREDENTIAL_FORM`](#att_html_credential_form) | HTML attachment with a login form | high | 50 | T1566.001 |
 | [`ATT_HTML_SMUGGLING`](#att_html_smuggling) | HTML attachment with smuggling techniques | high | 25 | T1027.006 |
 | [`ATT_MACRO`](#att_macro) | Office document with VBA macros | high | 25 (critical: 35) | T1566.001 |
 | [`ATT_ENCRYPTED_ARCHIVE`](#att_encrypted_archive) | Password-protected archive | medium | 15 | T1566.001 |
@@ -114,7 +114,7 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 
 ### HDR_DISPLAYNAME_SPOOF
 
-**Display name impersonates another sender** — severity `high`, 20 pts, ATT&CK T1566
+**Display name impersonates another sender** — severity `high`, 25 pts, ATT&CK T1566
 
 - **Logic:** (a) the display name contains an address/domain of another organisation, or (b) it names a brand (brands.yaml) but From is not one of that brand's domains. For `ambiguous` brands (common words: Apple, Chase, Visa, …) case (b) needs the display name to be the brand alone or brand + service word (support, id, account, security, billing, team, service): "Apple Support" fires, "Big Apple Bakery" does not.
 - **False positives:** Senders whose display name mentions a brand they resell or partner with.
@@ -238,7 +238,7 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 
 ### ATT_DOUBLE_EXT
 
-**Executable hidden behind a double extension** — severity `critical`, 35 pts, ATT&CK T1566.001
+**Executable hidden behind a double extension** — severity `critical`, 50 pts, ATT&CK T1566.001
 
 - **Logic:** File name ends in a decoy extension followed by an executable one (`invoice.pdf.exe`). Supersedes ATT_EXECUTABLE for the same file.
 - **False positives:** Practically none.
@@ -254,7 +254,7 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 
 ### ATT_HTML_CREDENTIAL_FORM
 
-**HTML attachment with a login form** — severity `high`, 20 pts, ATT&CK T1566.001
+**HTML attachment with a login form** — severity `high`, 50 pts, ATT&CK T1566.001
 
 - **Logic:** An HTML attachment contains a `<form>` with a password input (local phishing page).
 - **False positives:** Very rare in legitimate mail.

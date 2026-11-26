@@ -111,7 +111,7 @@ def _url_ok(url: str) -> bool:
     return is_global_ip(host)
 
 
-def _mentions(evidence: str, needle: str) -> bool:
+def mentions(evidence: str, needle: str) -> bool:
     """``needle`` appears in the evidence as a whole host (not inside a longer host name)."""
     start = evidence.find(needle)
     while start != -1:
@@ -134,9 +134,9 @@ def _flagged(url: ExtractedURL, findings: list[Finding]) -> bool:
     for f in findings:
         if f.category != "url" or f.severity == "info":
             continue
-        if any(_mentions(f.evidence, n) for n in host_needles):
+        if any(mentions(f.evidence, n) for n in host_needles):
             return True
-        if f.id == "URL_LOOKALIKE" and org and _mentions(f.evidence, org):
+        if f.id == "URL_LOOKALIKE" and org and mentions(f.evidence, org):
             return True
     return False
 

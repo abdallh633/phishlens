@@ -77,7 +77,7 @@ def test_finding_table_is_consistent() -> None:
         assert d.category in {"auth", "header", "url", "attachment", "content", "intel", "meta"}
         assert d.logic and d.fp_note and d.example
     assert FINDING_DEFS["URL_DATA_URI_HTML"].attack_id == "T1027.006"
-    assert make_finding("ATT_HTML_CREDENTIAL_FORM", "x").score == 20  # from weights.yaml
+    assert make_finding("ATT_HTML_CREDENTIAL_FORM", "x").score == 50  # from weights.yaml
     assert FINDING_DEFS["ATT_DOUBLE_EXT"].severity == "critical"
 
 

@@ -126,16 +126,56 @@ class IntelResult:
     raw: dict[str, Any] = field(default_factory=dict)  # trimmed provider response
 
 
+IntelCoverage = Literal["full", "partial", "none"]
+
+
+@dataclass
+class Contribution:
+    finding_id: str
+    category: str
+    base_points: int  # points of the highest-scoring instance
+    multiplier: float  # category diminishing-returns factor
+    applied_points: int  # round_half_up(base_points * multiplier)
+    instances: int  # how many (non-info) findings had this ID
+
+
+@dataclass
+class ScoreBreakdown:
+    contributions: list[Contribution]
+    raw_total: int  # sum of applied points, before the cap
+    score: int  # after cap (100) and force_malicious floor
+    verdict: Verdict
+    overrides: list[str]  # e.g. ["force_malicious: INTEL_VT_MALICIOUS"]
+    intel_coverage: IntelCoverage  # none = offline / no keys
+    top_reasons: list[str]  # up to 3 short, defanged sentences
+
+
+@dataclass
+class IOCRecord:
+    type: IOCType
+    value: str  # raw (block lists need raw values)
+    defanged: str
+    origin: str
+    filename: str | None  # attachment hashes only
+    related_findings: list[str]
+    intel_status: str  # worst provider status, "allowlisted", or "not_checked"
+
+
 @dataclass
 class AnalysisResult:
     email: ParsedEmail
     findings: list[Finding]
     intel: list[IntelResult]  # per-IOC lookup results
-    ml: dict[str, Any] | None
-    score: int  # 0–100
-    verdict: Verdict
+    breakdown: ScoreBreakdown
+    iocs: list[IOCRecord]
+    actions: list[str]
+    score: int  # 0–100, from breakdown
+    verdict: Verdict  # from breakdown
     analyzed_at: datetime
     tool_version: str
+    source: str = ""  # input file name
+    notes: list[str] = field(default_factory=list)  # intel / pipeline notes for humans
+    ml: dict[str, Any] | None = None
 
 
 # ----------------------------------------------------------------- serialization

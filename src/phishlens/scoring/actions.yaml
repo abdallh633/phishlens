@@ -1,0 +1,86 @@
+# Rule-based recommended actions for a SOC analyst (scoring/actions.py).
+#
+# Each action fires when ANY of its `when` conditions matches; inside one condition every key
+# must match:
+#   verdict:   one of the listed verdicts
+#   ids:       at least one of these finding IDs is present (info findings never count)
+#   prefixes:  at least one finding ID starts with one of these prefixes
+#   coverage:  intel coverage is one of these (full / partial / none)
+# Reports show at most 6 actions, lowest priority number first.
+actions:
+  - id: quarantine
+    priority: 5
+    text: Quarantine the message tenant-wide (all recipients) and keep the original as evidence.
+    when:
+      - {verdict: [malicious]}
+
+  - id: block_iocs
+    priority: 10
+    text: >-
+      Block the listed URLs and domains at the web proxy / DNS filter, and search mail logs
+      for other recipients of this sender or these links.
+    when:
+      - {verdict: [malicious]}
+      - {prefixes: [URL_, INTEL_], verdict: [suspicious, malicious]}
+
+  - id: reset_credentials
+    priority: 15
+    text: >-
+      If anyone clicked or submitted credentials, reset their password, revoke active
+      sessions and re-register their MFA methods.
+    when:
+      - {ids: [CNT_CREDENTIAL_REQUEST, ATT_HTML_CREDENTIAL_FORM, URL_FORM_ACTION]}
+
+  - id: attachments
+    priority: 20
+    text: >-
+      Block the attachment hashes in the EDR, purge the message from all mailboxes, and open
+      the attachment only inside a sandbox.
+    when:
+      - {prefixes: [ATT_], verdict: [suspicious, malicious]}
+      - {ids: [INTEL_MALWAREBAZAAR_HIT]}
+
+  - id: manual_review
+    priority: 25
+    text: >-
+      Review manually before releasing: confirm the request with the sender through a known
+      channel (phone, not a reply to this email).
+    when:
+      - {verdict: [suspicious]}
+
+  - id: brand_takedown
+    priority: 30
+    text: >-
+      Report the impersonating domain to the brand's abuse contact (and its registrar) and
+      consider a takedown request.
+    when:
+      - {ids: [HDR_DISPLAYNAME_SPOOF, URL_LOOKALIKE, HDR_FREEMAIL_BRAND], verdict: [suspicious, malicious]}
+
+  - id: notify_users
+    priority: 40
+    text: >-
+      Warn the recipients; if a user reported this message, thank them and share the outcome.
+    when:
+      - {verdict: [suspicious, malicious]}
+
+  - id: intel_partial
+    priority: 80
+    text: >-
+      Some threat-intel lookups were skipped or failed: re-run later (or with --refresh) to
+      complete the picture.
+    when:
+      - {coverage: [partial]}
+
+  - id: clean_no_intel
+    priority: 85
+    text: >-
+      Re-run with threat intel enabled (API keys configured, without --offline) before closing:
+      this verdict was computed without threat intel.
+    when:
+      - {verdict: [clean], coverage: [none]}
+
+  - id: no_action
+    priority: 90
+    text: No action needed; close the ticket if the user report has no other context.
+    when:
+      - {verdict: [clean]}

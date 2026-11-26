@@ -20,7 +20,7 @@ points:
   # --- headers
   HDR_REPLYTO_MISMATCH: 15
   HDR_RETURNPATH_MISMATCH: 5
-  HDR_DISPLAYNAME_SPOOF: 20
+  HDR_DISPLAYNAME_SPOOF: 25     # was 20 (Phase 4 calibration)
   HDR_FREEMAIL_BRAND: 15
   RCV_TIME_ANOMALY: 5
   # --- urls
@@ -35,12 +35,12 @@ points:
   URL_DATA_URI_HTML: 10
   URL_ABUSED_HOSTING: 5
   # --- attachments
-  ATT_DOUBLE_EXT: 35
+  ATT_DOUBLE_EXT: 50            # was 35 (Phase 4 calibration, see PROGRESS.md)
   ATT_EXECUTABLE: 25
   ATT_TYPE_MISMATCH: 15
   ATT_MACRO: {default: 25, critical: 35}
   ATT_HTML_SMUGGLING: 25
-  ATT_HTML_CREDENTIAL_FORM: 20
+  ATT_HTML_CREDENTIAL_FORM: 50  # was 20 (Phase 4 calibration)
   ATT_ENCRYPTED_ARCHIVE: 15
   # --- content
   CNT_URGENCY: 5

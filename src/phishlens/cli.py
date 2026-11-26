@@ -2,6 +2,12 @@
 
 from __future__ import annotations
 
+import json
+import logging
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -13,15 +19,26 @@ from rich.table import Table
 from rich.text import Text
 
 from phishlens import __version__
+from phishlens.analysis import analyze_email, write_iocs_csv
 from phishlens.config import get_settings
-from phishlens.detectors import run_all, sort_findings
-from phishlens.detectors.intel_checks import intel_findings
-from phishlens.intel import IntelCache, build_providers, defang_ioc, enrich
-from phishlens.intel.enrich import DEFAULT_INTEL_WAIT, DEFAULT_MAX_LOOKUPS
+from phishlens.intel import IntelCache, defang_ioc
+from phishlens.intel.enrich import (
+    DEFAULT_INTEL_WAIT,
+    DEFAULT_MAX_LOOKUPS,
+    IntelSession,
+    open_session,
+)
+from phishlens.intel.iocs import origin_label
 from phishlens.intel.virustotal import VirusTotal
-from phishlens.models import Finding, IntelResult, ParsedEmail, to_json, to_jsonable
+from phishlens.models import AnalysisResult, Finding, IntelResult, ParsedEmail, to_json
 from phishlens.parser import PhishLensParseError, parse_email
+from phishlens.report import EXTENSIONS, RENDERERS
+from phishlens.report.markdown_report import md
+from phishlens.report.view import COVERAGE_NOTES
+from phishlens.scoring.weights import Weights, WeightsError, load_weights
 from phishlens.utils.defang import defang_email, defang_host, defang_ip, defang_text
+
+log = logging.getLogger(__name__)
 
 app = typer.Typer(
     name="phishlens",
@@ -233,7 +250,7 @@ def _load(file: Path) -> ParsedEmail:
         return parse_email(file)
     except PhishLensParseError as exc:
         _stderr().print(Text(f"error: {exc}", style="bold red"))
-        raise typer.Exit(code=1) from exc
+        raise typer.Exit(code=2) from exc
 
 
 # ------------------------------------------------------------------ commands
@@ -265,7 +282,7 @@ def render_intel(results: list[IntelResult]) -> Table:
         table.add_row(
             _t(defang_ioc(r.ioc)),
             _t(r.ioc.type),
-            _t(r.ioc.origin),
+            _t(origin_label(r.ioc)),
             _t(r.provider),
             Text(r.status, style=_INTEL_STYLES.get(r.status, "")),
             _t(defang_text(r.detail) if r.detail else None),
@@ -274,33 +291,86 @@ def render_intel(results: list[IntelResult]) -> Table:
     return table
 
 
-def _run_intel(
-    email: ParsedEmail,
-    findings: list[Finding],
-    *,
-    offline: bool,
-    use_vt: bool,
-    use_urlhaus: bool,
-    use_malwarebazaar: bool,
-    max_lookups: int,
-    intel_wait: float,
-    show_progress: bool,
-) -> tuple[list[IntelResult], list[str]]:
-    settings = get_settings()
-    notes: list[str] = []
-    providers = None
-    if not (offline or settings.offline):
-        providers = build_providers(
-            settings, use_vt=use_vt, use_urlhaus=use_urlhaus, use_malwarebazaar=use_malwarebazaar
-        )
-    kwargs: dict[str, Any] = {
-        "offline": offline,
-        "max_lookups": max_lookups,
-        "intel_wait": intel_wait,
-        "notes": notes,
-    }
-    if not show_progress or not providers:
-        return enrich(email, findings, settings, providers, **kwargs), notes
+_VERDICT_STYLES = {
+    "malicious": ("bold white on red", "red"),
+    "suspicious": ("bold black on yellow", "yellow"),
+    "clean": ("bold white on green", "green"),
+}
+
+
+def render_verdict(result: AnalysisResult) -> Panel:
+    b = result.breakdown
+    badge, border = _VERDICT_STYLES[b.verdict]
+    head = Text()
+    head.append(f" {b.verdict.upper()} ", style=badge)
+    head.append(f"  {b.score}/100", style="bold")
+    note_style = "dim" if b.intel_coverage == "full" else "yellow"
+    parts: list[Text] = [head, Text(COVERAGE_NOTES[b.intel_coverage], style=note_style)]
+    if b.overrides:
+        parts.append(Text("Overrides: " + "; ".join(b.overrides), style="dim"))
+    if b.top_reasons:
+        parts.append(Text("Top reasons", style="bold"))
+        parts += [Text(f"{i}. {r}") for i, r in enumerate(b.top_reasons, 1)]
+    return Panel(Group(*parts), title="Verdict", border_style=border)
+
+
+def render_actions(actions: list[str]) -> Panel:
+    body = Group(*(Text(f"{i}. {a}") for i, a in enumerate(actions, 1)))
+    return Panel(body, title="Recommended actions", border_style="cyan")
+
+
+def render_terminal(result: AnalysisResult, out: Console) -> None:
+    out.print(render_verdict(result))
+    out.print(render_summary(result.email))
+    main = [f for f in result.findings if f.severity != "info"]
+    context = [f for f in result.findings if f.severity == "info"]
+    if main:
+        out.print(render_findings(main))
+    else:
+        out.print(Text("No findings.", style="green"))
+    if context:
+        table = render_findings(context)
+        table.title = f"Context: downgraded / informational, 0 points ({len(context)})"
+        table.style = "dim"
+        out.print(table)
+    if result.intel:
+        out.print(render_intel(result.intel))
+    for note in result.notes:
+        out.print(Text(note, style="yellow"))
+    if result.actions:
+        out.print(render_actions(result.actions))
+
+
+class Format(StrEnum):
+    terminal = "terminal"
+    json = "json"
+    md = "md"
+    html = "html"
+
+
+class FailOn(StrEnum):
+    suspicious = "suspicious"
+    malicious = "malicious"
+
+
+_VERDICT_RANK = {"clean": 0, "suspicious": 1, "malicious": 2}
+ProgressFn = Callable[[int, int, str], None]
+
+
+def _reached(verdict: str, fail_on: FailOn | None) -> bool:
+    return fail_on is not None and _VERDICT_RANK.get(verdict, -1) >= _VERDICT_RANK[fail_on.value]
+
+
+def _usage_error(message: str) -> typer.Exit:
+    _stderr().print(Text(f"error: {message}", style="bold red"))
+    return typer.Exit(code=2)
+
+
+@contextmanager
+def _progress(enabled: bool, label: str) -> Iterator[ProgressFn | None]:
+    if not enabled:
+        yield None
+        return
     with Progress(
         SpinnerColumn(),
         TextColumn("[progress.description]{task.description}"),
@@ -309,21 +379,109 @@ def _run_intel(
         console=_stderr(),
         transient=True,
     ) as bar:
-        task = bar.add_task("Intel lookups", total=None)
+        task = bar.add_task(label, total=None)
 
-        def on_progress(done: int, total: int, label: str) -> None:
-            bar.update(task, completed=done, total=total, description=f"Intel lookups: {label}")
+        def update(done: int, total: int, detail: str) -> None:
+            bar.update(task, completed=done, total=total, description=f"{label}: {detail}")
 
-        results = enrich(email, findings, settings, providers, progress=on_progress, **kwargs)
-    return results, notes
+        yield update
 
 
-@app.command()
+def _write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8", newline="\n")
+
+
+def _emit(result: AnalysisResult, formats: list[Format], output: Path | None, stem: str) -> None:
+    """Terminal to stdout; json/md/html to stdout, the -o file, or <-o dir>/<stem>.<ext>."""
+    file_formats = [f for f in formats if f is not Format.terminal]
+    single_file = (
+        output is not None and len(file_formats) == 1 and not output.is_dir() and output.suffix
+    )
+    for fmt in formats:
+        if fmt is Format.terminal:
+            render_terminal(result, _stdout())
+            continue
+        content = RENDERERS[fmt.value](result)
+        if output is None:
+            typer.echo(content, nl=False)
+        elif single_file:
+            _write(output, content)
+        else:
+            _write(output / f"{stem}.{EXTENSIONS[fmt.value]}", content)
+
+
+def _summary_rows(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return sorted(entries, key=lambda e: (e["verdict"] == "error", -(e["score"] or 0), e["file"]))
+
+
+def _summary_md(rows: list[dict[str, Any]]) -> str:
+    lines = [
+        "# PhishLens batch summary",
+        "",
+        "| File | Verdict | Score | Top finding | Intel |",
+        "|---|---|---:|---|---|",
+    ]
+    for r in rows:
+        score = "" if r["score"] is None else r["score"]
+        cells = [r["file"], r["verdict"].upper(), score, r["top_finding"] or "—",
+                 r["intel_coverage"] or "—"]  # fmt: skip
+        lines.append("| " + " | ".join(md(c) for c in cells) + " |")
+    return "\n".join(lines) + "\n"
+
+
+_SUMMARY_STYLES = {"malicious": "bold red", "suspicious": "yellow", "clean": "green"}
+
+
+def _summary_table(rows: list[dict[str, Any]]) -> Table:
+    table = Table(title=f"Batch summary ({len(rows)} emails)", title_justify="left")
+    for col in ("File", "Verdict", "Score", "Top finding", "Intel"):
+        table.add_column(col, overflow="fold")
+    for r in rows:
+        verdict = Text(r["verdict"].upper(), style=_SUMMARY_STYLES.get(r["verdict"], "magenta"))
+        table.add_row(
+            _t(r["file"]), verdict, _t(r["score"]), _t(r["top_finding"]), _t(r["intel_coverage"])
+        )
+    return table
+
+
+def _batch_names(files: list[Path], root: Path) -> list[str]:
+    """Report stems: the file stem, or its relative path joined by '__' if stems collide."""
+    stems = [f.stem for f in files]
+    return [
+        f.stem if stems.count(f.stem) == 1 else "__".join(f.relative_to(root).with_suffix("").parts)
+        for f in files
+    ]
+
+
+@dataclass
+class _RunOptions:
+    formats: list[Format]
+    output: Path | None
+    weights: Weights
+    session: IntelSession | None
+    notes: list[str]
+    max_lookups: int
+    export_iocs: Path | None
+    fail_on: FailOn | None
+    recursive: bool
+
+
+@app.command(
+    epilog="Exit codes: 0 = OK; 1 = --fail-on threshold reached; "
+    "2 = usage error, or parse error on single-file input."
+)
 def analyze(
-    file: Annotated[Path, typer.Argument(help="Path to an .eml file.")],
-    as_json: Annotated[
-        bool, typer.Option("--json", help="Print findings, intel and the parsed email as JSON.")
-    ] = False,
+    target: Annotated[Path, typer.Argument(help="An .eml file, or a folder of .eml files.")],
+    formats: Annotated[
+        list[Format] | None,
+        typer.Option("--format", "-f", help="Output format; repeat for several."),
+    ] = None,
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", "-o", help="Output file (one file, one format) or folder."),
+    ] = None,
+    as_json: Annotated[bool, typer.Option("--json", hidden=True)] = False,
     offline: Annotated[
         bool, typer.Option("--offline", help="No network calls at all (skip threat intel).")
     ] = False,
@@ -339,45 +497,145 @@ def analyze(
         float,
         typer.Option("--intel-wait", min=0, help="Max seconds to wait for rate-limit tokens."),
     ] = DEFAULT_INTEL_WAIT,
+    refresh: Annotated[
+        bool, typer.Option("--refresh", help="Ignore cached intel (results are still cached).")
+    ] = False,
+    weights_path: Annotated[
+        Path | None, typer.Option("--weights", help="Custom weights.yaml.")
+    ] = None,
+    export_iocs: Annotated[
+        Path | None, typer.Option("--export-iocs", help="Write raw IOCs to this CSV file.")
+    ] = None,
+    fail_on: Annotated[
+        FailOn | None,
+        typer.Option("--fail-on", help="Exit 1 when a verdict reaches this level."),
+    ] = None,
+    recursive: Annotated[
+        bool, typer.Option("--recursive", "-r", help="Include sub-folders (folder input).")
+    ] = False,
 ) -> None:
-    """Parse an .eml file, run the heuristic detectors and enrich IOCs with threat intel."""
-    email = _load(file)
-    findings = run_all(email)
-    intel, notes = _run_intel(
-        email,
-        findings,
+    """Analyze an email (or a folder of emails): detectors, threat intel, score and report."""
+    chosen = list(formats or [])
+    if as_json:
+        chosen.append(Format.json)
+    chosen = list(dict.fromkeys(chosen or [Format.terminal]))
+    try:
+        weights = load_weights(weights_path)
+    except WeightsError as exc:
+        raise _usage_error(str(exc)) from None
+
+    notes: list[str] = []
+    session = open_session(
+        get_settings(),
         offline=offline,
         use_vt=not no_vt,
         use_urlhaus=not no_urlhaus,
         use_malwarebazaar=not no_malwarebazaar,
-        max_lookups=max_lookups,
+        thresholds=weights.intel_thresholds,
         intel_wait=intel_wait,
-        show_progress=not as_json,
+        refresh=refresh,
+        notes=notes,
     )
-    findings = sort_findings(findings + intel_findings(intel))
-    if as_json:
-        typer.echo(
-            to_json(
+    opts = _RunOptions(chosen, output, weights, session, notes, max_lookups, export_iocs,
+                       fail_on, recursive)  # fmt: skip
+    try:
+        code = _analyze_batch(target, opts) if target.is_dir() else _analyze_file(target, opts)
+    finally:
+        if session is not None:
+            session.close()
+    if code:
+        raise typer.Exit(code=code)
+
+
+def _export(results: list[AnalysisResult], path: Path | None) -> None:
+    if path is not None:
+        rows = write_iocs_csv(results, path)
+        _stderr().print(Text(f"Wrote {rows} IOCs (live values!) to {path}", style="dim"))
+
+
+def _analyze_file(target: Path, o: _RunOptions) -> int:
+    file_formats: list[Format] = [f for f in o.formats if f is not Format.terminal]
+    if o.output is None and len(file_formats) > 1:
+        raise _usage_error("several file formats need -o DIR")
+    try:
+        email = parse_email(target)
+    except PhishLensParseError as exc:
+        raise _usage_error(str(exc)) from exc
+    interactive = Format.terminal in o.formats and o.session is not None
+    with _progress(interactive, "Intel lookups") as progress:
+        result = analyze_email(
+            email,
+            weights=o.weights,
+            session=o.session,
+            notes=o.notes,
+            max_lookups=o.max_lookups,
+            source=target.name,
+            progress=progress,
+        )
+    _emit(result, o.formats, o.output, target.stem)
+    _export([result], o.export_iocs)
+    return 1 if _reached(result.verdict, o.fail_on) else 0
+
+
+def _analyze_batch(root: Path, o: _RunOptions) -> int:
+    files = sorted(root.rglob("*.eml") if o.recursive else root.glob("*.eml"))
+    file_formats: list[Format] = [f for f in o.formats if f is not Format.terminal]
+    if file_formats and o.output is None:
+        raise _usage_error("folder input with file formats needs -o DIR")
+    if o.output is not None and o.output.exists() and not o.output.is_dir():
+        raise _usage_error(f"-o must be a folder for folder input: {o.output}")
+    results: list[AnalysisResult] = []
+    entries: list[dict[str, Any]] = []
+    with _progress(True, "Analyzing") as progress:
+        for i, (path, name) in enumerate(zip(files, _batch_names(files, root), strict=True)):
+            if progress:
+                progress(i, len(files), path.name)
+            try:
+                result = analyze_email(
+                    parse_email(path),
+                    weights=o.weights,
+                    session=o.session,
+                    notes=o.notes,
+                    max_lookups=o.max_lookups,
+                    source=path.name,
+                )
+            except Exception as exc:  # one bad file must not stop the batch
+                log.error("failed to analyze %s: %s", path, exc)
+                entries.append(
+                    {
+                        "file": name + path.suffix,
+                        "verdict": "error",
+                        "score": None,
+                        "top_finding": f"{type(exc).__name__}: {exc}"[:200],
+                        "intel_coverage": None,
+                    }
+                )
+                continue
+            results.append(result)
+            if o.output is not None and file_formats:
+                _emit(result, file_formats, o.output, name)
+            contributions = result.breakdown.contributions
+            entries.append(
                 {
-                    "findings": to_jsonable(findings),
-                    "intel": to_jsonable(intel),
-                    "intel_notes": notes,
-                    "email": to_jsonable(email),
+                    "file": name + path.suffix,
+                    "verdict": result.verdict,
+                    "score": result.score,
+                    "top_finding": contributions[0].finding_id if contributions else None,
+                    "intel_coverage": result.breakdown.intel_coverage,
                 }
             )
-        )
-        return
-    out = _stdout()
-    out.print(render_summary(email))
-    if findings:
-        out.print(render_findings(findings))
-    else:
-        out.print(Text("No findings.", style="green"))
-    if intel:
-        out.print(render_intel(intel))
-    for note in dict.fromkeys(notes):
+        if progress:
+            progress(len(files), len(files), "done")
+    rows = _summary_rows(entries)
+    if o.output is not None:
+        _write(o.output / "summary.json", json.dumps(rows, indent=2, ensure_ascii=False) + "\n")
+        _write(o.output / "summary.md", _summary_md(rows))
+    out = _stdout()  # the batch summary table is always shown
+    out.print(_summary_table(rows))
+    for note in dict.fromkeys(o.notes):
         out.print(Text(note, style="yellow"))
-    out.print(Text("Score: available in Phase 4", style="dim"))
+    _export(results, o.export_iocs)
+    return 1 if any(_reached(r.verdict, o.fail_on) for r in results) else 0
 
 
 # ------------------------------------------------------------------ cache commands
