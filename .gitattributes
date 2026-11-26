@@ -1,3 +1,5 @@
 * text=auto eol=lf
 # Email fixtures/samples must stay byte-exact (CRLF, 8-bit bytes, base64 payloads).
 *.eml -text
+*.joblib binary
+*.png binary
