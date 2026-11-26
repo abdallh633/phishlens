@@ -53,7 +53,7 @@ def test_every_fixture_report_matches_schema(path: Path) -> None:
 def test_json_keys_follow_section_order(parsed: Parse) -> None:
     data = json.loads(render_json(_result(parsed, "html_mismatch.eml")))
     assert list(data) == ["schema_version", "tool_version", *(k for k, _ in SECTIONS)]
-    assert data["schema_version"] == "1.0"
+    assert data["schema_version"] == "1.1"
     assert data["summary"]["from_addr"] == "service@paypa1-account.com"  # raw values
     assert data["urls"][0]["defanged"].startswith("hxxps://")  # existing companion field
 

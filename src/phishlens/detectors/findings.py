@@ -83,7 +83,9 @@ _DEFS: tuple[FindingDef, ...] = (
     FindingDef(
         "HDR_DISPLAYNAME_SPOOF", "Display name impersonates another sender", "high",
         "header", "T1566",
-        "(a) the display name contains an address/domain of another organisation, or "
+        "(a) the display name contains an e-mail address of another organisation, or a bare "
+        "domain that is a known brand's or the recipient's own (internal impersonation: "
+        "\"example.com IT Helpdesk\" to you@example.com), or "
         "(b) it names a brand (brands.yaml) but From is not one of that brand's domains. "
         "For `ambiguous` brands (common words: Apple, Chase, Visa, …) case (b) needs the "
         "display name to be the brand alone or brand + service word (support, id, account, "
@@ -141,8 +143,9 @@ _DEFS: tuple[FindingDef, ...] = (
         "For URL, From and Reply-To domains that are not a brand's own: after homoglyph "
         "normalisation a label is within Damerau-Levenshtein distance 1–2 of a brand label "
         "(labels ≥ 5 chars; distance 2 only for labels ≥ 8), or a brand name appears as a "
-        "`-`/`.`-separated token of the host. `ambiguous` brands (common words) match by token "
-        "or distance only when the host also has a phishing token (login, signin, secure, "
+        "`-`/`.`-separated token of the host (a brand token only in a subdomain of an "
+        "unrelated org also needs a phishing token). `ambiguous` brands (common words) match "
+        "by token or distance only when the host also has a phishing token (login, signin, secure, "
         "verify, account, support, update, billing, id, auth, wallet, recovery); homoglyph "
         "matches always fire. A brand-token match on a URL in mail DMARC-authenticated as "
         "that same brand is downgraded to `info`/0 (likely the brand's marketing domain); "
@@ -160,8 +163,9 @@ _DEFS: tuple[FindingDef, ...] = (
     FindingDef(
         "URL_FORM_ACTION", "HTML form posts to an external domain", "high", "url",
         "T1566.002",
-        "An HTML `<form action>` in the body is absolute and points to a different "
-        "organisation than From.",
+        "An HTML `<form action>` in the body is absolute, points to a different organisation "
+        "than From, and the form can carry credentials: `method=post`, or a password / "
+        "login-like input. GET search boxes (common in newsletters) are not reported.",
         "Surveys and unsubscribe forms hosted by a third-party provider.",
         "form posts to hxxp://203[.]0[.]113[.]50/collect.php (From docs-portal[.]example[.]net)",
     ),
@@ -190,6 +194,18 @@ _DEFS: tuple[FindingDef, ...] = (
         "even when the platform's domain is allowlisted.",
         "Companies that really share documents or surveys through these services.",
         "hxxps://docs[.]google[.]com/forms/d/e/x/viewform is hosted on Google Forms",
+    ),
+    FindingDef(
+        "ML_URL_PHISHY", "ML model: URL looks like phishing", "high", "url", "T1566.002",
+        "The lexical URL model (docs/ml-model.md) gives a phishing probability >= the "
+        "`high` threshold (validation FPR <= 1%), or `medium` between the two thresholds "
+        "(validation FPR <= 5%). Scored: body URLs, form actions and QR-code URLs, except "
+        "allowlisted orgs and the authenticated sender brand's own domains. It shares the "
+        "`url` category on purpose (correlated with the URL heuristics).",
+        "Long, token-heavy legitimate links (tracking, SSO, document portals); the model is "
+        "lexical only and never sees the page.",
+        "ML model: 0.93 phishing probability for "
+        "hxxps://secure-login[.]paypa1-account[.]com/verify (threshold 0.87)",
     ),
     # ------------------------------------------------------------------ attachments
     FindingDef(

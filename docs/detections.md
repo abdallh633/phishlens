@@ -36,6 +36,7 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 | [`HDR_REPLYTO_MISMATCH`](#hdr_replyto_mismatch) | Reply-To differs from From | medium | 15 | T1566 |
 | [`HDR_RETURNPATH_MISMATCH`](#hdr_returnpath_mismatch) | Return-Path differs from From | low | 5 | — |
 | [`RCV_TIME_ANOMALY`](#rcv_time_anomaly) | Received timestamps are inconsistent | low | 5 | — |
+| [`ML_URL_PHISHY`](#ml_url_phishy) | ML model: URL looks like phishing | high | 20 (medium: 10) | T1566.002 |
 | [`URL_FORM_ACTION`](#url_form_action) | HTML form posts to an external domain | high | 20 | T1566.002 |
 | [`URL_LOOKALIKE`](#url_lookalike) | Domain imitates a known brand | high | 25 | T1566.002 |
 | [`URL_PUNYCODE`](#url_punycode) | Internationalised (punycode) domain | high | 20 | T1566.002 |
@@ -117,7 +118,7 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 
 **Display name impersonates another sender** — severity `high`, 25 pts, ATT&CK T1566
 
-- **Logic:** (a) the display name contains an address/domain of another organisation, or (b) it names a brand (brands.yaml) but From is not one of that brand's domains. For `ambiguous` brands (common words: Apple, Chase, Visa, …) case (b) needs the display name to be the brand alone or brand + service word (support, id, account, security, billing, team, service): "Apple Support" fires, "Big Apple Bakery" does not.
+- **Logic:** (a) the display name contains an e-mail address of another organisation, or a bare domain that is a known brand's or the recipient's own (internal impersonation: "example.com IT Helpdesk" to you@example.com), or (b) it names a brand (brands.yaml) but From is not one of that brand's domains. For `ambiguous` brands (common words: Apple, Chase, Visa, …) case (b) needs the display name to be the brand alone or brand + service word (support, id, account, security, billing, team, service): "Apple Support" fires, "Big Apple Bakery" does not.
 - **False positives:** Senders whose display name mentions a brand they resell or partner with.
 - **Example evidence:** `display name "PayPal" but From domain is paypa1-account[.]com (not a paypal domain)`
 
@@ -155,11 +156,19 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 
 ## URLs
 
+### ML_URL_PHISHY
+
+**ML model: URL looks like phishing** — severity `high`, 20 (medium: 10) pts, ATT&CK T1566.002
+
+- **Logic:** The lexical URL model (docs/ml-model.md) gives a phishing probability >= the `high` threshold (validation FPR <= 1%), or `medium` between the two thresholds (validation FPR <= 5%). Scored: body URLs, form actions and QR-code URLs, except allowlisted orgs and the authenticated sender brand's own domains. It shares the `url` category on purpose (correlated with the URL heuristics).
+- **False positives:** Long, token-heavy legitimate links (tracking, SSO, document portals); the model is lexical only and never sees the page.
+- **Example evidence:** `ML model: 0.93 phishing probability for hxxps://secure-login[.]paypa1-account[.]com/verify (threshold 0.87)`
+
 ### URL_FORM_ACTION
 
 **HTML form posts to an external domain** — severity `high`, 20 pts, ATT&CK T1566.002
 
-- **Logic:** An HTML `<form action>` in the body is absolute and points to a different organisation than From.
+- **Logic:** An HTML `<form action>` in the body is absolute, points to a different organisation than From, and the form can carry credentials: `method=post`, or a password / login-like input. GET search boxes (common in newsletters) are not reported.
 - **False positives:** Surveys and unsubscribe forms hosted by a third-party provider.
 - **Example evidence:** `form posts to hxxp://203[.]0[.]113[.]50/collect.php (From docs-portal[.]example[.]net)`
 
@@ -167,7 +176,7 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 
 **Domain imitates a known brand** — severity `high`, 25 pts, ATT&CK T1566.002
 
-- **Logic:** For URL, From and Reply-To domains that are not a brand's own: after homoglyph normalisation a label is within Damerau-Levenshtein distance 1–2 of a brand label (labels ≥ 5 chars; distance 2 only for labels ≥ 8), or a brand name appears as a `-`/`.`-separated token of the host. `ambiguous` brands (common words) match by token or distance only when the host also has a phishing token (login, signin, secure, verify, account, support, update, billing, id, auth, wallet, recovery); homoglyph matches always fire. A brand-token match on a URL in mail DMARC-authenticated as that same brand is downgraded to `info`/0 (likely the brand's marketing domain); homoglyph / edit-distance matches are never downgraded.
+- **Logic:** For URL, From and Reply-To domains that are not a brand's own: after homoglyph normalisation a label is within Damerau-Levenshtein distance 1–2 of a brand label (labels ≥ 5 chars; distance 2 only for labels ≥ 8), or a brand name appears as a `-`/`.`-separated token of the host (a brand token only in a subdomain of an unrelated org also needs a phishing token). `ambiguous` brands (common words) match by token or distance only when the host also has a phishing token (login, signin, secure, verify, account, support, update, billing, id, auth, wallet, recovery); homoglyph matches always fire. A brand-token match on a URL in mail DMARC-authenticated as that same brand is downgraded to `info`/0 (likely the brand's marketing domain); homoglyph / edit-distance matches are never downgraded.
 - **False positives:** Partner domains containing a brand token; ordinary words close to a brand name.
 - **Example evidence:** `paypa1-account[.]com resembles paypal[.]com (identical after homoglyph normalization; raw edit distance 1)`
 

@@ -60,6 +60,11 @@ ol { margin: 0; padding-left: 20px; } ol li { margin: 4px 0; }
 .muted { color: var(--muted); }
 pre.body-text { white-space: pre-wrap; word-break: break-word; background: var(--code-bg);
                 padding: 12px; border-radius: 8px; max-height: 420px; overflow: auto; font-size: 12px; }
+.bar { display: inline-block; width: 120px; height: 8px; background: var(--ring);
+       border-radius: 4px; vertical-align: middle; margin-right: 6px; overflow: hidden; }
+.bar .fill { display: block; height: 100%; background: var(--low); }
+.bar .fill.high { background: var(--high); } .bar .fill.medium { background: var(--medium); }
+.band-high { color: var(--high); } .band-medium { color: var(--medium); }
 footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
 @media print {
   body { background: #fff; color: #000; font-size: 11px; }
@@ -151,6 +156,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 2
   {% endfor %}</table>
   {% else %}<p class="muted">No threat-intel lookups.</p>{% endif %}
   {% for n in v.notes %}<p class="muted">{{ n }}</p>{% endfor %}
+</section>
+{% elif key == "ml" %}
+<section><h2>{{ title }}</h2>
+  <p class="muted">{{ v.ml_info }}</p>
+  {% if v.ml_rows %}
+  <table><tr><th>URL (defanged)</th><th>Phishing probability</th><th>Band</th></tr>
+  {% for r in v.ml_rows %}
+  <tr><td><code>{{ r.url }}</code></td>
+      <td><div class="bar"><span class="fill {{ r.band }}" style="width: {{ r.pct|int }}%"></span></div> {{ r.prob }}</td>
+      <td class="status band-{{ r.band }}">{{ r.band }}</td></tr>
+  {% endfor %}</table>
+  {% endif %}
 </section>
 {% elif key == "urls" %}
 <section><h2>{{ title }} <span class="muted">(defanged, never visited)</span></h2>

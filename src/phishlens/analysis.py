@@ -17,6 +17,8 @@ from phishlens.detectors.base import DetectorContext
 from phishlens.detectors.intel_checks import intel_findings
 from phishlens.intel.enrich import DEFAULT_MAX_LOOKUPS, IntelSession, Progress, enrich_with
 from phishlens.intel.iocs import defang_ioc, ioc_filename, mentions, select_iocs, short_hash
+from phishlens.ml.predict import LoadedModel
+from phishlens.ml.score import score_email
 from phishlens.models import IOC, AnalysisResult, Finding, IntelResult, IOCRecord, ParsedEmail
 from phishlens.scoring.actions import recommend
 from phishlens.scoring.engine import intel_coverage, reweigh, score_findings
@@ -94,8 +96,13 @@ def analyze_email(
     notes: list[str] | None = None,
     source: str = "",
     progress: Progress | None = None,
+    ml: LoadedModel | None = None,
+    ml_note: str | None = None,
 ) -> AnalysisResult:
-    """Detectors + (optional) intel + scoring for one parsed email. No I/O except intel."""
+    """Detectors + (optional) intel + (optional) ML + scoring for one parsed email.
+
+    The only I/O is intel lookups (when a session is given); ML scores URL strings locally.
+    """
     weights = weights or default_weights()
     ctx = ctx or load_context()
     findings = run_all(email, ctx)
@@ -103,7 +110,8 @@ def analyze_email(
     if session is not None:
         intel = enrich_with(session, email, findings, ctx=ctx, max_lookups=max_lookups,
                             progress=progress)  # fmt: skip
-    findings = sort_findings(reweigh(findings + intel_findings(intel), weights))
+    ml_section, ml_findings = score_email(email, findings, ctx, ml, ml_note)
+    findings = sort_findings(reweigh(findings + intel_findings(intel) + ml_findings, weights))
     breakdown = score_findings(
         findings, weights, coverage=intel_coverage(intel, intel_ran=session is not None)
     )
@@ -120,6 +128,7 @@ def analyze_email(
         tool_version=__version__,
         source=source,
         notes=list(dict.fromkeys(notes or [])),
+        ml=ml_section,
     )
 
 

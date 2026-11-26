@@ -14,7 +14,7 @@ from phishlens.intel.iocs import defang_ioc, origin_label, safe_filename
 from phishlens.models import AnalysisResult
 from phishlens.utils.defang import defang_email, defang_host, defang_ip, defang_text, defang_url
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"  # 1.1: additive "ml" section
 BODY_PREVIEW_CHARS = 5000
 
 SECTIONS: tuple[tuple[str, str], ...] = (
@@ -24,6 +24,7 @@ SECTIONS: tuple[tuple[str, str], ...] = (
     ("authentication", "Authentication"),
     ("findings", "Findings"),
     ("intel", "Threat intel"),
+    ("ml", "ML URL model"),
     ("urls", "URLs"),
     ("attachments", "Attachments"),
     ("received", "Received hops"),
@@ -86,6 +87,8 @@ class ReportView:
     body_preview: str
     body_truncated: bool
     notes: list[str] = field(default_factory=list)
+    ml_rows: list[dict[str, str]] = field(default_factory=list)
+    ml_info: str = ""
 
 
 def safe_permalink(url: str | None) -> str | None:
@@ -148,6 +151,32 @@ def finding_rows(result: AnalysisResult) -> tuple[list[FindingRow], list[Finding
     return main, context
 
 
+def _ml_view(ml: dict[str, object] | None) -> tuple[list[dict[str, str]], str]:
+    """(rows, info line) for the ML URL model section."""
+    if not ml:
+        return [], "ML not run."
+    if ml.get("skipped_reason"):
+        return [], str(ml["skipped_reason"])
+    thresholds = ml.get("thresholds") or {}
+    assert isinstance(thresholds, dict)
+    info = (
+        f"Model {ml.get('model_version')} · thresholds high {float(thresholds['high']):.2f} / "
+        f"medium {float(thresholds['medium']):.2f} · lexical features only, URLs never visited"
+    )
+    scored = ml.get("scored") or []
+    assert isinstance(scored, list)
+    rows = [
+        {
+            "url": defang_url(str(s["url"])),
+            "prob": f"{float(s['prob']):.2f}",
+            "pct": str(max(0, min(100, round(float(s["prob"]) * 100)))),
+            "band": str(s["band"]),
+        }
+        for s in scored
+    ]
+    return rows, info
+
+
 def _delay(seconds: float | None) -> str:
     return "—" if seconds is None else f"{seconds:+.0f}s"
 
@@ -157,6 +186,7 @@ def build_view(result: AnalysisResult) -> ReportView:
     b = result.breakdown
     body = defang_text(e.body_text or "")
     rows = finding_rows(result)
+    ml_rows, ml_info = _ml_view(result.ml)
     return ReportView(
         verdict=b.verdict,
         score=b.score,
@@ -265,6 +295,8 @@ def build_view(result: AnalysisResult) -> ReportView:
         body_preview=body[:BODY_PREVIEW_CHARS],
         body_truncated=len(body) > BODY_PREVIEW_CHARS,
         notes=list(result.notes),
+        ml_rows=ml_rows,
+        ml_info=ml_info,
     )
 
 

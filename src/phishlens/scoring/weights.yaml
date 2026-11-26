@@ -34,6 +34,7 @@ points:
   URL_QR_CODE: 15
   URL_DATA_URI_HTML: 10
   URL_ABUSED_HOSTING: 5
+  ML_URL_PHISHY: {default: 20, medium: 10}   # high band 20, medium band 10 (docs/ml-model.md)
   # --- attachments
   ATT_DOUBLE_EXT: 50            # was 35 (Phase 4 calibration, see PROGRESS.md)
   ATT_EXECUTABLE: 25

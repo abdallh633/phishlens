@@ -2,13 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/phishlens/phishlens/docs/report.schema.json",
   "title": "PhishLens JSON report",
-  "description": "Output of `phishlens analyze --format json` (schema_version 1.0). Values are raw; defanged companion fields exist where noted.",
+  "description": "Output of `phishlens analyze --format json` (schema_version 1.1; 1.1 adds the ml section). Values are raw; defanged companion fields exist where noted.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "tool_version", "verdict", "reasons", "summary", "authentication",
-               "findings", "intel", "urls", "attachments", "received", "iocs", "actions", "metadata"],
+               "findings", "intel", "ml", "urls", "attachments", "received", "iocs", "actions", "metadata"],
   "properties": {
-    "schema_version": {"const": "1.0"},
+    "schema_version": {"const": "1.1"},
     "tool_version": {"type": "string"},
     "verdict": {
       "type": "object",
@@ -56,6 +56,36 @@
     },
     "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
     "intel": {"type": "array", "items": {"$ref": "#/$defs/intel_result"}},
+    "ml": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_version", "feature_version", "thresholds", "scored", "skipped_reason"],
+      "properties": {
+        "model_version": {"type": ["string", "null"]},
+        "feature_version": {"type": "integer"},
+        "thresholds": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["high", "medium"],
+          "properties": {"high": {"type": "number"}, "medium": {"type": "number"}}
+        },
+        "scored": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url", "prob", "band"],
+            "properties": {
+              "url": {"type": "string", "description": "Raw (live) URL; never visited."},
+              "prob": {"type": "number", "minimum": 0, "maximum": 1},
+              "band": {"enum": ["high", "medium", "low"]}
+            }
+          }
+        },
+        "skipped_reason": {"type": ["string", "null"]}
+      }
+    },
     "urls": {"type": "array", "items": {"$ref": "#/$defs/url"}},
     "attachments": {"type": "array", "items": {"$ref": "#/$defs/attachment"}},
     "received": {"type": "array", "items": {"$ref": "#/$defs/hop"}},

@@ -32,13 +32,21 @@ from phishlens.intel.enrich import (
 )
 from phishlens.intel.iocs import origin_label
 from phishlens.intel.virustotal import VirusTotal
+from phishlens.ml.predict import UNTRUSTED_WARNING, LoadedModel, bundled_dir, try_load_model
+from phishlens.ml.score import DISABLED_NOTE
 from phishlens.models import AnalysisResult, IntelResult, ParsedEmail, to_json
 from phishlens.parser import PhishLensParseError, parse_email
 from phishlens.report import EXTENSIONS, RENDERERS
 from phishlens.report.markdown_report import md
-from phishlens.report.view import COVERAGE_NOTES, FindingRow, finding_rows
+from phishlens.report.view import COVERAGE_NOTES, FindingRow, build_view, finding_rows
 from phishlens.scoring.weights import Weights, WeightsError, load_weights
-from phishlens.utils.defang import defang_email, defang_host, defang_ip, defang_text
+from phishlens.utils.defang import (
+    defang_email,
+    defang_host,
+    defang_ip,
+    defang_text,
+    defang_url,
+)
 
 log = logging.getLogger(__name__)
 
@@ -347,10 +355,41 @@ def render_terminal(result: AnalysisResult, out: Console) -> None:
         out.print(table)
     if result.intel:
         out.print(render_intel(result.intel))
+    out.print(render_ml(result))
     for note in result.notes:
         out.print(Text(note, style="yellow"))
     if result.actions:
         out.print(render_actions(result.actions))
+
+
+def render_ml(result: AnalysisResult) -> Table | Text:
+    view = build_view(result)
+    if not view.ml_rows:
+        return Text(f"ML URL model: {view.ml_info}", style="dim")
+    table = Table(title="ML URL model", caption=view.ml_info, title_justify="left")
+    table.add_column("URL (defanged)", overflow="fold", ratio=3)
+    table.add_column("Phishing probability", no_wrap=True)
+    table.add_column("Band", no_wrap=True)
+    styles = {"high": "bold red", "medium": "yellow", "low": "dim"}
+    for r in view.ml_rows:
+        bar = "█" * (int(r["pct"]) // 10)
+        style = styles[r["band"]]
+        table.add_row(_t(r["url"]), Text(f"{r['prob']} {bar}", style=style),
+                      Text(r["band"], style=style))  # fmt: skip
+    return table
+
+
+def _load_ml(
+    no_ml: bool, model_path: Path | None, trust_model: bool
+) -> tuple[LoadedModel | None, str | None]:
+    if no_ml:
+        return None, DISABLED_NOTE
+    if model_path is not None and not trust_model:
+        raise _usage_error("--model needs --trust-model: a model file can run arbitrary code")
+    model, note = try_load_model(model_path, trust=trust_model)
+    if model is not None and model_path is not None:
+        _stderr().print(Text(UNTRUSTED_WARNING, style="bold yellow"))
+    return model, note
 
 
 class Format(StrEnum):
@@ -478,6 +517,8 @@ class _RunOptions:
     fail_on: FailOn | None
     recursive: bool
     fail_on_error: bool = False
+    model: LoadedModel | None = None
+    ml_note: str | None = None
 
 
 @app.command(
@@ -535,6 +576,15 @@ def analyze(
             "(it may be an evasion attempt).",
         ),
     ] = False,
+    no_ml: Annotated[bool, typer.Option("--no-ml", help="Skip the ML URL model.")] = False,
+    model_path: Annotated[
+        Path | None,
+        typer.Option("--model", help="Custom ML model (.joblib); needs --trust-model."),
+    ] = None,
+    trust_model: Annotated[
+        bool,
+        typer.Option("--trust-model", help="Allow loading --model (model files can run code)."),
+    ] = False,
 ) -> None:
     """Analyze an email (or a folder of emails): detectors, threat intel, score and report."""
     chosen = list(formats or [])
@@ -547,6 +597,11 @@ def analyze(
         raise _usage_error(str(exc)) from None
 
     notes: list[str] = []
+    model, ml_note = _load_ml(no_ml, model_path, trust_model)
+    if model is not None:
+        notes.extend(model.notes)
+    elif ml_note and not no_ml:
+        notes.append(ml_note)
     session = open_session(
         get_settings(),
         offline=offline,
@@ -559,7 +614,7 @@ def analyze(
         notes=notes,
     )
     opts = _RunOptions(chosen, output, weights, session, notes, max_lookups, export_iocs,
-                       fail_on, recursive, fail_on_error)  # fmt: skip
+                       fail_on, recursive, fail_on_error, model, ml_note)  # fmt: skip
     try:
         code = _analyze_batch(target, opts) if target.is_dir() else _analyze_file(target, opts)
     finally:
@@ -592,6 +647,8 @@ def _analyze_file(target: Path, o: _RunOptions) -> int:
             notes=o.notes,
             max_lookups=o.max_lookups,
             source=target.name,
+            ml=o.model,
+            ml_note=o.ml_note,
             progress=progress,
         )
     _emit(result, o.formats, o.output, target.stem)
@@ -620,6 +677,8 @@ def _analyze_batch(root: Path, o: _RunOptions) -> int:
                     notes=o.notes,
                     max_lookups=o.max_lookups,
                     source=path.name,
+                    ml=o.model,
+                    ml_note=o.ml_note,
                 )
             except Exception as exc:  # one bad file must not stop the batch
                 log.error("failed to analyze %s: %s", path, exc)
@@ -660,6 +719,79 @@ def _analyze_batch(root: Path, o: _RunOptions) -> int:
     if o.fail_on_error and any(e["verdict"] == "error" for e in entries):
         return 1
     return 1 if any(_reached(r.verdict, o.fail_on) for r in results) else 0
+
+
+# ------------------------------------------------------------------ ML commands
+
+
+@app.command("predict-url")
+def predict_url(
+    urls: Annotated[list[str], typer.Argument(help="URL strings to score.")],
+    as_json: Annotated[bool, typer.Option("--json", help="Print JSON.")] = False,
+    model_path: Annotated[
+        Path | None, typer.Option("--model", help="Custom model (.joblib); needs --trust-model.")
+    ] = None,
+    trust_model: Annotated[bool, typer.Option("--trust-model")] = False,
+) -> None:
+    """Score URL strings with the ML model. The URLs are NEVER visited: only their text is used."""
+    model, note = _load_ml(False, model_path, trust_model)
+    if model is None:
+        raise _usage_error(note or "ML model unavailable")
+    scores = model.score(urls)
+    if as_json:
+        rows = [{"url": s.url, "prob": s.prob, "band": s.band} for s in scores]
+        typer.echo(json.dumps(rows, indent=2))
+        return
+    out = _stdout()
+    table = Table(title=f"ML URL model {model.version} (URLs never visited)", title_justify="left")
+    table.add_column("URL (defanged)", overflow="fold")
+    table.add_column("Phishing probability", no_wrap=True)
+    table.add_column("Band", no_wrap=True)
+    for s in scores:
+        style = {"high": "bold red", "medium": "yellow"}.get(s.band, "green")
+        table.add_row(_t(defang_url(s.url)), Text(f"{s.prob:.2f}", style=style),
+                      Text(s.band, style=style))  # fmt: skip
+    out.print(table)
+    out.print(
+        Text(f"thresholds: high {model.t_high:.2f} · medium {model.t_medium:.2f}", style="dim")
+    )
+
+
+@app.command("train-url-model")
+def train_url_model(
+    data: Annotated[Path, typer.Option("--data", help="Labelled URL CSV (e.g. PhiUSIIL).")],
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Output folder (default: the bundled model).")
+    ] = None,
+    ham: Annotated[
+        list[Path] | None,
+        typer.Option(
+            "--ham",
+            help="Real legitimate mail (tar.bz2 or folder) for the cross-dataset benign FPR "
+            "check; repeatable.",
+        ),
+    ] = None,
+    plots: Annotated[Path | None, typer.Option("--plots", help="Folder for PNG plots.")] = None,
+    url_col: Annotated[str, typer.Option("--url-col")] = "URL",
+    label_col: Annotated[str, typer.Option("--label-col")] = "label",
+    phishing_label: Annotated[
+        str, typer.Option("--phishing-label", help="Label value meaning phishing (PhiUSIIL: 0).")
+    ] = "0",
+    max_iter: Annotated[int, typer.Option("--max-iter", min=1)] = 300,
+) -> None:
+    """Train the URL model (needs the ml extra). Never downloads or visits anything."""
+    try:
+        from phishlens.ml.train import TrainConfig, train
+    except ImportError:  # pragma: no cover - sklearn missing
+        raise _usage_error("install phishlens[ml] to train") from None
+    cfg = TrainConfig(max_iter=max_iter, plots_dir=plots, ham_paths=list(ham or []))
+    err = _stderr()
+    manifest = train(data, out or bundled_dir(), cfg, url_col=url_col, label_col=label_col,
+                     phishing_value=phishing_label, log=lambda m: err.print(Text(m)))  # fmt: skip
+    size = manifest["model_size_bytes"]
+    _stdout().print(
+        Text(f"model {manifest['model_version']} written ({size:,} bytes)", style="green")
+    )
 
 
 # ------------------------------------------------------------------ cache commands

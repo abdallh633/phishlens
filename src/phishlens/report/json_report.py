@@ -39,6 +39,7 @@ def build_report(result: AnalysisResult) -> dict[str, Any]:
         "authentication": to_jsonable(e.auth),
         "findings": to_jsonable(result.findings),
         "intel": to_jsonable(result.intel),
+        "ml": to_jsonable(result.ml),
         "urls": to_jsonable(e.urls),
         "attachments": to_jsonable(e.attachments),
         "received": to_jsonable(e.received),

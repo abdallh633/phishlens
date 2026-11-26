@@ -66,6 +66,21 @@ threshold, so the verdict doesn't hinge on any single finding.
 
 The [examples](examples/) show the same email as JSON, Markdown and HTML.
 
+## Why the ML finding shares the `url` category
+
+`ML_URL_PHISHY` (20 points in the high band, 10 in the medium band) is deliberately in the
+**`url`** category, not a category of its own. The model and the URL heuristics look at the
+same signal, the URL string, so their outputs are correlated:
+
+- **When URL heuristics already fired** (lookalike domain, text mismatch, IP host, …), the ML
+  finding mostly repeats what they found. It ranks second or later in the category and the
+  diminishing multiplier (× 0.5, × 0.25) discounts it, as it should for redundant evidence.
+- **When no URL heuristic fired**, the ML finding is first in the category and counts in
+  full. That is exactly the case where ML adds value: a phishing URL the rules miss.
+
+A separate `ml` category would let correlated evidence count twice at full value and inflate
+scores for obvious phish without helping the hard cases.
+
 ## Why there are no negative ("trust") points
 
 Passing SPF, DKIM and DMARC proves **who sent** a message, not that it is **safe**. Attackers

@@ -90,6 +90,19 @@ def _intel(v: ReportView) -> list[str]:
     return lines + ([""] + [f"> {md(n)}" for n in v.notes] if v.notes else [])
 
 
+def _ml(v: ReportView) -> list[str]:
+    lines = [f"_{md(v.ml_info)}_"]
+    if v.ml_rows:
+        lines += [""] + _table(
+            ["URL (defanged)", "Phishing probability", "Band"],
+            [
+                [r["url"], f"{r['prob']} {'█' * (int(r['pct']) // 10)}", r["band"]]
+                for r in v.ml_rows
+            ],
+        )
+    return lines
+
+
 def _summary(v: ReportView) -> list[str]:
     return _kv(v.summary)
 
@@ -149,6 +162,7 @@ _RENDERERS: dict[str, Callable[[ReportView], list[str]]] = {
     "authentication": _authentication,
     "findings": _findings,
     "intel": _intel,
+    "ml": _ml,
     "urls": _urls,
     "attachments": _attachments,
     "received": _received,

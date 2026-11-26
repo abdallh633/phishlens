@@ -161,8 +161,9 @@ def _ids(findings: list[Finding]) -> list[str]:
 
 
 def test_every_finding_id_has_cases() -> None:
-    # INTEL_* findings come from intel results, not emails: see tests/test_intel_checks.py.
-    heuristic = {i for i in FINDING_DEFS if not i.startswith("INTEL_")} - {"DETECTOR_ERROR"}
+    # INTEL_* / ML_* come from intel results / the model: see test_intel_checks.py, test_ml.py.
+    model_based = {i for i in FINDING_DEFS if i.startswith(("INTEL_", "ML_"))}
+    heuristic = set(FINDING_DEFS) - model_based - {"DETECTOR_ERROR"}
     assert set(CASES) == heuristic
 
 
