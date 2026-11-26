@@ -1,100 +1,107 @@
-# Handoff — Phase 3: Threat-intel enrichment (+ Phase 2 tune-ups)
+# Handoff — Phase 4: Scoring engine + reports + batch mode (v0.4.0)
 
 ## Completed
-- **Part A tune-ups** (detectors, with tests in `tests/test_detectors_tuneups.py`)
-  - `sender_trust()` in `_domains.py`: a brand-token URL_LOOKALIKE in mail DMARC-authenticated
-    as that same brand → `info`/0 with "(sender is DMARC-authenticated paypal; likely brand
-    marketing domain)". Homoglyph / edit-distance matches are never downgraded.
-  - `data/esp_trackers.txt` (43 ESP tracker domains): URL_TEXT_MISMATCH → `info`/0
-    "via ESP click tracker sendgrid[.]net" when DMARC passes, the link text shows the From
-    organisation, and the target is a tracker.
-  - `ambiguous: true` brands (apple, chase, visa, steam, meta, zoom, ups, stripe, telegram):
-    display names must be brand + service words; domains need a phishing token.
-  - OLE2 macro fallback: `_VBA_PROJECT` (UTF-16LE/ASCII) or `Attribute VB_Name` →
-    `macro_source="ole_string_scan"`, labelled heuristic.
-  - `defang_ip()` (IPv4 last dot, IPv6 `[:]`), applied to hop tables, free text and the intel table.
-- **Part B intel** `src/phishlens/intel/`
-  - `models.py`: `IOC`, `IntelResult`; `AnalysisResult.intel: list[IntelResult]`.
-  - `iocs.py`: prioritised, deduplicated selection (hash → form action → QR → flagged URL →
-    URL → sender domains → sender IP), allowlist (`data/intel_allowlist.txt` + authenticated
-    brand domains), URL normalisation, private/reserved IP skipping.
-  - `virustotal.py` (GET-only client, refuses POST), `urlhaus.py`, `malwarebazaar.py`.
-  - `http.py` (timeout, retries, 401/403 → disable, 429 Retry-After), `cache.py` (sqlite,
-    24 h / 6 h TTLs, persisted daily budget), `ratelimit.py` (token bucket, wait budget,
-    daily budget), `enrich.py` (pipeline, notes, progress).
-  - `detectors/intel_checks.py`: INTEL_VT_MALICIOUS / _SUSPICIOUS / INTEL_URLHAUS_HIT /
-    INTEL_MALWAREBAZAAR_HIT.
-- **CLI**: `analyze` flags `--offline --no-vt --no-urlhaus --no-malwarebazaar --max-lookups
-  --intel-wait`, Rich progress bar, Threat intel table, JSON `intel` + `intel_notes`
-  (permalinks in JSON only); `phishlens cache stats` / `cache clear`.
-- **Docs/fixtures**: `docs/intel.md`, regenerated `docs/detections.md`, `eicar_attachment.eml`,
-  `scripts/smoke_intel.py`.
+- **Phase 3 follow-ups**
+  - VirusTotal thresholds per IOC type (`intel_thresholds` in weights.yaml: url/sha256 1/3,
+    domain 2/3, ip 2/4); below-threshold hits → `INTEL_VT_SUSPICIOUS` info/0
+    ("1/92 engines flag example[.]net (below threshold for domain; likely noise)"), with the
+    example.net regression test.
+  - Hash IOCs carry `attachment:<filename>`; humans see `invoice.pdf.exe (sha256 275a021b…fd0f)`;
+    JSON / CSV keep full hash and filename separately.
+  - TTLs: malicious/suspicious 24 h, clean 6 h, **unknown 1 h**, configurable
+    (`PHISHLENS_TTL_*`); `analyze --refresh` bypasses cache reads but still writes.
+  - `data/intel_never_allowlist.txt` (50 patterns) overrides the intel allowlist; new
+    `URL_ABUSED_HOSTING` (low, 5, T1566.002) for body URLs, body form actions and HTML-attachment
+    form actions, skipped for the platform's own DMARC-authenticated mail / own SharePoint tenant.
+- **Weights** `src/phishlens/scoring/weights.yaml` (only source of points, pydantic-validated,
+  per-severity `{default, critical}` form), `--weights PATH` with clear errors (exit 2).
+- **Engine** `scoring/engine.py`: info dropped → once per ID (max instance) → category
+  multipliers 1.0/0.5/0.25 with half-up rounding → cap 100 → force_malicious floor 80 →
+  thresholds 30/60. `ScoreBreakdown` (contributions, raw_total, overrides, intel_coverage,
+  top_reasons) on `AnalysisResult.breakdown`.
+- **Recommended actions** `scoring/actions.yaml` + `actions.py` (10 rules, max 6, by priority).
+- **Pipeline** `phishlens/analysis.py` (`analyze_email`, IOC records, CSV export,
+  `PHISHLENS_FIXED_TIME`); one shareable `IntelSession` (cache, buckets, budgets).
+- **Reports** `src/phishlens/report/`: `view.py` (single `SECTIONS` order + defanged view model),
+  `json_report.py` (schema_version 1.0, `docs/report.schema.json`), `markdown_report.py`
+  (GFM, escaped), `html_report.py` + `templates/report.html.j2` (autoescape, CSP meta, no JS,
+  SVG score ring, severity pills, `<details>` findings, context section, light/dark + print CSS,
+  permalink-only links, escaped/defanged/truncated text preview). Terminal: verdict panel, top
+  reasons, context table, recommended actions.
+- **CLI / batch**: `analyze FILE_OR_DIR [--format …]… [-o] [--offline] [--weights]
+  [--export-iocs] [--fail-on] [--recursive] [--refresh]`; per-email reports + `summary.json` /
+  `summary.md`; errors don't stop a batch; exit codes 0/1/2 in `--help` and README.
+- **Docs & extras**: `docs/scoring.md`, `docs/examples/` (9 files, `scripts/gen_examples.py
+  --check` in CI), `docs/images/report-html.png` + `terminal.png` (`scripts/gen_screenshots.py`,
+  headless Edge, not in CI), `CHANGELOG.md` (0.1–0.4), README rewritten, `docs/intel.md`
+  updated, `xss_payload.eml` fixture, version 0.4.0.
 
 ## Test & quality status
-- pytest: 413 passed, coverage 99% total; `phishlens.intel` 93–100% per module
-- ruff check / ruff format --check / mypy --strict src: clean; `gen_detection_docs.py --check`: up to date
-- All HTTP is mocked with `responses`; an autouse fixture blocks real sockets and blanks API
-  keys. Covered: VT malicious / suspicious / clean / 404 / 401 / 429→success / 429 give-up /
-  5xx retry / URL-id encoding / **no POST ever**; URLhaus ok / no_results / invalid / auth;
-  MalwareBazaar; cache hit + TTL + no error caching; token refill, daily budget persistence,
-  wait cap in priority order; IOC selection; offline and no-keys → `len(responses.calls) == 0`;
-  key-leak test; end-to-end `analyze --json` on `html_mismatch.eml` and the EICAR fixture.
+- pytest: 716 passed, coverage 98% total (scoring / report / analysis modules 97–100%)
+- ruff check / ruff format --check / mypy --strict src: clean
+- `gen_detection_docs.py --check` and `gen_examples.py --check`: up to date
+- Calibration (offline): benign_newsletter 5 clean · auth_pass 0 clean · html_mismatch 100
+  malicious · html_login_attachment 60 malicious · attachment_double_ext 73 malicious ·
+  lookalike_from 35 suspicious · freemail_brand 33 suspicious · eicar + mocked VT 80 malicious
+  (floor). Monotonicity: every ID × 5 base sets × 2 severities. Schema: all 24 fixtures validate.
+  XSS: no `<script>` / `<img>` / `on*=` attributes in HTML or Markdown; `{{7*7}}` stays literal.
 
 ## Demo
-Live VirusTotal smoke test (2026-11-26, `python scripts/smoke_intel.py`, VT key only):
 ```
-$ phishlens analyze eicar_attachment.eml
-│ CRITICAL │ INTEL_VT_MALICIOUS  │ VirusTotal: 65/74 engines flag 275a021b…fd0f (origin: attachment)
-│ MEDIUM   │ INTEL_VT_SUSPICIOUS │ VirusTotal: 1/92 engines flag example[.]net (origin: from)
-$ phishlens analyze auth_pass.eml
-No findings.   (intel: hxxps://www[.]example[.]com/news clean 0/93, example[.]com clean 0/92)
-# re-run: all 4 results cached, VT budget unchanged (4/500); key absent from all output
+$ phishlens analyze tests/fixtures/html_mismatch.eml --format html -o report.html --offline
+(exit 0; self-contained report — see docs/images/report-html.png)
+
+$ phishlens analyze tests/fixtures/ -o out/ --format md --format json --offline
+Batch summary (24 emails)
+│ html_mismatch.eml         │ MALICIOUS  │ 100 │ AUTH_DMARC_FAIL          │ none │
+│ auth_fail.eml             │ MALICIOUS  │ 95  │ AUTH_DMARC_FAIL          │ none │
+│ attachment_double_ext.eml │ MALICIOUS  │ 73  │ ATT_DOUBLE_EXT           │ none │
+│ html_login_attachment.eml │ MALICIOUS  │ 60  │ ATT_HTML_CREDENTIAL_FORM │ none │
+│ …                         │            │     │                          │      │
+(out/: 48 reports + summary.json + summary.md)
 ```
 
-Without keys / offline:
-```
-$ phishlens analyze tests/fixtures/eicar_attachment.eml          # no keys configured
-│ MEDIUM │ AUTH_MISSING │ No authentication results │ no SPF, DKIM or DMARC result in the headers │
-Intel skipped: no API keys configured (see .env.example)
+### Worked example — `html_mismatch.eml` (offline)
 
-$ phishlens analyze --offline tests/fixtures/auth_pass.eml
-No findings.
-Intel skipped: offline mode (no network calls made)
+| Finding | Category | Base | × | Points |
+|---|---|---:|---:|---:|
+| AUTH_DMARC_FAIL | auth | 25 | 1.0 | 25 |
+| HDR_DISPLAYNAME_SPOOF | header | 25 | 1.0 | 25 |
+| URL_LOOKALIKE (2 instances) | url | 25 | 1.0 | 25 |
+| CNT_CREDENTIAL_REQUEST | content | 10 | 1.0 | 10 |
+| URL_TEXT_MISMATCH | url | 20 | 0.5 | 10 |
+| HDR_REPLYTO_MISMATCH | header | 15 | 0.5 | 8 |
+| AUTH_SPF_SOFTFAIL | auth | 10 | 0.5 | 5 |
+| CNT_URGENCY | content | 5 | 0.5 | 3 |
+| **Raw total** | | | | **111** |
 
-# mocked providers (tests/test_intel_enrich.py), analyze --json html_mismatch.eml:
-CRITICAL INTEL_VT_MALICIOUS  VirusTotal: 7/97 engines flag
-         hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&s=1 (origin: html_href)
-```
+→ score **100** (capped) → **MALICIOUS**; intel coverage `none` ("Score computed without
+threat intel."). Top actions: quarantine tenant-wide; block URLs/domains + search mail logs;
+reset credentials if anyone submitted; report to the brand's abuse contact.
 
 ## Deviations from PLAN.md
-All recorded in PROGRESS.md → "Decisions & deviations → Phase 3", including what was verified
-about the abuse.ch API. In short: IOC/IntelResult in `models.py`; extra `enrich()` keyword
-arguments; MalwareBazaar built, sharing the abuse.ch key (`ABUSECH_AUTH_KEY` alias,
-`--no-malwarebazaar`); blank keys = not configured; documentation IP ranges skipped for intel;
-allowlist trimmed of user-content hosts; ambiguous-brand rule extended to HDR_FREEMAIL_BRAND
-and to edit-distance lookalikes.
+All in PROGRESS.md → "Decisions & deviations → Phase 4". Highlights: three calibrated weights
+(`ATT_DOUBLE_EXT` 50, `ATT_HTML_CREDENTIAL_FORM` 50, `HDR_DISPLAYNAME_SPOOF` 25), the
+per-severity mapping form, extra AnalysisResult fields (`iocs`, `actions`, `source`, `notes`),
+`parse` parse errors now exit 2, `--json` kept as a hidden alias, recursive-batch name
+collisions resolved as `sub__name`, CSV export adds `filename` / `source`, HTML text preview is
+also defanged, CLI output uses `errors="replace"` (fixed a cp1252 crash).
 
 ## Known issues / TODOs
-- **Live smoke test: VirusTotal done, abuse.ch pending.** Mohamed's abuse.ch key isn't
-  configured yet, and the old public URLhaus feed
-  now returns HTTP 410, so the live URLhaus / MalwareBazaar check (and the "URL from the
-  recent list" step) waits for that key: `python scripts/smoke_intel.py`.
-- The abuse.ch docs don't say how a bad key is reported. PhishLens treats 401/403 and
-  key-related `query_status` values as "key rejected"; still unconfirmed live.
-- Real FP seen live: one VT engine flags `example.net` → medium INTEL_VT_SUSPICIOUS.
-- MalwareBazaar's get_info `ok` status isn't listed verbatim in its docs; a hit is also
-  recognised by a non-empty `data` list.
-- Allowlisted google.com / office.com mean phishing forms hosted on Google Forms or MS Forms
-  aren't looked up.
-- oletools is still untested against real files; the OLE string scan is a heuristic.
+- **abuse.ch live smoke test still pending** (Phase 3): needs an abuse.ch key in `.env`.
+- Weights are calibrated on crafted fixtures only, not a labelled corpus.
+- The HTML report shows each finding instance with its base points; duplicates of one ID
+  (e.g. two URL_LOOKALIKE) both show 25 pts while the breakdown counts it once. The breakdown
+  table is the source of truth.
+- Rich's terminal width decides wrapping in the terminal screenshot; regenerate screenshots with
+  `python scripts/gen_screenshots.py` after visual changes (needs Edge/Chrome; not in CI).
+- `xss_payload.eml` and other fixtures make `summary` show "AUTH_MISSING" as top finding for
+  many crafted emails (they have no Authentication-Results headers by design).
 
 ## Questions for the planner
-- A single VT engine flagging a sender domain gives a medium INTEL_VT_SUSPICIOUS (seen live on
-  example.net). Keep the threshold and let Phase 4 weigh it, or require ≥ 2 engines for
-  domain/IP lookups?
-- Should reports show the attachment file name next to hash-based intel findings (the IOC
-  origin is just "attachment")?
-- Phase 4 scoring: should a downgraded `info` finding (ESP tracker, brand marketing domain)
-  ever add points, or only appear as context?
-- Is a 6 h TTL right for `unknown` URL results, given that a fresh phishing URL often appears
-  in VirusTotal/URLhaus within hours of the campaign starting?
+- Should duplicate instances of a finding ID be marked "evidence only (0 pts)" in the reports to
+  avoid the 25 + 25 confusion, or is the breakdown table enough?
+- Batch mode: should `--fail-on` also trigger on `error` entries (an unparseable email in a mail
+  pipeline might deserve attention)?
+- Phase 5 (ML): should the ML URL finding count in the `url` category (sharing diminishing
+  returns with the URL heuristics) or get its own `ml` category?

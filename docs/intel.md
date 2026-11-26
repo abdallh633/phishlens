@@ -18,8 +18,13 @@ and fill them in. `.env` is git-ignored. Keys are `SecretStr` and only unwrapped
 request header. They never appear in logs, errors or output, and a test enforces this.
 
 Verdicts:
-- **VirusTotal** (`last_analysis_stats`): ≥ 3 malicious → `malicious`; 1–2 malicious or
-  ≥ 1 suspicious → `suspicious`; otherwise `clean`. **404 → `unknown`, never `clean`.**
+- **VirusTotal** (`last_analysis_stats`), thresholds per IOC type from `intel_thresholds` in
+  `scoring/weights.yaml`: malicious engines ≥ `malicious` → `malicious`; malicious + suspicious
+  engines ≥ `suspicious` → `suspicious`; otherwise `clean`. Defaults: URL / SHA-256 1 and 3,
+  domain 2 and 3, IP 2 and 4 (single-engine hits on domains and IPs are mostly noise — one engine
+  flags the reserved domain example.net). A `clean` result with ≥ 1 engine still shows up as
+  `INTEL_VT_SUSPICIOUS` at `info` / 0 points ("below threshold for domain; likely noise").
+  **404 → `unknown`, never `clean`.**
 - **URLhaus / MalwareBazaar**: a hit (`query_status: ok`) → `malicious`;
   `no_results` / `hash_not_found` → `unknown`; anything else → `error`.
 
@@ -64,8 +69,11 @@ Skipped, with no lookup at all: `data:` / `mailto:` URIs, inline images (`html_i
 codes), and private, reserved and documentation IP addresses. **Allowlisted** (reported as
 `skipped / allowlisted`, so it is visibly not forgotten): domains in
 `data/intel_allowlist.txt` (big infrastructure such as google.com and microsoft.com), and
-the sender brand's own domains when the mail is DMARC-authenticated as that brand. Known gap:
-phishing forms hosted on allowlisted domains (e.g. Google Forms) are not looked up.
+the sender brand's own domains when the mail is DMARC-authenticated as that brand.
+**Never allowlisted:** URLs on commonly abused hosting (`data/intel_never_allowlist.txt`:
+Google Forms / Sites / Drive, Firebase, MS Forms, Azure Blob, SharePoint, Cloudflare Pages /
+Workers / R2, Netlify, Vercel, GitHub Pages, IPFS, …) are always looked up, even though their
+platform's domain is allowlisted, and also raise `URL_ABUSED_HOSTING` (low).
 
 ## Quotas, rate limiting and waiting
 
@@ -86,7 +94,10 @@ phishing forms hosted on allowlisted domains (e.g. Google Forms) are not looked 
 ## Cache
 
 sqlite at `$PHISHLENS_CACHE_DIR/intel.db` (default `~/.cache/phishlens/intel.db`), keyed on
-(provider, IOC type, IOC value). TTL: **malicious / suspicious 24 h, clean / unknown 6 h**.
+(provider, IOC type, IOC value). TTL: **malicious / suspicious 24 h, clean 6 h, unknown 1 h**
+(fresh campaigns reach the feeds within hours), configurable with `PHISHLENS_TTL_MALICIOUS`,
+`PHISHLENS_TTL_CLEAN` and `PHISHLENS_TTL_UNKNOWN` (seconds). `analyze --refresh` skips cache
+reads (still writing the fresh results) for re-checking a live incident.
 `error` and `skipped` results are never cached. URLs are normalised before lookup and caching
 (lower-case scheme and host, fragment dropped, path and query kept, since they carry the
 phishing-kit path).
@@ -102,7 +113,8 @@ phishlens cache clear    # delete cached results (the daily quota record is kept
 phishlens analyze mail.eml                 # heuristics + intel (if keys are configured)
 phishlens analyze mail.eml --offline       # zero network calls
 phishlens analyze mail.eml --no-vt         # abuse.ch only
-phishlens analyze mail.eml --json          # findings + intel results (with permalinks)
+phishlens analyze mail.eml -f json         # full report incl. intel results (with permalinks)
+phishlens analyze mail.eml --refresh       # ignore cached intel for this run
 ```
 
 ## Smoke test (real APIs, run once)

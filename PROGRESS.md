@@ -5,14 +5,15 @@
 - [x] Phase 1 — Parser
 - [x] Phase 2 — Heuristic detectors
 - [x] Phase 3 — Threat intel (VirusTotal, URLhaus, cache, rate limit) — VT smoke-tested live; abuse.ch live test pending a key
-- [ ] Phase 4 — Scoring + reports (JSON / MD / HTML)
+- [x] Phase 4 — Scoring + reports (JSON / MD / HTML) — v0.4.0
 - [ ] Phase 5 — ML URL classifier
 - [ ] Phase 6 — Ship it (samples, case studies, README, Docker, v1.0.0)
 - [ ] Phase 7 — Stretch (optional)
 
 ## Current phase
-Phase 3 complete — waiting for the Phase 4 NEXT_STEP.md. Only the abuse.ch half of the live
-smoke test is left (`python scripts/smoke_intel.py` once an abuse.ch key is in `.env`).
+Phase 4 complete (v0.4.0) — waiting for the Phase 5 NEXT_STEP.md. Still pending from Phase 3:
+the abuse.ch half of the live smoke test (`python scripts/smoke_intel.py` once an abuse.ch key
+is in `.env`; Mohamed will say "done").
 
 ## Session log
 <!-- Claude Code: append one line per session: date — what was done -->
@@ -40,6 +41,12 @@ smoke test is left (`python scripts/smoke_intel.py` once an abuse.ch key is in `
   `smoke_intel.py` now runs with whichever keys are configured.
 - 2026-11-26 — Planner accepted Phase 3 with VirusTotal live-tested. The live abuse.ch check stays
   documented as pending and does not block further work. Waiting for the Phase 4 plan.
+- 2026-11-26 — Phase 4: Phase 3 follow-ups (per-type VT thresholds, file names on hash IOCs,
+  1 h unknown TTL + `--refresh`, abused-hosting never-allowlist + URL_ABUSED_HOSTING), points
+  moved to `scoring/weights.yaml`, scoring engine, recommended actions, IOC records + CSV export,
+  JSON (schema) / Markdown / HTML reports, terminal verdict panel, batch mode, exit codes,
+  `docs/examples/` + `docs/images/` (headless Edge), docs/scoring.md, CHANGELOG.md, v0.4.0.
+  716 tests, 98% coverage. abuse.ch live check still pending.
 
 ## Decisions & deviations
 <!-- Claude Code: record any change from PLAN.md with the reason -->
@@ -164,10 +171,54 @@ smoke test is left (`python scripts/smoke_intel.py` once an abuse.ch key is in `
 - **Tests block real sockets** (autouse fixture) and blank all API keys, so a developer `.env`
   can never be used by the test suite.
 
+### Phase 4
+- **Weight changes (calibration; tests untouched, weights tuned as instructed):**
+  - `ATT_DOUBLE_EXT` 35 → 50: `attachment_double_ext.eml` scored 58 (suspicious) but must be
+    malicious; a disguised executable has practically no legitimate use. Now 73.
+  - `ATT_HTML_CREDENTIAL_FORM` 20 → 50: `html_login_attachment.eml` scored 30 but must be
+    malicious; a login form in an attachment is a phishing page by construction. Now 60.
+  - `HDR_DISPLAYNAME_SPOOF` 20 → 25: `freemail_brand.eml` scored 28 (clean) but must be at least
+    suspicious; brand impersonation in the display name is core phishing. Now 33.
+  - Side effect: `html_mismatch.eml` raw total 106 → 111 (still capped at 100).
+- **Per-severity points:** chose the mapping form `{default: N, <severity>: M}` (only
+  `ATT_MACRO` uses it: 25 / critical 35). `info` is always 0 regardless of the file.
+- **`make_finding` still fills `Finding.score`** from the bundled weights so findings carry
+  points everywhere; the CLI re-weighs findings when `--weights` is given (`reweigh`).
+- **Extra `AnalysisResult` fields:** `iocs`, `actions`, `source`, `notes` (and `ml` now
+  defaults to None). `score` / `verdict` are copied from `breakdown`.
+- **Overrides list** also records the floor, e.g. `["force_malicious: INTEL_URLHAUS_HIT",
+  "score floor: 40 → 80"]`.
+- **Intel coverage `partial`** ignores deliberate `allowlisted` skips; any other skip (rate
+  limit, max lookups, daily budget, provider disabled) or error makes it partial.
+- **VT threshold semantics:** "suspicious" counts malicious + suspicious engines, "malicious"
+  counts malicious engines only.
+- **Abused hosting:** `*.suffix` patterns match subdomains only (not the bare suffix);
+  `host/path` patterns match the path prefix (and `www.` hosts). Also applied to form actions
+  inside HTML attachments. SharePoint "non-sender tenant" = tenant label (minus `-my`) differs
+  from the sender's registered label when DMARC passed. Extra services listed beyond NEXT_STEP:
+  Docs/Slides/Drawings, App Engine, Apps Script, Azure websites, OneDrive short links, Cloudflare
+  tunnels, Replit, Heroku, Render, Surge, Weebly, Wix, Webflow, 000webhost, Pinata/w3s IPFS,
+  Dropbox shared links, S3, ngrok.
+- **CLI:** `--json` kept as a hidden alias for `--format json`; `-r` short flag for
+  `--recursive`; `--no-malwarebazaar` kept. **Parse errors on single-file input now exit 2 for
+  `parse` too** (was 1), matching the documented exit codes.
+- **Batch:** output names collide when `--recursive` finds the same stem twice → the relative
+  path joined by `__` (`sub__auth_pass.json`). The terminal summary table is always printed.
+  One `IntelSession` (cache + buckets + daily budget + wait budget) is shared by the batch.
+- **IOC export CSV** adds `filename` and `source` columns (multi-email exports); the first line
+  is a `#` warning comment.
+- **Reports:** the HTML body preview is the *text* part, escaped **and defanged**; HTML report
+  links are limited to VirusTotal / URLhaus / MalwareBazaar permalinks by prefix. Markdown
+  entity-escapes `< > &` and backslash-escapes Markdown specials. The XSS test checks for
+  *active* content (tags / event-handler attributes), since the inert text "onerror=" is shown
+  escaped on purpose.
+- **Unicode-safe CLI:** stdout/stderr switch to `errors="replace"`, so a cp1252 Windows console
+  can't crash on `→` (found while generating screenshots).
+- **Screenshots** generated by `scripts/gen_screenshots.py` with headless Microsoft Edge (light
+  theme, Rich terminal view exported as SVG with web fonts stripped); not run in CI.
+- **jsonschema** added to the `dev` extra.
+
 ## Open questions
 <!-- things that need Mohamed or the planner -->
-- abuse.ch half of the live smoke test still to run once an abuse.ch key is in `.env`.
-- One VT engine flagged the reserved domain example.net (→ medium INTEL_VT_SUSPICIOUS). Should
-  sender-domain lookups need ≥ 2 engines for "suspicious", or should Phase 4 just weigh it low?
-- VirusTotal evidence for a hash shows the full SHA-256. Should Phase 4 reports show the file
-  name alongside (IOC origin is just "attachment")?
+- **Pending (Phase 3):** abuse.ch half of the live smoke test, once an abuse.ch key is in
+  `.env` (Mohamed will say "done").
