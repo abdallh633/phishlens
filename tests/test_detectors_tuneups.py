@@ -47,7 +47,7 @@ def test_sender_trust() -> None:
 
 
 def test_authenticated_brand_token_is_downgraded() -> None:
-    f = _one(_paypal_mail("pass", "https://paypal-communications.example.net/x"), "URL_LOOKALIKE")
+    f = _one(_paypal_mail("pass", "https://paypal-communications.com/x"), "URL_LOOKALIKE")
     assert (f.severity, f.score) == ("info", 0)
     assert f.evidence.endswith(
         "(sender is DMARC-authenticated paypal; likely brand marketing domain)"
@@ -55,7 +55,7 @@ def test_authenticated_brand_token_is_downgraded() -> None:
 
 
 def test_unauthenticated_brand_token_stays_high() -> None:
-    f = _one(_paypal_mail("fail", "https://paypal-communications.example.net/x"), "URL_LOOKALIKE")
+    f = _one(_paypal_mail("fail", "https://paypal-communications.com/x"), "URL_LOOKALIKE")
     assert (f.severity, f.score) == ("high", 25)
 
 
@@ -154,7 +154,10 @@ def test_ambiguous_freemail_needs_a_claim() -> None:
         ("chase-the-sunset.example.org", False),
         ("phase-one.example.org", False),  # distance 1 to "chase" but no phishing token
         ("visa-application.example.org", False),
-        ("paypal-recipes.example.org", True),  # paypal is not ambiguous
+        ("paypal-recipes.com", True),  # paypal is not ambiguous
+        ("paypal.campus-news.example.org", False),  # brand only in a subdomain, no lure token
+        ("paypal.login-check.example.org", True),  # brand in a subdomain + phishing token
+        ("outlook.4team.example.org", False),
     ],
 )
 def test_ambiguous_brand_lookalikes(host: str, fires: bool) -> None:

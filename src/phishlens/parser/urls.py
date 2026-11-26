@@ -204,6 +204,30 @@ _TAG_SOURCES = (
 )
 
 
+_CREDENTIAL_INPUT = re.compile(
+    r"pass|pwd|user|login|e-?mail|account|card|cvv|ssn|\bpin\b|otp", re.IGNORECASE
+)
+
+
+def is_credential_form(form: Tag) -> bool:
+    """POST forms, and any form with a password / login-like input, can steal credentials.
+
+    A GET form without such inputs is a search box (common in newsletters) — it is still
+    extracted, as source ``html_form_get``, but it does not raise URL_FORM_ACTION.
+    """
+    if (_attr(form, "method") or "get").strip().lower() == "post":
+        return True
+    for field in form.find_all("input"):
+        if not isinstance(field, Tag):  # pragma: no cover
+            continue
+        if (_attr(field, "type") or "").strip().lower() == "password":
+            return True
+        names = " ".join(filter(None, (_attr(field, "name"), _attr(field, "id"))))
+        if names and _CREDENTIAL_INPUT.search(names):
+            return True
+    return False
+
+
 def extract_html_urls(html: str) -> list[ExtractedURL]:
     soup = BeautifulSoup(html, "html.parser")
     out: list[ExtractedURL] = []
@@ -219,6 +243,10 @@ def extract_html_urls(html: str) -> list[ExtractedURL]:
             if not isinstance(tag, Tag):  # pragma: no cover - find_all yields Tags
                 continue
             display = (tag.get_text(" ", strip=True) or None) if tag_name == "a" else None
+            if tag_name == "form" and not is_credential_form(tag):
+                source = "html_form_get"  # e.g. a newsletter search box
+            elif tag_name == "form":
+                source = "html_form"
             add(_attr(tag, attr), source, display)
 
     for meta in soup.find_all("meta"):

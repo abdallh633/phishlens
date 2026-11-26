@@ -4,7 +4,13 @@ from __future__ import annotations
 
 import re
 
-from phishlens.detectors._domains import brands_claimed_by, org_of, owns_domain, same_org
+from phishlens.detectors._domains import (
+    brand_for_domain,
+    brands_claimed_by,
+    org_of,
+    owns_domain,
+    same_org,
+)
 from phishlens.detectors.base import DetectorContext
 from phishlens.detectors.findings import make_finding
 from phishlens.models import Finding, ParsedEmail
@@ -54,11 +60,16 @@ class HeaderChecks:
                     f"Return-Path {defang_email(email.return_path)} vs From {shown_from}",
                 )
             )
-        out.extend(self._display_name(email.from_display, from_org, ctx))
+        recipients = {o for o in (org_of(r) for r in email.to) if o}
+        out.extend(self._display_name(email.from_display, from_org, ctx, recipients))
         return out
 
     def _display_name(
-        self, display: str | None, from_org: str, ctx: DetectorContext
+        self,
+        display: str | None,
+        from_org: str,
+        ctx: DetectorContext,
+        recipients: set[str] | None = None,
     ) -> list[Finding]:
         if not display:
             return []
@@ -67,7 +78,17 @@ class HeaderChecks:
         shown_from = defang_domain(from_org)
 
         # (a) an address / domain of another organisation inside the display name
-        foreign = [ioc for ioc in _display_iocs(display) if not same_org(ioc, from_org)]
+        # An e-mail address of another org always counts. A bare domain counts when it is a
+        # known brand ("PayPal.com Support") or the recipient's own domain ("example.com IT
+        # Helpdesk" sent to you@example.com: internal impersonation), not product names
+        # such as "CNET News.com" (Phase 5 evaluation, docs/evaluation.md).
+        recipients = recipients or set()
+        foreign = [
+            ioc
+            for ioc in _display_iocs(display)
+            if not same_org(ioc, from_org)
+            and ("@" in ioc or brand_for_domain(ioc, ctx) or org_of(ioc) in recipients)
+        ]
         if foreign:
             out.append(
                 make_finding(

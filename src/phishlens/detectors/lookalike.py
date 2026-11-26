@@ -132,12 +132,18 @@ def find_lookalike(
     org = org_of(host) or host
     tokens = list(dict.fromkeys([*host_tokens(host), domain_label(org)]))
     phishy = has_phishing_token(host)
+    registered_tokens = set(domain_label(org).replace("-", ".").split("."))
     for token in tokens:
         for t in targets:
             match = _match_token(host, token, ctx, t)
             if match is None:
                 continue
             if t.brand.ambiguous and match.method != "homoglyph" and not phishy:
+                continue
+            # A brand word only in a *subdomain* of an unrelated org (citi.umich.edu,
+            # outlook.4team.biz) needs a phishing token too (secure-paypal.login-verify...).
+            in_subdomain_only = token not in registered_tokens
+            if match.method == "token" and in_subdomain_only and not phishy:
                 continue
             return match
     return None
