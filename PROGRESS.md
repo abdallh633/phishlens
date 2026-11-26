@@ -38,6 +38,8 @@ smoke test is left (`python scripts/smoke_intel.py` once an abuse.ch key is in `
   all output. abuse.ch key not configured yet; the old public URLhaus
   feed returns HTTP 410, so the live URLhaus/MalwareBazaar check waits for a key.
   `smoke_intel.py` now runs with whichever keys are configured.
+- 2026-11-26 — Planner accepted Phase 3 with VirusTotal live-tested. The live abuse.ch check stays
+  documented as pending and does not block further work. Waiting for the Phase 4 plan.
 
 ## Decisions & deviations
 <!-- Claude Code: record any change from PLAN.md with the reason -->
