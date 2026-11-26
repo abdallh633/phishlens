@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0",
-  "tool_version": "0.4.0",
+  "schema_version": "1.1",
+  "tool_version": "0.5.0",
   "verdict": {
     "verdict": "clean",
     "score": 5,
@@ -57,6 +57,42 @@
     }
   ],
   "intel": [],
+  "ml": {
+    "model_version": "url-hgb_domain-20261126",
+    "feature_version": 1,
+    "thresholds": {
+      "high": 0.694774,
+      "medium": 0.512443
+    },
+    "scored": [
+      {
+        "url": "https://u4471.ct.sendgrid.net/ls/click?upn=aGVsbG8td2ludGVy",
+        "prob": 0.5124,
+        "band": "low"
+      },
+      {
+        "url": "https://www.contoso-outdoors.com/stores",
+        "prob": 0.4952,
+        "band": "low"
+      },
+      {
+        "url": "https://u4471.ct.sendgrid.net/asm/unsubscribe/?user_id=4471",
+        "prob": 0.5124,
+        "band": "low"
+      },
+      {
+        "url": "https://u4471.ct.sendgrid.net/ls/click?upn=dmlldy1icm93c2Vy",
+        "prob": 0.5124,
+        "band": "low"
+      },
+      {
+        "url": "https://www.contoso-outdoors.com",
+        "prob": 0.4952,
+        "band": "low"
+      }
+    ],
+    "skipped_reason": null
+  },
   "urls": [
     {
       "raw": "https://u4471.ct.sendgrid.net/ls/click?upn=aGVsbG8td2ludGVy",
@@ -246,7 +282,7 @@
   "metadata": {
     "analyzed_at": "2026-01-01T00:00:00+00:00",
     "source": "benign_newsletter.eml",
-    "tool_version": "0.4.0",
+    "tool_version": "0.5.0",
     "notes": []
   }
 }

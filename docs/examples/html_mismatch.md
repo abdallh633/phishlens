@@ -11,13 +11,14 @@ _Score computed without threat intel._
 | AUTH\_DMARC\_FAIL | auth | 25 | 1.0 | 25 | 1 |
 | HDR\_DISPLAYNAME\_SPOOF | header | 25 | 1.0 | 25 | 1 |
 | URL\_LOOKALIKE | url | 25 | 1.0 | 25 | 2 |
-| URL\_TEXT\_MISMATCH | url | 20 | 0.5 | 10 | 1 |
+| ML\_URL\_PHISHY | url | 20 | 0.5 | 10 | 1 |
 | CNT\_CREDENTIAL\_REQUEST | content | 10 | 1.0 | 10 | 1 |
 | HDR\_REPLYTO\_MISMATCH | header | 15 | 0.5 | 8 | 1 |
+| URL\_TEXT\_MISMATCH | url | 20 | 0.25 | 5 | 1 |
 | AUTH\_SPF\_SOFTFAIL | auth | 10 | 0.5 | 5 | 1 |
 | CNT\_URGENCY | content | 5 | 0.5 | 3 | 1 |
 
-Raw total 111 → score 100 (cap 100).
+Raw total 116 → score 100 (cap 100).
 
 </details>
 
@@ -54,9 +55,10 @@ Raw total 111 → score 100 (cap 100).
 |---|---|---|---|---|---|
 | HIGH | AUTH\_DMARC\_FAIL | DMARC failed | dmarc=fail for header.from paypa1-account\[.\]com | T1566 | 25 |
 | HIGH | HDR\_DISPLAYNAME\_SPOOF | Display name impersonates another sender | display name "PayPal" but From domain is paypa1-account\[.\]com \(not a paypal domain\) | T1566 | 25 |
+| HIGH | ML\_URL\_PHISHY | ML model: URL looks like phishing | ML model: 0.98 phishing probability for hxxps://secure-login\[.\]paypa1-account\[.\]com/verify?id=8842&amp;s=1 \(threshold 0.69\) | T1566.002 | 10 \(20 × 0.5\) |
 | HIGH | URL\_LOOKALIKE | Domain imitates a known brand | From domain paypa1-account\[.\]com resembles paypal\[.\]com \(identical after homoglyph normalization; raw edit distance 1\) | T1566.002 | 25 |
 | HIGH | URL\_LOOKALIKE | Domain imitates a known brand | Reply-To domain paypal-resolution-center\[.\]com contains the brand name "paypal" \(legitimate: paypal\[.\]com\) | T1566.002 | \+0 · counted once |
-| HIGH | URL\_TEXT\_MISMATCH | Link text shows a different domain than its target | link text "hxxps://paypal\[.\]com" → actually goes to secure-login\[.\]paypa1-account\[.\]com | T1566.002 | 10 \(20 × 0.5\) |
+| HIGH | URL\_TEXT\_MISMATCH | Link text shows a different domain than its target | link text "hxxps://paypal\[.\]com" → actually goes to secure-login\[.\]paypa1-account\[.\]com | T1566.002 | 5 \(20 × 0.25\) |
 | MEDIUM | AUTH\_SPF\_SOFTFAIL | SPF soft-failed | spf=softfail for smtp.mailfrom paypa1-account\[.\]com | T1566 | 5 \(10 × 0.5\) |
 | MEDIUM | CNT\_CREDENTIAL\_REQUEST | Asks for credentials or account verification | credential phrases: "confirm your identity" | — | 10 |
 | MEDIUM | HDR\_REPLYTO\_MISMATCH | Reply-To differs from From | Reply-To help@paypal-resolution-center\[.\]com vs From paypa1-account\[.\]com | T1566 | 8 \(15 × 0.5\) |
@@ -65,6 +67,15 @@ Raw total 111 → score 100 (cap 100).
 ### Threat intel
 
 _No threat-intel lookups._
+
+### ML URL model
+
+_Model url-hgb\_domain-20261126 · thresholds high 0.69 / medium 0.51 · lexical features only, URLs never visited_
+
+| URL (defanged) | Phishing probability | Band |
+|---|---|---|
+| hxxps://secure-login\[.\]paypa1-account\[.\]com/verify?id=8842&amp;s=1 | 0.98 █████████ | high |
+| hxxps://www\[.\]paypal\[.\]com/help | 0.46 ████ | low |
 
 ### URLs
 
@@ -87,7 +98,7 @@ _No attachments._
 
 | IOC (defanged) | Type | Origin | Related findings | Intel |
 |---|---|---|---|---|
-| hxxps://secure-login\[.\]paypa1-account\[.\]com/verify?id=8842&amp;s=1 | url | html\_href | URL\_TEXT\_MISMATCH | not\_checked |
+| hxxps://secure-login\[.\]paypa1-account\[.\]com/verify?id=8842&amp;s=1 | url | html\_href | ML\_URL\_PHISHY, URL\_TEXT\_MISMATCH | not\_checked |
 | hxxps://www\[.\]paypal\[.\]com/help | url | html\_href | — | not\_checked |
 | paypa1-account\[.\]com | domain | from | AUTH\_DMARC\_FAIL, AUTH\_SPF\_SOFTFAIL, HDR\_DISPLAYNAME\_SPOOF, HDR\_REPLYTO\_MISMATCH, URL\_LOOKALIKE | not\_checked |
 | paypal-resolution-center\[.\]com | domain | reply\_to | HDR\_REPLYTO\_MISMATCH, URL\_LOOKALIKE | not\_checked |
@@ -106,5 +117,5 @@ _No attachments._
 |---|---|
 | Analyzed at | 2026-01-01T00:00:00\+00:00 |
 | Source file | html\_mismatch.eml |
-| PhishLens version | 0.4.0 |
-| Report schema | 1.0 |
+| PhishLens version | 0.5.0 |
+| Report schema | 1.1 |

@@ -60,6 +60,11 @@ ol { margin: 0; padding-left: 20px; } ol li { margin: 4px 0; }
 .muted { color: var(--muted); }
 pre.body-text { white-space: pre-wrap; word-break: break-word; background: var(--code-bg);
                 padding: 12px; border-radius: 8px; max-height: 420px; overflow: auto; font-size: 12px; }
+.bar { display: inline-block; width: 120px; height: 8px; background: var(--ring);
+       border-radius: 4px; vertical-align: middle; margin-right: 6px; overflow: hidden; }
+.bar .fill { display: block; height: 100%; background: var(--low); }
+.bar .fill.high { background: var(--high); } .bar .fill.medium { background: var(--medium); }
+.band-high { color: var(--high); } .band-medium { color: var(--medium); }
 footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
 @media print {
   body { background: #fff; color: #000; font-size: 11px; }
@@ -88,17 +93,19 @@ footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 2
             <td>1.0</td><td>25</td></tr>
         <tr><td><code>URL_LOOKALIKE</code></td><td>url</td><td>25</td>
             <td>1.0</td><td>25</td></tr>
-        <tr><td><code>URL_TEXT_MISMATCH</code></td><td>url</td><td>20</td>
+        <tr><td><code>ML_URL_PHISHY</code></td><td>url</td><td>20</td>
             <td>0.5</td><td>10</td></tr>
         <tr><td><code>CNT_CREDENTIAL_REQUEST</code></td><td>content</td><td>10</td>
             <td>1.0</td><td>10</td></tr>
         <tr><td><code>HDR_REPLYTO_MISMATCH</code></td><td>header</td><td>15</td>
             <td>0.5</td><td>8</td></tr>
+        <tr><td><code>URL_TEXT_MISMATCH</code></td><td>url</td><td>20</td>
+            <td>0.25</td><td>5</td></tr>
         <tr><td><code>AUTH_SPF_SOFTFAIL</code></td><td>auth</td><td>10</td>
             <td>0.5</td><td>5</td></tr>
         <tr><td><code>CNT_URGENCY</code></td><td>content</td><td>5</td>
             <td>0.5</td><td>3</td></tr>
-        <tr><td colspan="4">Raw total (cap 100)</td><td>111</td></tr>
+        <tr><td colspan="4">Raw total (cap 100)</td><td>116</td></tr>
       </table>
     </details>
   </div>
@@ -120,7 +127,7 @@ Contact us</pre>
   <table><tr><th>Check</th><th>Result</th><th>Domain</th></tr>
 <tr><td>SPF</td><td class="status">softfail</td><td><code>paypa1-account[.]com</code></td></tr><tr><td>DKIM</td><td class="status">none</td><td><code>—</code></td></tr><tr><td>DMARC</td><td class="status">fail</td><td><code>paypa1-account[.]com</code></td></tr>  </table>
 </section>
-<section><h2>Findings (9)</h2>
+<section><h2>Findings (10)</h2>
   <details class="finding">
     <summary><span class="pill high">HIGH</span>
       <span class="id">AUTH_DMARC_FAIL</span><span>DMARC failed</span><span class="pts" title="points added to the score">25</span></summary>
@@ -136,6 +143,14 @@ Contact us</pre>
       <p><strong>Evidence:</strong> <code>display name &#34;PayPal&#34; but From domain is paypa1-account[.]com (not a paypal domain)</code></p>
       <p><strong>ATT&amp;CK:</strong> T1566 · <strong>Category:</strong> header</p>
 <p class="muted"><strong>False positives:</strong> Senders whose display name mentions a brand they resell or partner with.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill high">HIGH</span>
+      <span class="id">ML_URL_PHISHY</span><span>ML model: URL looks like phishing</span><span class="pts" title="points added to the score">10 (20 × 0.5)</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>ML model: 0.98 phishing probability for hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&amp;s=1 (threshold 0.69)</code></p>
+      <p><strong>ATT&amp;CK:</strong> T1566.002 · <strong>Category:</strong> url</p>
+<p class="muted"><strong>False positives:</strong> Long, token-heavy legitimate links (tracking, SSO, document portals); the model is lexical only and never sees the page.</p>    </div>
   </details>
   <details class="finding">
     <summary><span class="pill high">HIGH</span>
@@ -155,7 +170,7 @@ Contact us</pre>
   </details>
   <details class="finding">
     <summary><span class="pill high">HIGH</span>
-      <span class="id">URL_TEXT_MISMATCH</span><span>Link text shows a different domain than its target</span><span class="pts" title="points added to the score">10 (20 × 0.5)</span></summary>
+      <span class="id">URL_TEXT_MISMATCH</span><span>Link text shows a different domain than its target</span><span class="pts" title="points added to the score">5 (20 × 0.25)</span></summary>
     <div class="body">
       <p><strong>Evidence:</strong> <code>link text &#34;hxxps://paypal[.]com&#34; → actually goes to secure-login[.]paypa1-account[.]com</code></p>
       <p><strong>ATT&amp;CK:</strong> T1566.002 · <strong>Category:</strong> url</p>
@@ -196,6 +211,17 @@ Contact us</pre>
 </section>
 <section><h2>Threat intel</h2>
 <p class="muted">No threat-intel lookups.</p></section>
+<section><h2>ML URL model</h2>
+  <p class="muted">Model url-hgb_domain-20261126 · thresholds high 0.69 / medium 0.51 · lexical features only, URLs never visited</p>
+  <table><tr><th>URL (defanged)</th><th>Phishing probability</th><th>Band</th></tr>
+  <tr><td><code>hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&amp;s=1</code></td>
+      <td><div class="bar"><span class="fill high" style="width: 98%"></span></div> 0.98</td>
+      <td class="status band-high">high</td></tr>
+  <tr><td><code>hxxps://www[.]paypal[.]com/help</code></td>
+      <td><div class="bar"><span class="fill low" style="width: 46%"></span></div> 0.46</td>
+      <td class="status band-low">low</td></tr>
+</table>
+</section>
 <section><h2>URLs <span class="muted">(defanged, never visited)</span></h2>
   <table><tr><th>URL</th><th>Registered domain</th><th>Source</th><th>Link text</th></tr>
 <tr><td><code>hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&amp;s=1</code></td>
@@ -212,7 +238,7 @@ Contact us</pre>
 <section><h2>IOCs</h2>
   <table><tr><th>IOC (defanged)</th><th>Type</th><th>Origin</th><th>Related findings</th><th>Intel</th></tr>
 <tr><td><code>hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&amp;s=1</code></td><td>url</td><td>html_href</td>
-    <td>URL_TEXT_MISMATCH</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://www[.]paypal[.]com/help</code></td><td>url</td><td>html_href</td>
+    <td>ML_URL_PHISHY, URL_TEXT_MISMATCH</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://www[.]paypal[.]com/help</code></td><td>url</td><td>html_href</td>
     <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>paypa1-account[.]com</code></td><td>domain</td><td>from</td>
     <td>AUTH_DMARC_FAIL, AUTH_SPF_SOFTFAIL, HDR_DISPLAYNAME_SPOOF, HDR_REPLYTO_MISMATCH, URL_LOOKALIKE</td><td class="status not_checked">not_checked</td></tr><tr><td><code>paypal-resolution-center[.]com</code></td><td>domain</td><td>reply_to</td>
     <td>HDR_REPLYTO_MISMATCH, URL_LOOKALIKE</td><td class="status not_checked">not_checked</td></tr>  </table>
@@ -221,7 +247,7 @@ Contact us</pre>
   <ol><li>Quarantine the message tenant-wide (all recipients) and keep the original as evidence.</li><li>Block the listed URLs and domains at the web proxy / DNS filter, and search mail logs for other recipients of this sender or these links.</li><li>If anyone clicked or submitted credentials, reset their password, revoke active sessions and re-register their MFA methods.</li><li>Report the impersonating domain to the brand&#39;s abuse contact (and its registrar) and consider a takedown request.</li><li>Warn the recipients; if a user reported this message, thank them and share the outcome.</li></ol>
 </section>
 <section><h2>Metadata</h2>
-  <table><tr><td class="k">Analyzed at</td><td>2026-01-01T00:00:00+00:00</td></tr><tr><td class="k">Source file</td><td>html_mismatch.eml</td></tr><tr><td class="k">PhishLens version</td><td>0.4.0</td></tr><tr><td class="k">Report schema</td><td>1.0</td></tr></table>
+  <table><tr><td class="k">Analyzed at</td><td>2026-01-01T00:00:00+00:00</td></tr><tr><td class="k">Source file</td><td>html_mismatch.eml</td></tr><tr><td class="k">PhishLens version</td><td>0.5.0</td></tr><tr><td class="k">Report schema</td><td>1.1</td></tr></table>
 </section>
 <footer>Generated by PhishLens — static analysis only: no URL in this email was visited and no attachment was opened.</footer>
 </main>

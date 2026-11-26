@@ -1,0 +1,228 @@
+{
+  "limit": 500,
+  "seed": 1337,
+  "model_version": "url-hgb_domain-20261126",
+  "runs": {
+    "without_ml": {
+      "sets": {
+        "phish": {
+          "messages": 403,
+          "analyzed": 403,
+          "verdicts": {
+            "clean": 284,
+            "suspicious": 108,
+            "malicious": 11
+          },
+          "mean_score": 19.7,
+          "firing_rate": {
+            "HDR_DISPLAYNAME_SPOOF": 0.3127,
+            "CNT_URGENCY": 0.1911,
+            "URL_ABUSED_HOSTING": 0.1787,
+            "HDR_REPLYTO_MISMATCH": 0.1365,
+            "HDR_RETURNPATH_MISMATCH": 0.1042,
+            "RCV_TIME_ANOMALY": 0.0893,
+            "AUTH_DKIM_DOMAIN_MISALIGNED": 0.0844,
+            "AUTH_SPF_SOFTFAIL": 0.0645,
+            "CNT_CREDENTIAL_REQUEST": 0.0645,
+            "AUTH_MISSING": 0.0546,
+            "ATT_HTML_CREDENTIAL_FORM": 0.0546,
+            "URL_SUSPICIOUS_TLD": 0.0471,
+            "AUTH_SPF_FAIL": 0.0422,
+            "URL_SHORTENER": 0.0323,
+            "URL_LOOKALIKE": 0.0199,
+            "URL_TEXT_MISMATCH": 0.0099,
+            "AUTH_DKIM_FAIL": 0.0099,
+            "AUTH_DMARC_FAIL": 0.0074,
+            "URL_IP_HOST": 0.0025,
+            "HDR_FREEMAIL_BRAND": 0.0025,
+            "ATT_EXECUTABLE": 0.0025,
+            "URL_PUNYCODE": 0.0025,
+            "ATT_HTML_SMUGGLING": 0.0025
+          }
+        },
+        "benign": {
+          "messages": 500,
+          "analyzed": 500,
+          "verdicts": {
+            "clean": 498,
+            "suspicious": 2
+          },
+          "mean_score": 16.5,
+          "firing_rate": {
+            "AUTH_MISSING": 1.0,
+            "HDR_RETURNPATH_MISMATCH": 0.64,
+            "HDR_REPLYTO_MISMATCH": 0.21,
+            "RCV_TIME_ANOMALY": 0.176,
+            "CNT_URGENCY": 0.018
+          }
+        },
+        "stress": {
+          "messages": 250,
+          "analyzed": 250,
+          "verdicts": {
+            "clean": 202,
+            "suspicious": 48
+          },
+          "mean_score": 17.0,
+          "firing_rate": {
+            "AUTH_MISSING": 1.0,
+            "HDR_RETURNPATH_MISMATCH": 0.176,
+            "RCV_TIME_ANOMALY": 0.156,
+            "URL_FORM_ACTION": 0.096,
+            "URL_TEXT_MISMATCH": 0.08,
+            "HDR_REPLYTO_MISMATCH": 0.076,
+            "CNT_URGENCY": 0.048,
+            "URL_IP_HOST": 0.016,
+            "URL_SHORTENER": 0.016,
+            "HDR_DISPLAYNAME_SPOOF": 0.008,
+            "CNT_CREDENTIAL_REQUEST": 0.004,
+            "URL_LOOKALIKE": 0.004,
+            "HDR_FREEMAIL_BRAND": 0.004
+          }
+        }
+      },
+      "at_suspicious": {
+        "tp": 119,
+        "fp": 2,
+        "fn": 284,
+        "tn": 498,
+        "precision": 0.9835,
+        "recall": 0.2953,
+        "f1": 0.4542,
+        "fpr": 0.004
+      },
+      "at_malicious": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 392,
+        "tn": 500,
+        "precision": 1.0,
+        "recall": 0.0273,
+        "f1": 0.0531,
+        "fpr": 0.0
+      },
+      "stress_at_suspicious": {
+        "tp": 119,
+        "fp": 48,
+        "fn": 284,
+        "tn": 202,
+        "precision": 0.7126,
+        "recall": 0.2953,
+        "f1": 0.4175,
+        "fpr": 0.192
+      }
+    },
+    "with_ml": {
+      "sets": {
+        "phish": {
+          "messages": 403,
+          "analyzed": 403,
+          "verdicts": {
+            "clean": 232,
+            "suspicious": 152,
+            "malicious": 19
+          },
+          "mean_score": 25.7,
+          "firing_rate": {
+            "ML_URL_PHISHY": 0.3548,
+            "HDR_DISPLAYNAME_SPOOF": 0.3127,
+            "CNT_URGENCY": 0.1911,
+            "URL_ABUSED_HOSTING": 0.1787,
+            "HDR_REPLYTO_MISMATCH": 0.1365,
+            "HDR_RETURNPATH_MISMATCH": 0.1042,
+            "RCV_TIME_ANOMALY": 0.0893,
+            "AUTH_DKIM_DOMAIN_MISALIGNED": 0.0844,
+            "AUTH_SPF_SOFTFAIL": 0.0645,
+            "CNT_CREDENTIAL_REQUEST": 0.0645,
+            "AUTH_MISSING": 0.0546,
+            "ATT_HTML_CREDENTIAL_FORM": 0.0546,
+            "URL_SUSPICIOUS_TLD": 0.0471,
+            "AUTH_SPF_FAIL": 0.0422,
+            "URL_SHORTENER": 0.0323,
+            "URL_LOOKALIKE": 0.0199,
+            "URL_TEXT_MISMATCH": 0.0099,
+            "AUTH_DKIM_FAIL": 0.0099,
+            "AUTH_DMARC_FAIL": 0.0074,
+            "URL_IP_HOST": 0.0025,
+            "HDR_FREEMAIL_BRAND": 0.0025,
+            "ATT_EXECUTABLE": 0.0025,
+            "URL_PUNYCODE": 0.0025,
+            "ATT_HTML_SMUGGLING": 0.0025
+          }
+        },
+        "benign": {
+          "messages": 500,
+          "analyzed": 500,
+          "verdicts": {
+            "clean": 495,
+            "suspicious": 5
+          },
+          "mean_score": 16.7,
+          "firing_rate": {
+            "AUTH_MISSING": 1.0,
+            "HDR_RETURNPATH_MISMATCH": 0.64,
+            "HDR_REPLYTO_MISMATCH": 0.21,
+            "RCV_TIME_ANOMALY": 0.176,
+            "CNT_URGENCY": 0.018,
+            "ML_URL_PHISHY": 0.01
+          }
+        },
+        "stress": {
+          "messages": 250,
+          "analyzed": 250,
+          "verdicts": {
+            "suspicious": 67,
+            "clean": 183
+          },
+          "mean_score": 19.2,
+          "firing_rate": {
+            "AUTH_MISSING": 1.0,
+            "HDR_RETURNPATH_MISMATCH": 0.176,
+            "RCV_TIME_ANOMALY": 0.156,
+            "ML_URL_PHISHY": 0.152,
+            "URL_FORM_ACTION": 0.096,
+            "URL_TEXT_MISMATCH": 0.08,
+            "HDR_REPLYTO_MISMATCH": 0.076,
+            "CNT_URGENCY": 0.048,
+            "URL_IP_HOST": 0.016,
+            "URL_SHORTENER": 0.016,
+            "HDR_DISPLAYNAME_SPOOF": 0.008,
+            "CNT_CREDENTIAL_REQUEST": 0.004,
+            "URL_LOOKALIKE": 0.004,
+            "HDR_FREEMAIL_BRAND": 0.004
+          }
+        }
+      },
+      "at_suspicious": {
+        "tp": 171,
+        "fp": 5,
+        "fn": 232,
+        "tn": 495,
+        "precision": 0.9716,
+        "recall": 0.4243,
+        "f1": 0.5907,
+        "fpr": 0.01
+      },
+      "at_malicious": {
+        "tp": 19,
+        "fp": 0,
+        "fn": 384,
+        "tn": 500,
+        "precision": 1.0,
+        "recall": 0.0471,
+        "f1": 0.09,
+        "fpr": 0.0
+      },
+      "stress_at_suspicious": {
+        "tp": 171,
+        "fp": 67,
+        "fn": 232,
+        "tn": 183,
+        "precision": 0.7185,
+        "recall": 0.4243,
+        "f1": 0.5335,
+        "fpr": 0.268
+      }
+    }
+  }
+}

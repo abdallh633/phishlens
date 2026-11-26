@@ -52,6 +52,14 @@ Raw total 60 → score 60 (cap 100).
 
 _No threat-intel lookups._
 
+### ML URL model
+
+_Model url-hgb\_domain-20261126 · thresholds high 0.69 / medium 0.51 · lexical features only, URLs never visited_
+
+| URL (defanged) | Phishing probability | Band |
+|---|---|---|
+| hxxps://collect\[.\]example\[.\]net/p | 0.44 ████ | low |
+
 ### URLs
 
 _No URLs._
@@ -88,5 +96,5 @@ _No Received headers._
 |---|---|
 | Analyzed at | 2026-01-01T00:00:00\+00:00 |
 | Source file | html\_login\_attachment.eml |
-| PhishLens version | 0.4.0 |
-| Report schema | 1.0 |
+| PhishLens version | 0.5.0 |
+| Report schema | 1.1 |

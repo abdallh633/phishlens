@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0",
-  "tool_version": "0.4.0",
+  "schema_version": "1.1",
+  "tool_version": "0.5.0",
   "verdict": {
     "verdict": "malicious",
     "score": 60,
@@ -73,6 +73,22 @@
     }
   ],
   "intel": [],
+  "ml": {
+    "model_version": "url-hgb_domain-20261126",
+    "feature_version": 1,
+    "thresholds": {
+      "high": 0.694774,
+      "medium": 0.512443
+    },
+    "scored": [
+      {
+        "url": "https://collect.example.net/p",
+        "prob": 0.4375,
+        "band": "low"
+      }
+    ],
+    "skipped_reason": null
+  },
   "urls": [],
   "attachments": [
     {
@@ -136,7 +152,7 @@
   "metadata": {
     "analyzed_at": "2026-01-01T00:00:00+00:00",
     "source": "html_login_attachment.eml",
-    "tool_version": "0.4.0",
+    "tool_version": "0.5.0",
     "notes": []
   }
 }

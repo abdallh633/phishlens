@@ -1,11 +1,11 @@
 {
-  "schema_version": "1.0",
-  "tool_version": "0.4.0",
+  "schema_version": "1.1",
+  "tool_version": "0.5.0",
   "verdict": {
     "verdict": "malicious",
     "score": 100,
     "intel_coverage": "none",
-    "raw_total": 111,
+    "raw_total": 116,
     "overrides": [],
     "contributions": [
       {
@@ -33,7 +33,7 @@
         "instances": 2
       },
       {
-        "finding_id": "URL_TEXT_MISMATCH",
+        "finding_id": "ML_URL_PHISHY",
         "category": "url",
         "base_points": 20,
         "multiplier": 0.5,
@@ -54,6 +54,14 @@
         "base_points": 15,
         "multiplier": 0.5,
         "applied_points": 8,
+        "instances": 1
+      },
+      {
+        "finding_id": "URL_TEXT_MISMATCH",
+        "category": "url",
+        "base_points": 20,
+        "multiplier": 0.25,
+        "applied_points": 5,
         "instances": 1
       },
       {
@@ -123,6 +131,15 @@
       "attack_id": "T1566"
     },
     {
+      "id": "ML_URL_PHISHY",
+      "title": "ML model: URL looks like phishing",
+      "severity": "high",
+      "score": 20,
+      "evidence": "ML model: 0.98 phishing probability for hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&s=1 (threshold 0.69)",
+      "category": "url",
+      "attack_id": "T1566.002"
+    },
+    {
       "id": "URL_LOOKALIKE",
       "title": "Domain imitates a known brand",
       "severity": "high",
@@ -187,6 +204,27 @@
     }
   ],
   "intel": [],
+  "ml": {
+    "model_version": "url-hgb_domain-20261126",
+    "feature_version": 1,
+    "thresholds": {
+      "high": 0.694774,
+      "medium": 0.512443
+    },
+    "scored": [
+      {
+        "url": "https://secure-login.paypa1-account.com/verify?id=8842&s=1",
+        "prob": 0.9839,
+        "band": "high"
+      },
+      {
+        "url": "https://www.paypal.com/help",
+        "prob": 0.4562,
+        "band": "low"
+      }
+    ],
+    "skipped_reason": null
+  },
   "urls": [
     {
       "raw": "https://secure-login.paypa1-account.com/verify?id=8842&s=1",
@@ -227,6 +265,7 @@
       "origin": "html_href",
       "filename": null,
       "related_findings": [
+        "ML_URL_PHISHY",
         "URL_TEXT_MISMATCH"
       ],
       "intel_status": "not_checked"
@@ -278,7 +317,7 @@
   "metadata": {
     "analyzed_at": "2026-01-01T00:00:00+00:00",
     "source": "html_mismatch.eml",
-    "tool_version": "0.4.0",
+    "tool_version": "0.5.0",
     "notes": []
   }
 }

@@ -59,6 +59,10 @@ to `secure-login.paypa1-account.com`.
 | **Raw total** | | | | | **111** |
 
 Score = min(100, 111) = **100** → **MALICIOUS**. No overrides apply (no intel was run).
+(This table is `--no-ml`. With the bundled ML model, `ML_URL_PHISHY` scores the lure URL 0.98
+and joins the `url` category at 20 base points; ties sort by ID, so it takes the × 0.5 slot
+(10) and `URL_TEXT_MISMATCH` moves to × 0.25 (5): the url category goes from 35 to 40 and the
+raw total to 116. That is the correlated-signal discount described below.)
 Intel coverage: **none**, so every report says "Score computed without threat intel."
 
 Even without the cap, two categories alone (auth 30 + header 33) exceed the malicious

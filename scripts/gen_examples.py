@@ -3,8 +3,9 @@
     python scripts/gen_examples.py          # (re)write the examples
     python scripts/gen_examples.py --check  # exit 1 if any example is stale (CI)
 
-Offline (no API keys, no network) and with a fixed analysis time, so the output is fully
-reproducible and only changes when the code or the fixtures change.
+Offline (no API keys, no network), with the bundled ML model, and with a fixed analysis
+time, so the output is fully reproducible and only changes when the code, the model or the
+fixtures change.
 """
 
 from __future__ import annotations
@@ -24,13 +25,18 @@ def render_all() -> dict[str, str]:
     """``{file name: content}`` for every example report."""
     os.environ["PHISHLENS_FIXED_TIME"] = FIXED_TIME
     from phishlens.analysis import analyze_email
+    from phishlens.ml.predict import try_load_model
     from phishlens.parser import parse_email
     from phishlens.report import EXTENSIONS, RENDERERS
+
+    model, note = try_load_model()  # the bundled, hash-verified URL model (needs the ml extra)
 
     out: dict[str, str] = {}
     for name in EXAMPLES:
         path = FIXTURES / f"{name}.eml"
-        result = analyze_email(parse_email(path), source=path.name)  # no session: offline
+        result = analyze_email(  # no intel session: offline
+            parse_email(path), source=path.name, ml=model, ml_note=note
+        )
         for fmt, render in RENDERERS.items():
             out[f"{name}.{EXTENSIONS[fmt]}"] = render(result)
     return out
