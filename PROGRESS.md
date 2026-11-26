@@ -4,15 +4,15 @@
 - [x] Phase 0 — Bootstrap
 - [x] Phase 1 — Parser
 - [x] Phase 2 — Heuristic detectors
-- [x] Phase 3 — Threat intel (VirusTotal, URLhaus, cache, rate limit) — real-API smoke test pending keys
+- [x] Phase 3 — Threat intel (VirusTotal, URLhaus, cache, rate limit) — VT smoke-tested live; abuse.ch live test pending a key
 - [ ] Phase 4 — Scoring + reports (JSON / MD / HTML)
 - [ ] Phase 5 — ML URL classifier
 - [ ] Phase 6 — Ship it (samples, case studies, README, Docker, v1.0.0)
 - [ ] Phase 7 — Stretch (optional)
 
 ## Current phase
-Phase 3 complete except the one-off real-API smoke test (`python scripts/smoke_intel.py`
-once keys are in `.env`) — then waiting for the Phase 4 NEXT_STEP.md.
+Phase 3 complete — waiting for the Phase 4 NEXT_STEP.md. Only the abuse.ch half of the live
+smoke test is left (`python scripts/smoke_intel.py` once an abuse.ch key is in `.env`).
 
 ## Session log
 <!-- Claude Code: append one line per session: date — what was done -->
@@ -32,6 +32,12 @@ once keys are in `.env`) — then waiting for the Phase 4 NEXT_STEP.md.
   MalwareBazaar; cache, token buckets, VT daily budget, wait budget, IOC priorities, allowlist,
   `analyze` intel flags + table, `cache stats/clear`, EICAR fixture, docs/intel.md).
   413 tests, 99% coverage. No API keys on the machine yet, so the real-API smoke test is pending.
+- 2026-11-26 — Live VirusTotal smoke test: EICAR hash 65/74 → INTEL_VT_MALICIOUS; example.com and
+  its URL clean; example.net flagged by 1/92 engines → INTEL_VT_SUSPICIOUS (real-world FP,
+  documented). Second run served fully from cache (VT budget unchanged); key verified absent from
+  all output. abuse.ch key not configured yet; the old public URLhaus
+  feed returns HTTP 410, so the live URLhaus/MalwareBazaar check waits for a key.
+  `smoke_intel.py` now runs with whichever keys are configured.
 
 ## Decisions & deviations
 <!-- Claude Code: record any change from PLAN.md with the reason -->
@@ -158,6 +164,8 @@ once keys are in `.env`) — then waiting for the Phase 4 NEXT_STEP.md.
 
 ## Open questions
 <!-- things that need Mohamed or the planner -->
-- Real-API smoke test still to run (`python scripts/smoke_intel.py`) once keys are in `.env`.
+- abuse.ch half of the live smoke test still to run once an abuse.ch key is in `.env`.
+- One VT engine flagged the reserved domain example.net (→ medium INTEL_VT_SUSPICIOUS). Should
+  sender-domain lookups need ≥ 2 engines for "suspicious", or should Phase 4 just weigh it low?
 - VirusTotal evidence for a hash shows the full SHA-256. Should Phase 4 reports show the file
   name alongside (IOC origin is just "attachment")?

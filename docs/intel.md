@@ -107,10 +107,9 @@ phishlens analyze mail.eml --json          # findings + intel results (with perm
 
 ## Smoke test (real APIs, run once)
 
-**Status: real-API run pending.** No API keys were configured on the development machine when
-Phase 3 was finished, so only the key-less behaviour has been exercised against the real CLI.
-All provider behaviour is covered by mocked tests (`tests/test_intel_*.py`). To run the
-real-API smoke test once, put both keys in `.env` and run:
+**Status (2026-11-26): VirusTotal verified against the real API; abuse.ch (URLhaus /
+MalwareBazaar) pending a key.** No abuse.ch key was configured yet. All provider behaviour is also covered by mocked tests
+(`tests/test_intel_*.py`). To re-run (it uses whichever keys are in `.env`):
 
 ```
 python scripts/smoke_intel.py
@@ -121,8 +120,38 @@ It does lookups only, with nothing visited or submitted:
    attachment. Its SHA-256 `275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f`
    is looked up on VirusTotal, URLhaus and MalwareBazaar. Expected: `INTEL_VT_MALICIOUS`.
 2. `auth_pass.eml`: `example.com` (domain + one URL). Expected: `clean` or `unknown`.
-3. One URL from URLhaus's recent public list (fetched from the abuse.ch API, never opened),
-   written to a temporary `.eml` and analysed. Expected: `INTEL_URLHAUS_HIT`.
+3. One URL from URLhaus's recent list (fetched from the abuse.ch API, never opened),
+   written to a temporary `.eml` and analysed. Expected: `INTEL_URLHAUS_HIT`. Needs the
+   abuse.ch key: the old public feed (`/downloads/text_recent/`) now answers **HTTP 410 Gone**.
+
+Real run, VirusTotal key only (2026-11-26; output trimmed, IOCs defanged, keys redacted;
+the key was checked to appear nowhere in table or JSON output):
+
+```
+$ phishlens analyze eicar_attachment.eml --intel-wait 120 --max-lookups 4
+Findings (3)
+│ CRITICAL │ INTEL_VT_MALICIOUS  │ VirusTotal: 65/74 engines flag
+│          │                     │ 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f (origin: attachment)
+│ MEDIUM   │ AUTH_MISSING        │ no SPF, DKIM or DMARC result in the headers
+│ MEDIUM   │ INTEL_VT_SUSPICIOUS │ VirusTotal: 1/92 engines flag example[.]net (origin: from)
+Threat intel (2 results)
+│ 275a021b…fd0f  │ sha256 │ attachment │ virustotal │ malicious  │ 65/74 engines │ no │
+│ example[.]net  │ domain │ from       │ virustotal │ suspicious │ 1/92 engines  │ no │
+
+$ phishlens analyze auth_pass.eml --intel-wait 120 --max-lookups 4
+No findings.
+Threat intel (2 results)
+│ hxxps://www[.]example[.]com/news │ url    │ text_body │ virustotal │ clean │ 0/93 engines │ no │
+│ example[.]com                    │ domain │ from      │ virustotal │ clean │ 0/92 engines │ no │
+
+# second run of both: all 4 results "Cached: yes", VT daily budget unchanged at 4/500
+```
+
+What this confirmed: the URL-id encoding, domain and file endpoints, verdict thresholds and
+permalinks work against the live API; the cache serves repeat runs without spending quota.
+It also showed a **real false positive worth knowing about**: one VirusTotal engine flags the
+reserved domain `example.net`, which produced a medium `INTEL_VT_SUSPICIOUS`. A single engine
+is weak evidence, which is why the suspicious tier is only medium / 15 points.
 
 Key-less run (verified 2026-11-23, real CLI, no network calls made):
 
@@ -149,5 +178,5 @@ INTEL_VT_MALICIOUS  VirusTotal: 7/97 engines flag
                     hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&s=1 (origin: html_href)
 ```
 
-*(Paste the defanged output of `scripts/smoke_intel.py` here after the real run. It never
-prints keys.)*
+*(Pending: add the abuse.ch part of `scripts/smoke_intel.py`'s output once an abuse.ch key
+is configured.)*

@@ -41,6 +41,17 @@
   key-leak test; end-to-end `analyze --json` on `html_mismatch.eml` and the EICAR fixture.
 
 ## Demo
+Live VirusTotal smoke test (2026-11-26, `python scripts/smoke_intel.py`, VT key only):
+```
+$ phishlens analyze eicar_attachment.eml
+│ CRITICAL │ INTEL_VT_MALICIOUS  │ VirusTotal: 65/74 engines flag 275a021b…fd0f (origin: attachment)
+│ MEDIUM   │ INTEL_VT_SUSPICIOUS │ VirusTotal: 1/92 engines flag example[.]net (origin: from)
+$ phishlens analyze auth_pass.eml
+No findings.   (intel: hxxps://www[.]example[.]com/news clean 0/93, example[.]com clean 0/92)
+# re-run: all 4 results cached, VT budget unchanged (4/500); key absent from all output
+```
+
+Without keys / offline:
 ```
 $ phishlens analyze tests/fixtures/eicar_attachment.eml          # no keys configured
 │ MEDIUM │ AUTH_MISSING │ No authentication results │ no SPF, DKIM or DMARC result in the headers │
@@ -64,11 +75,13 @@ allowlist trimmed of user-content hosts; ambiguous-brand rule extended to HDR_FR
 and to edit-distance lookalikes.
 
 ## Known issues / TODOs
-- **Real-API smoke test not run yet:** no API keys on the machine (keys must come from
-  Mohamed's own VirusTotal / abuse.ch accounts). Run `python scripts/smoke_intel.py` once
-  they're in `.env`, and paste the defanged output into docs/intel.md.
+- **Live smoke test: VirusTotal done, abuse.ch pending.** Mohamed's abuse.ch key isn't
+  configured yet, and the old public URLhaus feed
+  now returns HTTP 410, so the live URLhaus / MalwareBazaar check (and the "URL from the
+  recent list" step) waits for that key: `python scripts/smoke_intel.py`.
 - The abuse.ch docs don't say how a bad key is reported. PhishLens treats 401/403 and
-  key-related `query_status` values as "key rejected"; confirm during the smoke test.
+  key-related `query_status` values as "key rejected"; still unconfirmed live.
+- Real FP seen live: one VT engine flags `example.net` → medium INTEL_VT_SUSPICIOUS.
 - MalwareBazaar's get_info `ok` status isn't listed verbatim in its docs; a hit is also
   recognised by a non-empty `data` list.
 - Allowlisted google.com / office.com mean phishing forms hosted on Google Forms or MS Forms
@@ -76,6 +89,9 @@ and to edit-distance lookalikes.
 - oletools is still untested against real files; the OLE string scan is a heuristic.
 
 ## Questions for the planner
+- A single VT engine flagging a sender domain gives a medium INTEL_VT_SUSPICIOUS (seen live on
+  example.net). Keep the threshold and let Phase 4 weigh it, or require ≥ 2 engines for
+  domain/IP lookups?
 - Should reports show the attachment file name next to hash-based intel findings (the IOC
   origin is just "attachment")?
 - Phase 4 scoring: should a downgraded `info` finding (ESP tracker, brand marketing domain)

@@ -36,23 +36,39 @@ def analyze(path: Path) -> None:
     )  # fmt: skip
 
 
-def recent_urlhaus_url(key: str) -> str | None:
-    response = requests.get(RECENT, headers={"Auth-Key": key}, timeout=15)
-    if response.status_code != 200:
+PUBLIC_FEED = "https://urlhaus.abuse.ch/downloads/text_recent/"
+
+
+def recent_urlhaus_url(key: str | None) -> str | None:
+    """Newest URL on URLhaus: via the API with a key, else the public text feed.
+
+    Either way the request goes to abuse.ch only; the listed URL itself is never opened.
+    """
+    if key:
+        response = requests.get(RECENT, headers={"Auth-Key": key}, timeout=15)
+        if response.status_code == 200:
+            urls = response.json().get("urls") or []
+            return str(urls[0]["url"]) if urls else None
         print(f"URLhaus recent list: HTTP {response.status_code}")
+    response = requests.get(PUBLIC_FEED, timeout=30)
+    if response.status_code != 200:
+        print(f"URLhaus public feed: HTTP {response.status_code}")
         return None
-    urls = response.json().get("urls") or []
-    return str(urls[0]["url"]) if urls else None
+    lines = [ln.strip() for ln in response.text.splitlines()]
+    return next((ln for ln in lines if ln.startswith("http")), None)
 
 
 def main() -> int:
     settings = get_settings()
-    if settings.vt_api_key is None or settings.urlhaus_auth_key is None:
-        print("Put VT_API_KEY and URLHAUS_AUTH_KEY in .env first (see .env.example).")
+    if settings.vt_api_key is None and settings.urlhaus_auth_key is None:
+        print("Put VT_API_KEY and/or URLHAUS_AUTH_KEY in .env first (see .env.example).")
         return 1
+    for name, key in (("VirusTotal", settings.vt_api_key), ("abuse.ch", settings.urlhaus_auth_key)):
+        print(f"{name}: {'key configured' if key else 'no key - skipped'}")
     analyze(ROOT / "tests" / "fixtures" / "eicar_attachment.eml")
     analyze(ROOT / "tests" / "fixtures" / "auth_pass.eml")  # example.com
-    live = recent_urlhaus_url(settings.urlhaus_auth_key.get_secret_value())
+    abuse_key = settings.urlhaus_auth_key
+    live = recent_urlhaus_url(abuse_key.get_secret_value() if abuse_key else None)
     if live:
         with tempfile.TemporaryDirectory() as tmp:
             eml = Path(tmp) / "urlhaus_recent.eml"
