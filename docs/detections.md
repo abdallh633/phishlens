@@ -8,8 +8,10 @@ the MITRE ATT&CK technique, a false-positive note and an example evidence string
 human-readable output is always defanged (`hxxps://evil[.]com`, `bob@evil[.]com`).
 
 **Multiple instances.** A finding ID may appear more than once, one per offending IOC (for
-example two mismatched links). Phase 4 scoring counts each ID **once at full points**; the extra
-instances are evidence only.
+example two mismatched links). Scoring counts each ID **once at full points**; the extra
+instances are evidence only. Points come from `src/phishlens/scoring/weights.yaml` (see
+[scoring.md](scoring.md)); a value like `25 (critical: 35)` means the finding scores more when
+the detector escalates its severity.
 
 **Downgrades.** Some findings are emitted at `info` / 0 points instead of being dropped, with
 the reason in the evidence (ESP click trackers, a brand's own marketing domains, QR codes that
@@ -40,13 +42,14 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 | [`URL_DATA_URI_HTML`](#url_data_uri_html) | Clickable data:text/html link | medium | 10 | T1027.006 |
 | [`URL_IP_HOST`](#url_ip_host) | URL uses a raw IP address | medium | 15 | T1566.002 |
 | [`URL_QR_CODE`](#url_qr_code) | URL hidden in a QR code | medium | 15 | T1566.002 |
+| [`URL_ABUSED_HOSTING`](#url_abused_hosting) | Link to a commonly abused hosting service | low | 5 | T1566.002 |
 | [`URL_SHORTENER`](#url_shortener) | URL shortener | low | 5 | T1566.002 |
 | [`URL_SUSPICIOUS_TLD`](#url_suspicious_tld) | Suspicious top-level domain | low | 5 | — |
 | [`ATT_DOUBLE_EXT`](#att_double_ext) | Executable hidden behind a double extension | critical | 35 | T1566.001 |
 | [`ATT_EXECUTABLE`](#att_executable) | Executable or script attachment | high | 25 | T1566.001 |
 | [`ATT_HTML_CREDENTIAL_FORM`](#att_html_credential_form) | HTML attachment with a login form | high | 20 | T1566.001 |
 | [`ATT_HTML_SMUGGLING`](#att_html_smuggling) | HTML attachment with smuggling techniques | high | 25 | T1027.006 |
-| [`ATT_MACRO`](#att_macro) | Office document with VBA macros | high | 25 | T1566.001 |
+| [`ATT_MACRO`](#att_macro) | Office document with VBA macros | high | 25 (critical: 35) | T1566.001 |
 | [`ATT_ENCRYPTED_ARCHIVE`](#att_encrypted_archive) | Password-protected archive | medium | 15 | T1566.001 |
 | [`ATT_TYPE_MISMATCH`](#att_type_mismatch) | Attachment type does not match its declared type | medium | 15 | T1566.001 |
 | [`CNT_CREDENTIAL_REQUEST`](#cnt_credential_request) | Asks for credentials or account verification | medium | 10 | — |
@@ -207,6 +210,14 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 - **False positives:** Event tickets, invoices and MFA enrolment mail legitimately contain QR codes.
 - **Example evidence:** `QR code → hxxps://mfa-reset[.]example[.]net/k (From example[.]com)`
 
+### URL_ABUSED_HOSTING
+
+**Link to a commonly abused hosting service** — severity `low`, 5 pts, ATT&CK T1566.002
+
+- **Logic:** A body URL or form action points to a free hosting / form / storage service often abused for phishing (intel_never_allowlist.txt: Google Forms/Sites/Drive, Firebase, MS Forms, Azure Blob, SharePoint, Cloudflare Pages/Workers/R2, Netlify, Vercel, GitHub Pages, IPFS, …), unless the sender is that platform's own DMARC-authenticated domain (or, for SharePoint, its own tenant). These URLs are always sent to intel, even when the platform's domain is allowlisted.
+- **False positives:** Companies that really share documents or surveys through these services.
+- **Example evidence:** `hxxps://docs[.]google[.]com/forms/d/e/x/viewform is hosted on Google Forms`
+
 ### URL_SHORTENER
 
 **URL shortener** — severity `low`, 5 pts, ATT&CK T1566.002
@@ -259,7 +270,7 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 
 ### ATT_MACRO
 
-**Office document with VBA macros** — severity `high`, 25 pts, ATT&CK T1566.001
+**Office document with VBA macros** — severity `high`, 25 (critical: 35) pts, ATT&CK T1566.001
 
 - **Logic:** oletools finds VBA macros. Without oletools: an OOXML file contains `vbaProject.bin`, or (heuristic `ole_string_scan`) an OLE2 file contains the `_VBA_PROJECT` stream name or `Attribute VB_Name`. Escalated to `critical` when oletools reports auto-exec keywords (AutoOpen, Document_Open, Workbook_Open, …).
 - **False positives:** Finance spreadsheets with legitimate internal macros.

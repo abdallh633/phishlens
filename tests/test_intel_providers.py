@@ -17,6 +17,7 @@ from phishlens.intel.malwarebazaar import MalwareBazaar
 from phishlens.intel.urlhaus import URLhaus
 from phishlens.intel.virustotal import VirusTotal, url_id, verdict
 from phishlens.models import IOC
+from phishlens.scoring.weights import default_weights
 
 VT = "https://www.virustotal.com/api/v3"
 UH = "https://urlhaus-api.abuse.ch/v1"
@@ -80,7 +81,27 @@ def test_url_id_is_unpadded_urlsafe_base64() -> None:
     ],
 )
 def test_vt_verdict(stats: dict[str, int], expected: str) -> None:
-    assert verdict(stats) == expected
+    assert verdict(stats, default_weights().intel_thresholds.url) == expected
+
+
+@pytest.mark.parametrize(
+    ("ioc_type", "malicious", "suspicious", "expected"),
+    [
+        ("domain", 1, 0, "clean"),  # example.net regression: one engine is noise
+        ("domain", 1, 1, "suspicious"),
+        ("domain", 3, 0, "malicious"),
+        ("ip", 1, 0, "clean"),
+        ("ip", 3, 0, "suspicious"),
+        ("ip", 4, 0, "malicious"),
+        ("sha256", 1, 0, "suspicious"),
+        ("url", 0, 1, "suspicious"),
+    ],
+)
+def test_vt_thresholds_per_ioc_type(
+    ioc_type: str, malicious: int, suspicious: int, expected: str
+) -> None:
+    thresholds = default_weights().intel_thresholds.for_type(ioc_type)
+    assert verdict({"malicious": malicious, "suspicious": suspicious}, thresholds) == expected
 
 
 @responses.activate
@@ -104,9 +125,9 @@ def test_vt_malicious_url() -> None:
     ],
 )
 def test_vt_other_types(ioc: IOC, path: str, gui: str) -> None:
-    responses.get(f"{VT}/{path}", json=_stats(suspicious=1))
+    responses.get(f"{VT}/{path}", json=_stats(suspicious=2))
     r = _vt().lookup(ioc)
-    assert r.status == "suspicious" and r.detail == "0/91 engines, 1 suspicious"
+    assert r.status == "suspicious" and r.detail == "0/92 engines, 2 suspicious"
     assert r.permalink == f"https://www.virustotal.com/gui/{gui}/vt-object-id"
 
 

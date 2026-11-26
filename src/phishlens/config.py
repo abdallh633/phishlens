@@ -38,6 +38,18 @@ class Settings(BaseSettings):
         default_factory=_default_cache_dir, validation_alias="PHISHLENS_CACHE_DIR"
     )
     offline: bool = Field(default=False, validation_alias="PHISHLENS_OFFLINE")
+    # Intel cache TTLs in seconds (fresh phishing URLs reach the feeds fast, hence 1 h unknown).
+    ttl_malicious: int = Field(default=24 * 3600, ge=0, validation_alias="PHISHLENS_TTL_MALICIOUS")
+    ttl_clean: int = Field(default=6 * 3600, ge=0, validation_alias="PHISHLENS_TTL_CLEAN")
+    ttl_unknown: int = Field(default=3600, ge=0, validation_alias="PHISHLENS_TTL_UNKNOWN")
+
+    def intel_ttls(self) -> dict[str, int]:
+        return {
+            "malicious": self.ttl_malicious,
+            "suspicious": self.ttl_malicious,
+            "clean": self.ttl_clean,
+            "unknown": self.ttl_unknown,
+        }
 
     @field_validator("vt_api_key", "urlhaus_auth_key", mode="before")
     @classmethod

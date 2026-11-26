@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from phishlens.detectors.findings import FINDING_DEFS, SEVERITY_ORDER, FindingDef
+from phishlens.scoring.weights import SeverityPoints, default_weights
 
 OUTPUT = Path(__file__).resolve().parents[1] / "docs" / "detections.md"
 
@@ -24,8 +25,10 @@ the MITRE ATT&CK technique, a false-positive note and an example evidence string
 human-readable output is always defanged (`hxxps://evil[.]com`, `bob@evil[.]com`).
 
 **Multiple instances.** A finding ID may appear more than once, one per offending IOC (for
-example two mismatched links). Phase 4 scoring counts each ID **once at full points**; the extra
-instances are evidence only.
+example two mismatched links). Scoring counts each ID **once at full points**; the extra
+instances are evidence only. Points come from `src/phishlens/scoring/weights.yaml` (see
+[scoring.md](scoring.md)); a value like `25 (critical: 35)` means the finding scores more when
+the detector escalates its severity.
 
 **Downgrades.** Some findings are emitted at `info` / 0 points instead of being dropped, with
 the reason in the evidence (ESP click trackers, a brand's own marketing domains, QR codes that
@@ -46,6 +49,18 @@ _CATEGORY_TITLES = {
 }
 
 
+def _points(d: FindingDef) -> str:
+    value = default_weights().points[d.id]
+    if isinstance(value, SeverityPoints):
+        extra = ", ".join(
+            f"{sev}: {pts}"
+            for sev in ("low", "medium", "high", "critical")
+            if (pts := getattr(value, sev)) is not None
+        )
+        return f"{value.default} ({extra})" if extra else str(value.default)
+    return str(value)
+
+
 def _cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
@@ -59,7 +74,7 @@ def _summary(defs: list[FindingDef]) -> list[str]:
     ]
     for d in defs:
         lines.append(
-            f"| [`{d.id}`](#{d.id.lower()}) | {_cell(d.title)} | {d.severity} | {d.points} "
+            f"| [`{d.id}`](#{d.id.lower()}) | {_cell(d.title)} | {d.severity} | {_points(d)} "
             f"| {d.attack_id or '—'} |"
         )
     return lines
@@ -77,7 +92,7 @@ def _details(defs: list[FindingDef]) -> list[str]:
                 "",
                 f"### {d.id}",
                 "",
-                f"**{d.title}** — severity `{d.severity}`, {d.points} pts, "
+                f"**{d.title}** — severity `{d.severity}`, {_points(d)} pts, "
                 f"ATT&CK {d.attack_id or '—'}",
                 "",
                 f"- **Logic:** {d.logic}",

@@ -1,155 +1,262 @@
-# NEXT_STEP.md — Phase 3: Threat-Intel Enrichment (+ Phase 2 tune-ups)
+# NEXT_STEP.md — Phase 4: Scoring Engine + Reports + Batch Mode
 
-Read `CLAUDE.md`, `PLAN.md` §7 and `PROGRESS.md` first.
+Read `CLAUDE.md`, `PLAN.md` §6 (scoring rule) and `PROGRESS.md` first.
 
-Phase 2 review: very strong. 293 tests, accurate evidence strings, and the FP and phishing guards pass. All deviations are accepted. The limitations you documented honestly are exactly what reviewers like to see.
+Phase 3 is accepted. The VirusTotal live test is done. The abuse.ch live check stays "pending",
+so keep it marked that way in PROGRESS.md and docs/intel.md. Don't block on it, and don't ask
+Mohamed for the key again. He'll say "done" if he adds it.
 
----
+Goal of this phase: turn findings into an explainable 0–100 score and verdict, and produce
+reports good enough to screenshot for the README.
 
-## Answers to your questions
+Bump the version to `0.4.0` and start a `CHANGELOG.md` (Keep a Changelog format) with entries
+for 0.1–0.4.
 
-**Q1: Defang IPs?** Yes, everywhere a human reads them: hop tables, evidence and the intel table (`198.51.100[.]23`; for IPv6, replace `:` with `[:]`). JSON stays raw. Add `defang_ip` to `utils/defang.py`.
+## 0. Phase 3 follow-ups (answers to your handoff questions; do these first)
 
-**Q2: Suppress brand-token lookalikes for real brand mail?** Yes, but do it **now in the detectors (Part A below), not in scoring.** Scoring should only weigh findings. Whether something *is* a finding belongs in detector logic. Also, **downgrade instead of suppressing**: emit the finding at `info` / 0 points with a reason, so the analyst still sees it.
+**Q1: One VT engine flagging a domain or IP (example.net).** Single-engine hits on domains and
+IPs are mostly noise, so make the thresholds depend on the IOC type and keep them configurable
+in `weights.yaml`:
 
-**Q3: Look up `form_action` hosts from HTML attachments?** **Yes, at the highest priority.** A form action is the credential-exfiltration endpoint, the most valuable IOC in the email. QR-code URLs get high priority too, because nothing else inspects them.
+```yaml
+intel_thresholds:
+  url:    {suspicious: 1, malicious: 3}
+  sha256: {suspicious: 1, malicious: 3}
+  domain: {suspicious: 2, malicious: 3}
+  ip:     {suspicious: 2, malicious: 4}
+```
 
----
+Below the suspicious threshold with ≥ 1 engine, emit `INTEL_VT_SUSPICIOUS` at info/0, with the
+evidence `"1/92 engines (below threshold for domain; likely noise)"`, so it stays visible. Keep
+example.net as a regression test.
 
-## Part A: Phase 2 tune-ups (do these first, keep them small)
+**Q2: File name next to hash findings?** Yes.
+- Set the IOC origin to `attachment:<filename>`.
+- Human-readable output shows the file name plus a short hash:
+  `invoice.pdf.exe (sha256 275a021b…fd0f)`. Escape the file name, which is attacker-controlled,
+  but don't defang it, as decided earlier.
+- JSON and the IOC export keep the full hash and the file name in separate fields.
 
-1. **Authenticated-brand context.** Add `sender_trust(email, ctx) -> SenderTrust` to `_domains.py`. It returns `brand_authenticated` when DMARC = pass **and** the From domain is owned by a brand in brands.yaml. When that's true:
-   - for a brand-token `URL_LOOKALIKE` on a URL whose token matches the *same* brand, downgrade to info/0 with evidence suffix `"(sender is DMARC-authenticated <brand>; likely brand marketing domain)"`;
-   - never downgrade edit-distance/homoglyph lookalikes. Those stay high even from authenticated senders.
-2. **Click-tracker FP for `URL_TEXT_MISMATCH`.** Add `data/esp_trackers.txt`, a list of the registered domains of common email-service link trackers (sendgrid.net, list-manage.com, mandrillapp.com, mailchi.mp, hubspotlinks.com, hs-sites.com, exacttarget.com, sfmc-content.com, mailgun.org, sparkpostmail.com, klclick.com, rs6.net, cmail19/20.com and similar). When DMARC passes, the display-text domain's org equals the From org, and the href's org is in esp_trackers, downgrade to info/0 with the evidence `"via ESP click tracker <domain>"`.
-3. **Ambiguous brand words.** In brands.yaml, add `ambiguous: true` for brands whose name is a common word (apple, chase, visa, steam, meta, and any others you spot). For ambiguous brands:
-   - a brand-token `URL_LOOKALIKE` fires only if the same domain also contains a phishing token (`login, signin, secure, verify, account, support, update, billing, id, auth, wallet, recovery`);
-   - `HDR_DISPLAYNAME_SPOOF` case (b) fires only if the display name is the brand alone or the brand plus a service word (`support, id, account, security, billing, team, service`). Matching is case-insensitive, so "Apple Support" fires and "Big Apple Bakery" doesn't.
-4. **Cheap OLE macro fallback** (no oletools): for OLE2 files (magic `D0 CF 11 E0`), search the bytes for `_VBA_PROJECT` or `Attribute VB_Name` and set the macro flag with `details["macro_source"]="ole_string_scan"`. Label it heuristic in the docs.
-5. Add a positive and a negative test for each of the four items above, and regenerate `docs/detections.md`.
+**Q3: Can downgraded info findings add points?** No, never. Info findings carry 0 points
+(already §2 step 1). Reports show them in a separate collapsible "Context (downgraded /
+informational)" section below the main findings, so they don't clutter the main table.
 
----
+**Q4: Is 6 h right for unknown URLs?** No; fresh campaigns show up fast. New TTLs:
+- malicious/suspicious: 24 h (unchanged)
+- clean: 6 h
+- unknown: 1 h
 
-## Part B: Phase 3 threat intel (`src/phishlens/intel/`)
+Also add `--refresh` to `analyze`, which bypasses cache reads but still writes, for re-checking
+a live incident. Make the TTLs configurable in Settings.
 
-### B1. Data model
+**Extra fix: abused hosting services** (from your known-issues list). The allowlist must not
+hide phishing hosted on legitimate platforms.
+- Add `data/intel_never_allowlist.txt`, a list of host or host+path patterns that override the
+  allowlist and are always looked up: `docs.google.com/forms`, `forms.gle`, `sites.google.com`,
+  `drive.google.com`, `storage.googleapis.com`, `firebasestorage.googleapis.com`, `*.web.app`,
+  `*.firebaseapp.com`, `forms.office.com`, `forms.microsoft.com`, `*.blob.core.windows.net`,
+  `*.sharepoint.com` (non-sender tenants), `*.r2.dev`, `*.pages.dev`, `*.workers.dev`,
+  `*.netlify.app`, `*.vercel.app`, `*.github.io`, `*.glitch.me`, `ipfs.io`, `*.ipfs.dweb.link`
+  and similar.
+- New finding `URL_ABUSED_HOSTING` (low, 5, T1566.002) fires when a body URL or form action
+  points to one of these services and the sender isn't that platform's own DMARC-authenticated
+  domain. The evidence names the service.
+- Add a positive and a negative test, and regenerate the detection docs.
+
+## 1. Weights config (`src/phishlens/scoring/weights.yaml`)
+- Points move here. `findings.py` keeps the metadata (title, severity, category, ATT&CK, logic,
+  FP note); `weights.yaml` is the only source of points. Add a test that every finding ID has a
+  weight and every weight has an ID.
+- Severity escalations (for example, ATT_MACRO becoming critical when auto-exec keywords exist)
+  need their own points key, such as `ATT_MACRO: {default: 25, critical: 35}`, or a simple
+  per-severity override. Pick one approach and document it.
+- Thresholds and overrides go in the same file:
+  ```yaml
+  verdict_thresholds: {suspicious: 30, malicious: 60}
+  category_multipliers: [1.0, 0.5, 0.25]   # 1st, 2nd, 3rd+ finding in a category
+  force_malicious:                          # any of these sets verdict to malicious
+    - INTEL_VT_MALICIOUS
+    - INTEL_URLHAUS_HIT
+    - INTEL_MALWAREBAZAAR_HIT
+  force_malicious_score_floor: 80
+  ```
+- Add a `--weights PATH` CLI option to use a custom file, validated with pydantic and failing
+  with a clear message if it's malformed.
+
+## 2. Scoring engine (`src/phishlens/scoring/engine.py`)
+The algorithm must be deterministic and pure:
+1. Drop `info` findings (0 points; they still appear in reports).
+2. Count each finding ID once, taking the instance with the highest points. The other
+   instances are evidence only.
+3. Group by category and sort by points (descending). Apply `category_multipliers` (1st ×1.0,
+   2nd ×0.5, 3rd and later ×0.25), rounding each contribution half-up.
+4. Sum the contributions and cap at 100.
+5. Overrides: if any `force_malicious` ID is present, the verdict is `malicious` and the score
+   is `max(score, floor)`.
+6. Assign the verdict from the thresholds.
+
+Output:
 ```python
-IOCType = Literal["url", "domain", "ip", "sha256"]
-
-@dataclass(frozen=True)
-class IOC:
-    type: IOCType
-    value: str            # normalized
-    origin: str           # "form_action" | "qr_code" | "html_href" | "attachment" | "sender_ip" | ...
-    priority: int         # lower = looked up first
+@dataclass
+class Contribution:
+    finding_id: str; category: str; base_points: int
+    multiplier: float; applied_points: int; instances: int
 
 @dataclass
-class IntelResult:
-    provider: str         # "virustotal" | "urlhaus" | "malwarebazaar"
-    ioc: IOC
-    status: Literal["malicious", "suspicious", "clean", "unknown", "skipped", "error"]
-    malicious: int = 0
-    suspicious: int = 0
-    total: int = 0
-    detail: str = ""      # e.g. "7/94 engines", "URLhaus: online, tags: emotet"
-    permalink: str | None = None
-    cached: bool = False
-    raw: dict = field(default_factory=dict)   # trimmed, no huge blobs
+class ScoreBreakdown:
+    contributions: list[Contribution]
+    raw_total: int
+    score: int                 # after cap + floor
+    verdict: Literal["clean", "suspicious", "malicious"]
+    overrides: list[str]       # e.g. ["force_malicious: INTEL_VT_MALICIOUS"]
+    intel_coverage: Literal["full", "partial", "none"]  # none = offline / no keys
+    top_reasons: list[str]     # 3 short, defanged, human sentences from the highest contributions
 ```
-`AnalysisResult.intel` becomes `list[IntelResult]`.
+- `intel_coverage` is `none` when offline or keyless, `partial` when some IOCs were skipped or
+  errored or a provider was disabled, and `full` otherwise. Reports must show this clearly, for
+  example: "Score computed without threat intel." Analysts need to know when a "clean" verdict
+  is weaker.
+- There are no negative ("trust") points. Explain why in `docs/scoring.md`: attackers can pass
+  SPF/DKIM/DMARC on domains they own, so passing authentication proves who sent it, not that
+  it's safe. Phase 3's downgrades already cover legitimate brand mail.
+- `AnalysisResult` gets `breakdown: ScoreBreakdown`; `score` and `verdict` come from it.
 
-### B2. IOC selection (`intel/iocs.py`)
-Build a deduplicated, prioritized list from `ParsedEmail` + `Attachment.details`:
+Calibration tests (`tests/test_scoring.py`)
+- Unit tests: once-per-ID, the multipliers, the cap, the force_malicious floor, info ignored,
+  thresholds at exact boundaries (29/30, 59/60).
+- Monotonicity: adding any non-info finding never lowers the score. Check this with a
+  parametrized loop over all IDs.
+- Fixture calibration, all offline:
+  - `benign_newsletter.eml` and `auth_pass.eml` → clean
+  - `html_mismatch.eml`, `html_login_attachment.eml`, `attachment_double_ext.eml` → malicious
+  - `lookalike_from.eml`, `freemail_brand.eml` → at least suspicious
+  - `eicar_attachment.eml` with mocked VT malicious → malicious, with the floor applied
+- If a calibration test fails, tune `weights.yaml`, not the test. Log every weight change and
+  the reason for it in PROGRESS.md.
 
-| Priority | IOC |
-|---|---|
-| 0 | attachment SHA-256 hashes |
-| 1 | `form_action` hosts/URLs (body + HTML attachments) |
-| 2 | `qr_code` URLs |
-| 3 | URLs that already have a Phase 2 finding |
-| 4 | other body URLs |
-| 5 | registered domains of From / Reply-To / Return-Path |
-| 6 | first public sender IP from the Received chain |
+## 3. Recommended actions (`src/phishlens/scoring/actions.yaml` + `actions.py`)
+These are rule-based next steps a SOC analyst would take, triggered by the verdict and finding
+IDs. For example:
+- malicious, or any URL_* / INTEL_* finding → block the listed URLs/domains at the proxy/DNS and
+  search mail logs for other recipients
+- HDR_DISPLAYNAME_SPOOF / URL_LOOKALIKE involving a brand → report the domain to the brand's
+  abuse contact and consider a takedown
+- CNT_CREDENTIAL_REQUEST or ATT_HTML_CREDENTIAL_FORM → if anyone clicked or submitted, reset
+  their credentials and revoke sessions/MFA tokens
+- ATT_* → block the hashes in the EDR, quarantine the message tenant-wide, and don't open it
+  outside a sandbox
+- clean → no action, and if `intel_coverage == none`, re-run with intel enabled before closing
 
-Rules:
-- Skip `data:`, `mailto:`, private/reserved IPs, and image-only URLs (`html_img`), except when they come from a QR code.
-- **Skip lookups for allowlisted orgs** to save quota: any domain in brands.yaml when DMARC-authenticated for that brand, plus a small `data/intel_allowlist.txt` (for example google.com, microsoft.com, apple.com, w3.org, schema.org, gstatic.com and the like). Emit `status="skipped"` with `detail="allowlisted"` so the report shows the domain wasn't simply forgotten.
-- Normalize URLs before lookup and cache: lowercase the scheme and host, drop the fragment. Keep the path and query (they carry the phishing kit path).
-- Add `--max-lookups N` (default 20), counted per email after the allowlist is applied.
+Show up to 6 actions, deduplicated and ordered by priority.
 
-### B3. Providers (one module each, all implementing `IntelProvider`)
-```python
-class IntelProvider(Protocol):
-    name: str
-    supports: frozenset[IOCType]
-    def lookup(self, ioc: IOC) -> IntelResult: ...
+## 4. IOC export
+- `AnalysisResult.iocs`: a deduplicated list of
+  `{type, value, defanged, origin, related_findings: [ids], intel_status}`.
+- `--export-iocs PATH.csv` writes the CSV with raw values (block lists need raw values) and a
+  header comment saying it contains live IOCs and must be handled with care.
+
+## 5. Reports (`src/phishlens/report/`)
+All three formats render from the same `AnalysisResult`. Put the content order in a single
+helper so the formats never drift:
+1. Verdict, score, intel coverage
+2. Top reasons
+3. Summary
+4. Authentication
+5. Findings
+6. Threat intel
+7. URLs
+8. Attachments
+9. Received hops
+10. IOCs
+11. Recommended actions
+12. Metadata
+
+**json_report.py**
+- Add `"schema_version": "1.0"` and the tool version.
+- Write a JSON Schema at `docs/report.schema.json` and validate the output against it in tests
+  (`jsonschema` as a dev dependency).
+- Values are raw, except defanged companion fields where they already exist.
+
+**markdown_report.py**
+- GitHub-flavored and ticket-friendly. The verdict line goes on top (for example
+  `## 🔴 MALICIOUS — 92/100`), followed by tables. Everything human-readable is defanged.
+- Escape Markdown and HTML in every attacker-controlled field (subject, display names, link
+  text, filenames). Pipes `|` break tables, and raw `<` can render as HTML on GitHub.
+
+**html_report.py + templates/report.html.j2.** This is a single self-contained file that can
+be emailed or attached to a ticket.
+- Security, which is critical because email content is attacker-controlled:
+  - Turn Jinja2 `autoescape` on (`select_autoescape(default=True)`). `|safe` is allowed only on
+    markup we generate, such as the SVG gauge.
+  - Add a CSP meta tag: `default-src 'none'; style-src 'unsafe-inline'; img-src data:;`. That
+    means no scripts, no external fonts/CSS/images, and nothing that phones home.
+  - IOCs are never rendered as `<a>` links. Show them as defanged text in `<code>`. The only
+    links allowed are VirusTotal/URLhaus permalinks, with `rel="noopener noreferrer"`.
+  - Never render the email's HTML body. At most, show its text version, escaped, in a
+    collapsible `<details>`, truncated to about 5,000 characters.
+- Design: clean, professional and readable when printed.
+  - Show the score as an inline-SVG gauge or ring, colored by verdict.
+  - Use severity pills.
+  - Make each findings row expandable (`<details>`) to show the evidence, ATT&CK ID and FP note.
+  - Support light and dark mode with `prefers-color-scheme`, and print-friendly CSS.
+  - Don't use JavaScript; `<details>` covers the interactivity.
+- XSS test: add an `xss_payload.eml` fixture with `<script>alert(1)</script>`,
+  `"><img src=x onerror=…>` and `{{7*7}}` in the subject, display name, link text and
+  attachment filename. Assert that none of it renders as active content in the HTML or Markdown
+  output (no unescaped `<script`, `onerror=`, or evaluated `49`).
+
+**Terminal output** (the existing Rich view)
+- Add a verdict/score panel at the top, plus top reasons and recommended actions.
+- Make the terminal the default `--format`.
+
+## 6. CLI & batch mode
+```bash
+phishlens analyze FILE_OR_DIR [--format terminal|json|md|html]... [-o PATH]
+                  [--offline] [--weights PATH] [--export-iocs PATH]
+                  [--fail-on suspicious|malicious] [--recursive]
 ```
+- `--format` can be repeated. With one file and one format, `-o` is the output file path;
+  otherwise `-o` is a directory.
+- Directory input analyzes every `*.eml` file (`--recursive` for subfolders) and writes one
+  report per email, as `<stem>.<ext>`, into `-o DIR`. It also writes `summary.json` and
+  `summary.md` (file, verdict, score, top finding, intel coverage), sorted with the highest
+  score first. The terminal shows a summary table and a progress bar.
+- In batch mode, one bad file logs an error, shows up in the summary as `error`, and the batch
+  continues.
+- The intel cache and rate limiter are shared across the whole batch, so the daily budget is
+  respected.
+- Exit codes:
+  - 0 = OK
+  - 1 = `--fail-on` threshold reached (for CI or mail-pipeline use)
+  - 2 = usage or parse error on single-file input
+  - Document these in `--help` and the README.
+- For reproducible output, add a hidden env var `PHISHLENS_FIXED_TIME` (ISO timestamp) that
+  overrides `analyzed_at`. Tests and example generation use it.
 
-**virustotal.py (API v3, header `x-apikey`)**
-- URL: `GET /api/v3/urls/{id}`, where id = base64url(url) with the `=` padding stripped.
-- Domain: `GET /api/v3/domains/{d}`, IP: `GET /api/v3/ip_addresses/{ip}`, file: `GET /api/v3/files/{sha256}`.
-- Read `data.attributes.last_analysis_stats`. Use malicious ≥ 3 → malicious, malicious 1–2 or suspicious ≥ 1 → suspicious, else clean.
-- **404 → `unknown`, never `clean`.**
-- Permalink: `https://www.virustotal.com/gui/{url|domain|ip-address|file}/{id}`.
-- **Never POST** to `/urls` or `/files`. Do lookups only. Submitting makes VT fetch the URL (which can alert the attacker and burn victim tokens), and uploading files leaks content. This is a safety rule: put it in a docstring and add a test asserting that no POST is ever made to VT.
+## 7. Example reports & screenshots
+- `scripts/gen_examples.py` generates `docs/examples/` with offline, fixed-time JSON + MD + HTML
+  reports for `html_mismatch.eml`, `benign_newsletter.eml` and `html_login_attachment.eml`. Add
+  a CI `--check` like the detection docs have, so the examples never go stale.
+- Screenshots go in `docs/images/report-html.png` and `docs/images/terminal.png`:
+  - If Playwright or a headless browser is easily available, generate the HTML screenshot with
+    a script, and keep it out of CI.
+  - Otherwise, leave a TODO in HANDOFF.md and Mohamed will take the screenshots manually.
 
-**urlhaus.py (abuse.ch, header `Auth-Key`)**
-- URL: `POST https://urlhaus-api.abuse.ch/v1/url/` with form `url=…`. Host: `POST /v1/host/` with `host=…`. Hash: `POST /v1/payload/` with `sha256_hash=…`.
-- `query_status: "ok"` → malicious (put `url_status`, `threat` and `tags` in the detail). `"no_results"` → unknown. Anything else → error.
-- **Check the current abuse.ch API docs before coding.** The Auth-Key requirement and field names may have changed. Record what you verified in PROGRESS.md.
-
-**malwarebazaar.py (optional, same abuse.ch Auth-Key, hashes only)**
-- `POST https://mb-api.abuse.ch/api/v1/` with `query=get_info&hash=<sha256>`. A hit → malicious, with the signature and file type in the detail. Implement it only if time allows; it's cheap and valuable.
-
-### B4. HTTP, cache, rate limiting
-- `intel/http.py`: one `requests.Session` per provider with a 10 s timeout. Retry twice with exponential backoff, on connection errors and 5xx only.
-  - **401/403** → disable that provider for the rest of the run, with one clear message ("VirusTotal key rejected, check VT_API_KEY in .env").
-  - **429** → honor `Retry-After` if it's ≤ 60 s, then retry once. Otherwise mark the IOC skipped (`"rate limited"`).
-- **Never log or print API keys.** Keep `SecretStr` and only unwrap it when building headers. Add a test that error messages and logs don't contain the key.
-- `intel/cache.py`: sqlite at `settings.cache_dir / "intel.db"`, keyed on (provider, ioc_type, ioc_value).
-  - TTL: **malicious/suspicious 24 h, clean/unknown 6 h**. Never cache `error` or `skipped`.
-  - Inject a `clock` callable so tests control time.
-- `intel/ratelimit.py`: a token bucket per provider, with an injectable clock and sleep. Defaults: VT 4/min plus a **daily budget of 500**, persisted in the same sqlite DB. abuse.ch gets a generous 60/min. Tests must never really sleep.
-- **Wait policy:** `--intel-wait SECONDS` (default 60) caps the total time spent waiting for rate-limit tokens per run. When it's exhausted, the remaining IOCs get `skipped` / `"rate limit budget"`. Since the IOCs are prioritized, the most important ones are always looked up first. Show a Rich progress bar during lookups.
-
-### B5. Pipeline + findings
-- `intel/enrich.py`: `enrich(email, findings, settings, providers, cache) -> list[IntelResult]`. Ask every provider that supports the IOC type, cache-first.
-- `detectors/intel_checks.py` converts `list[IntelResult]` into findings. It stays pure because it only reads results, never makes HTTP calls. Use the existing catalog IDs `INTEL_VT_MALICIOUS`, `INTEL_VT_SUSPICIOUS` and `INTEL_URLHAUS_HIT`, plus `INTEL_MALWAREBAZAAR_HIT` (critical, 40) if you built that provider.
-  - The evidence looks like `"VirusTotal: 7/94 engines flag hxxps://secure-login[.]paypa1-account[.]com/verify (origin: html_href)"`.
-  - Put the permalink in the JSON only.
-- `analyze` flow: parse → detectors → enrich → intel findings → (score in Phase 4).
-- CLI flags on `analyze`: `--offline` (zero network calls), `--no-vt`, `--no-urlhaus`, `--max-lookups`, `--intel-wait`.
-- Show a new **Threat intel table** in the output: IOC (defanged), type, origin, provider, status (colored), detail, and whether it was cached.
-- With no API keys configured, behave the same as offline plus print one note: `"Intel skipped: no API keys configured (see .env.example)"`. It must never error.
-- Add `phishlens cache stats` (entries per provider, plus VT daily budget used) and `phishlens cache clear`.
-
-### B6. Tests (all HTTP mocked with `responses`; a real network call in tests must fail)
-- VT: malicious / suspicious / clean / 404-unknown / 401-disables-provider / 429-then-success / 5xx-retry-then-error, the url-id encoding, and **no POST ever**.
-- URLhaus: ok / no_results / invalid / auth failure.
-- Cache: a hit skips HTTP, TTLs expire correctly with the fake clock, errors aren't cached.
-- Rate limiter: token refill, daily budget persistence, the wait cap leading to skipped IOCs, priority order respected.
-- IOC selection: priorities, dedupe, the allowlist, private-IP skipping, form_action from an HTML attachment included.
-- `--offline` and missing keys → zero HTTP calls (assert `len(responses.calls) == 0`).
-- Key-leak test: the key never appears in logs, exceptions or output.
-- An end-to-end `analyze --json` with mocked providers on `html_mismatch.eml` produces intel findings.
-- Keep coverage ≥ 90% overall and ≥ 90% on `phishlens.intel`.
-
-### B7. Real-world smoke test (manual, done once by Mohamed's machine)
-Mohamed will put his keys in `.env`. **Never ask him to paste keys into chat or commit them.**
-
-Run these lookups only, and visit nothing:
-- `phishlens analyze` on a fixture whose attachment is the **EICAR test string**. It's a harmless, industry-standard test file that VT reliably flags. Add an `eicar_attachment.eml` fixture; this is safe.
-- A known-clean domain lookup (example.com), which should come back clean or unknown.
-- One URL taken from URLhaus's recent public list, by lookup only.
-
-Write `docs/intel.md` covering: the providers, **what data leaves the machine and to whom** (URLs, domains, IPs and hashes are sent; file contents never are), quotas, caching/TTL, the wait policy, the privacy note (URLs can contain the victim's email or tokens, so use `--offline` for sensitive mail), and the defanged smoke-test output with keys redacted.
-
----
+## 8. Docs
+- `docs/scoring.md`: the algorithm step by step, a worked example using `html_mismatch.eml`
+  (the contribution table, then the total, then the verdict), the rationale for no negative
+  points, what intel coverage means, how to tune weights, and the known limitations.
+- Keep `gen_detection_docs.py` working now that the points live in weights.yaml.
 
 ## Done when
-- All the Part A tune-ups are in, with tests
-- `phishlens analyze <fixture> --offline` works, and with keys it shows the intel table and intel findings
-- The smoke test is documented in `docs/intel.md`
-- All checks in CLAUDE.md rule 4 pass, and `gen_detection_docs.py --check` is clean
-- PROGRESS.md is updated (record what you verified about the abuse.ch API, and any deviations), **HANDOFF.md is written**, and the work is committed
-- Stop there and don't start Phase 4 (scoring/reports).
+- `phishlens analyze tests/fixtures/html_mismatch.eml --format html -o report.html --offline`
+  produces a polished, self-contained report
+- `phishlens analyze tests/fixtures/ -o out/ --format md --format json --offline` produces
+  per-email reports + summary files
+- The calibration, monotonicity, schema and XSS tests pass
+- `docs/scoring.md`, `docs/examples/` and CHANGELOG.md exist, and all generators' `--check` pass
+- All checks in CLAUDE.md rule 4 pass, with coverage ≥ 90%
+- PROGRESS.md is updated (weight changes and deviations recorded, abuse.ch still marked
+  pending), HANDOFF.md is written and includes the worked-example score table, and the work is
+  committed and tagged `v0.4.0`
+- Stop there and don't start Phase 5 (ML).

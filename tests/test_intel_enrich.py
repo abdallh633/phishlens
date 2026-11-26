@@ -312,7 +312,12 @@ def test_analyze_eicar_end_to_end(fixture_path, monkeypatch: pytest.MonkeyPatch)
     result = runner.invoke(app, ["analyze", "--json", str(fixture_path("eicar_attachment.eml"))])
     data = json.loads(result.output)
     hit = next(f for f in data["findings"] if f["id"] == "INTEL_VT_MALICIOUS")
-    assert hit["evidence"].startswith(f"VirusTotal: 60/150 engines flag {eicar}")
+    assert hit["evidence"] == (
+        "VirusTotal: 60/150 engines flag eicar.com.txt (sha256 275a021b…fd0f) (origin: attachment)"
+    )
+    ioc = next(r["ioc"] for r in data["intel"] if r["ioc"]["type"] == "sha256")
+    assert ioc == {"type": "sha256", "value": eicar, "origin": "attachment:eicar.com.txt",
+                   "priority": 0}  # fmt: skip
 
 
 def test_cache_commands(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

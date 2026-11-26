@@ -1,0 +1,78 @@
+# PhishLens scoring weights — the ONLY source of points (docs/scoring.md explains the algorithm).
+# Use a custom copy with:  phishlens analyze mail.eml --weights my-weights.yaml
+#
+# points: finding ID -> points, either
+#   - an integer: the same points at whatever severity the finding is emitted, or
+#   - a mapping {default: N, <severity>: M}: per-severity override, used when a detector
+#     escalates a finding (e.g. ATT_MACRO becomes "critical" when auto-exec macros exist).
+# Findings emitted at severity "info" (downgrades: ESP trackers, brand marketing domains,
+# own-org QR codes, below-threshold intel) ALWAYS score 0, whatever is written here.
+version: 1
+
+points:
+  # --- authentication
+  AUTH_SPF_FAIL: 20
+  AUTH_SPF_SOFTFAIL: 10
+  AUTH_DKIM_FAIL: 15
+  AUTH_DMARC_FAIL: 25
+  AUTH_MISSING: 10
+  AUTH_DKIM_DOMAIN_MISALIGNED: 5
+  # --- headers
+  HDR_REPLYTO_MISMATCH: 15
+  HDR_RETURNPATH_MISMATCH: 5
+  HDR_DISPLAYNAME_SPOOF: 20
+  HDR_FREEMAIL_BRAND: 15
+  RCV_TIME_ANOMALY: 5
+  # --- urls
+  URL_TEXT_MISMATCH: 20
+  URL_IP_HOST: 15
+  URL_SHORTENER: 5
+  URL_PUNYCODE: 20
+  URL_LOOKALIKE: 25
+  URL_SUSPICIOUS_TLD: 5
+  URL_FORM_ACTION: 20
+  URL_QR_CODE: 15
+  URL_DATA_URI_HTML: 10
+  URL_ABUSED_HOSTING: 5
+  # --- attachments
+  ATT_DOUBLE_EXT: 35
+  ATT_EXECUTABLE: 25
+  ATT_TYPE_MISMATCH: 15
+  ATT_MACRO: {default: 25, critical: 35}
+  ATT_HTML_SMUGGLING: 25
+  ATT_HTML_CREDENTIAL_FORM: 20
+  ATT_ENCRYPTED_ARCHIVE: 15
+  # --- content
+  CNT_URGENCY: 5
+  CNT_CREDENTIAL_REQUEST: 10
+  # --- threat intel
+  INTEL_VT_MALICIOUS: 40
+  INTEL_VT_SUSPICIOUS: 15
+  INTEL_URLHAUS_HIT: 40
+  INTEL_MALWAREBAZAAR_HIT: 40
+  # --- meta (never a phishing signal)
+  DETECTOR_ERROR: 0
+
+# Score → verdict: 0-29 clean, 30-59 suspicious, 60+ malicious.
+verdict_thresholds: {suspicious: 30, malicious: 60}
+
+# Diminishing returns inside one category, so one noisy category can't max out the score:
+# 1st finding x1.0, 2nd x0.5, 3rd and later x0.25 (each rounded half-up).
+category_multipliers: [1.0, 0.5, 0.25]
+
+# Any of these findings forces the verdict to malicious and lifts the score to the floor.
+force_malicious:
+  - INTEL_VT_MALICIOUS
+  - INTEL_URLHAUS_HIT
+  - INTEL_MALWAREBAZAAR_HIT
+force_malicious_score_floor: 80
+
+# VirusTotal engine counts needed per IOC type. "suspicious" counts malicious + suspicious
+# engines; "malicious" counts malicious engines only. Single-engine hits on domains / IPs are
+# mostly noise (one engine flags the reserved domain example.net), so those need two.
+# Below the suspicious threshold with >= 1 engine → INTEL_VT_SUSPICIOUS at info / 0 points.
+intel_thresholds:
+  url:    {suspicious: 1, malicious: 3}
+  sha256: {suspicious: 1, malicious: 3}
+  domain: {suspicious: 2, malicious: 3}
+  ip:     {suspicious: 2, malicious: 4}

@@ -7,7 +7,15 @@ from __future__ import annotations
 
 import re
 
-from phishlens.detectors._domains import is_ip, org_of, same_org
+from phishlens.detectors._domains import (
+    SenderTrust,
+    abused_hosting,
+    is_ip,
+    is_platform_own_mail,
+    org_of,
+    same_org,
+    sender_trust,
+)
 from phishlens.detectors.base import DetectorContext
 from phishlens.detectors.findings import FindingCollector
 from phishlens.models import ExtractedURL, Finding, ParsedEmail
@@ -104,16 +112,38 @@ def check_url(
             c.add("URL_QR_CODE", url.raw, evidence)
 
 
+def check_abused_hosting(
+    raw: str, where: str, email: ParsedEmail, trust: SenderTrust, ctx: DetectorContext,
+    c: FindingCollector,
+) -> None:  # fmt: skip
+    match = abused_hosting(raw, ctx)
+    host = host_of(raw)
+    if not match or not host:
+        return
+    pattern, service = match
+    if is_platform_own_mail(host, pattern, trust, email.from_addr):
+        return
+    c.add("URL_ABUSED_HOSTING", raw, f"{defang_url(raw)} {where}is hosted on {service}")
+
+
 class UrlChecks:
     id_prefix = "URL"
 
     def run(self, email: ParsedEmail, ctx: DetectorContext) -> list[Finding]:
         c = FindingCollector()
         from_org = org_of(email.from_addr)
+        trust = sender_trust(email, ctx)
         for url in email.urls:
             if url.source == "data_uri_href" and url.raw.lower().startswith("data:text/html"):
                 c.add("URL_DATA_URI_HTML", url.raw, f"link to {url.raw}")
             if url.source in SKIPPED_SOURCES or not url.domain:
                 continue
-            check_url(url, from_org, ctx, c, dmarc_pass=email.auth.dmarc == "pass")
+            check_url(url, from_org, ctx, c, dmarc_pass=trust.dmarc_pass)
+            where = "(form action) " if url.source == "html_form" else ""
+            check_abused_hosting(url.raw, where, email, trust, ctx, c)
+        for att in email.attachments:
+            action = att.details.get("form_action")
+            if isinstance(action, str) and host_of(action):
+                check_abused_hosting(action, f"(form action in {att.filename}) ", email, trust,
+                                     ctx, c)  # fmt: skip
         return c.findings

@@ -31,6 +31,8 @@ class DetectorContext:
     suspicious_tlds: frozenset[str] = frozenset()
     esp_trackers: frozenset[str] = frozenset()  # click-tracking domains of mail services
     intel_allowlist: frozenset[str] = frozenset()  # orgs never sent to intel providers
+    # (pattern, service name): abused hosting, always looked up (intel_never_allowlist.txt)
+    abused_hosting: tuple[tuple[str, str], ...] = ()
     keywords: dict[str, tuple[str, ...]] = field(default_factory=dict)
     confusables: dict[str, str] = field(default_factory=dict)  # single char -> ASCII
     confusable_sequences: dict[str, str] = field(default_factory=dict)  # "rn" -> "m"
@@ -53,6 +55,18 @@ def parse_list(text: str) -> frozenset[str]:
     """One lower-case entry per line; blank lines and ``#`` comments ignored."""
     items = (line.split("#", 1)[0].strip().lower() for line in text.splitlines())
     return frozenset(i.lstrip(".") for i in items if i)
+
+
+def parse_patterns(text: str) -> tuple[tuple[str, str], ...]:
+    """``<pattern>  <service name>`` per line; ``#`` comments ignored."""
+    out = []
+    for line in text.splitlines():
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        pattern, _, name = line.partition(" ")
+        out.append((pattern.lower(), name.strip() or pattern.lower()))
+    return tuple(out)
 
 
 def parse_brands(raw: dict[str, Any]) -> tuple[Brand, ...]:
@@ -83,6 +97,7 @@ def load_context() -> DetectorContext:
         suspicious_tlds=parse_list(_read("suspicious_tlds.txt")),
         esp_trackers=parse_list(_read("esp_trackers.txt")),
         intel_allowlist=parse_list(_read("intel_allowlist.txt")),
+        abused_hosting=parse_patterns(_read("intel_never_allowlist.txt")),
         keywords=parse_keywords(yaml.safe_load(_read("keywords.yaml")) or {}),
         confusables=dict(confusables.get("chars", {})),
         confusable_sequences=dict(confusables.get("sequences", {})),

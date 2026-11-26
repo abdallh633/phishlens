@@ -11,7 +11,7 @@ import ipaddress
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit, urlunsplit
 
-from phishlens.detectors._domains import org_of, owns_domain, sender_trust
+from phishlens.detectors._domains import abused_hosting, org_of, owns_domain, sender_trust
 from phishlens.detectors.base import DetectorContext
 from phishlens.models import IOC, ExtractedURL, Finding, IOCType, ParsedEmail
 from phishlens.parser.urls import host_of
@@ -48,13 +48,41 @@ def is_global_ip(value: str) -> bool:
         return False
 
 
+ATTACHMENT_ORIGIN = "attachment:"
+
+
+def safe_filename(name: str) -> str:
+    """Attacker-controlled file name for display: control characters replaced, not defanged."""
+    return "".join(ch if ch.isprintable() else "?" for ch in name)
+
+
+def ioc_filename(ioc: IOC) -> str | None:
+    """File name of an attachment-hash IOC (origin ``attachment:<filename>``)."""
+    if ioc.origin.startswith(ATTACHMENT_ORIGIN):
+        return ioc.origin[len(ATTACHMENT_ORIGIN) :]
+    return None
+
+
+def origin_label(ioc: IOC) -> str:
+    """Short origin for human output (the file name is already part of the shown IOC)."""
+    return "attachment" if ioc_filename(ioc) is not None else ioc.origin
+
+
+def short_hash(value: str) -> str:
+    return f"{value[:8]}…{value[-4:]}" if len(value) > 16 else value
+
+
 def defang_ioc(ioc: IOC) -> str:
+    """Human-readable IOC: URLs/domains/IPs defanged, hashes as ``name (sha256 abcd…wxyz)``."""
     if ioc.type == "url":
         return defang_url(ioc.value)
     if ioc.type == "domain":
         return defang_domain(ioc.value)
     if ioc.type == "ip":
         return defang_ip(ioc.value)
+    name = ioc_filename(ioc)
+    if name:
+        return f"{safe_filename(name)} (sha256 {short_hash(ioc.value)})"
     return ioc.value
 
 
@@ -129,7 +157,9 @@ def select_iocs(email: ParsedEmail, findings: list[Finding], ctx: DetectorContex
         if not _url_ok(raw):
             return
         value = normalize_url(raw)
-        selection.add(IOC("url", value, origin, priority), allowlisted(org_of(host_of(value))))
+        # Abused hosting (Google Forms, Firebase, Pages, IPFS, ...) overrides the allowlist.
+        skip = allowlisted(org_of(host_of(value))) and abused_hosting(value, ctx) is None
+        selection.add(IOC("url", value, origin, priority), skip)
 
     def add_domain(domain: str | None, origin: str, priority: int) -> None:
         org = org_of(domain)
@@ -143,7 +173,7 @@ def select_iocs(email: ParsedEmail, findings: list[Finding], ctx: DetectorContex
     # 0. attachment hashes
     for att in email.attachments:
         if att.size:
-            add("sha256", att.sha256.lower(), "attachment", P_HASH)
+            add("sha256", att.sha256.lower(), f"{ATTACHMENT_ORIGIN}{att.filename}", P_HASH)
     # 1. form actions: the credential-exfiltration endpoint
     for url in email.urls:
         if url.source == "html_form":

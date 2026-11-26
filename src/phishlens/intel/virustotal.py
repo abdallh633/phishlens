@@ -19,6 +19,7 @@ from pydantic import SecretStr
 from phishlens.intel.base import ProviderError
 from phishlens.intel.http import HttpClient, json_or_error
 from phishlens.models import IOC, IntelResult, IntelStatus, IOCType
+from phishlens.scoring.weights import IntelThresholds, Thresholds, default_weights
 
 API = "https://www.virustotal.com/api/v3"
 GUI = "https://www.virustotal.com/gui"
@@ -36,12 +37,17 @@ def url_id(url: str) -> str:
     return base64.urlsafe_b64encode(url.encode("utf-8")).decode("ascii").rstrip("=")
 
 
-def verdict(stats: dict[str, Any]) -> IntelStatus:
+def verdict(stats: dict[str, Any], thresholds: Thresholds) -> IntelStatus:
+    """Per-IOC-type thresholds from weights.yaml (``intel_thresholds``).
+
+    malicious engines >= ``malicious`` → malicious; malicious + suspicious engines >=
+    ``suspicious`` → suspicious; else clean (even with one engine: see intel_checks).
+    """
     malicious = int(stats.get("malicious", 0) or 0)
     suspicious = int(stats.get("suspicious", 0) or 0)
-    if malicious >= 3:
+    if malicious >= thresholds.malicious:
         return "malicious"
-    if malicious >= 1 or suspicious >= 1:
+    if malicious + suspicious >= thresholds.suspicious:
         return "suspicious"
     return "clean"
 
@@ -52,8 +58,14 @@ class VirusTotal:
     per_minute = 4.0
     daily_limit: int | None = 500
 
-    def __init__(self, api_key: SecretStr, http: HttpClient | None = None) -> None:
+    def __init__(
+        self,
+        api_key: SecretStr,
+        http: HttpClient | None = None,
+        thresholds: IntelThresholds | None = None,
+    ) -> None:
         self._key = api_key
+        self.thresholds = thresholds or default_weights().intel_thresholds
         self.http = http or HttpClient(
             "VirusTotal",
             auth_message="VirusTotal key rejected, check VT_API_KEY in .env",
@@ -88,7 +100,7 @@ class VirusTotal:
         return IntelResult(
             provider=self.name,
             ioc=ioc,
-            status=verdict(stats),
+            status=verdict(stats, self.thresholds.for_type(ioc.type)),
             malicious=malicious,
             suspicious=suspicious,
             total=total,

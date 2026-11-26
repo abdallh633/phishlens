@@ -97,6 +97,10 @@ CASES: dict[str, tuple[E, E]] = {
         lambda: make_email(urls=[url("data:text/html;base64,PGgxPkhpPC9oMT4=")]),
         lambda: make_email(urls=[url("data:text/html;base64,PGgxPkhpPC9oMT4=", "html_img")]),
     ),
+    "URL_ABUSED_HOSTING": (
+        lambda: make_email(urls=[url("https://docs.google.com/forms/d/e/1FAIp/viewform")]),
+        lambda: make_email(urls=[url("https://docs.google.com/spreadsheets/d/1x/edit")]),
+    ),
     # ---------------------------------------------------------------- attachments
     "ATT_DOUBLE_EXT": (
         lambda: make_email(

@@ -1,6 +1,7 @@
 """sqlite cache of intel results plus the persisted per-provider daily budget.
 
-Key: (provider, ioc_type, ioc_value). TTL: malicious/suspicious 24 h, clean/unknown 6 h.
+Key: (provider, ioc_type, ioc_value). Default TTL: malicious/suspicious 24 h, clean 6 h,
+unknown 1 h (configurable via Settings / PHISHLENS_TTL_*).
 ``error`` and ``skipped`` results are never cached. The clock is injectable for tests.
 """
 
@@ -19,7 +20,7 @@ TTL_SECONDS: dict[str, int] = {
     "malicious": 24 * 3600,
     "suspicious": 24 * 3600,
     "clean": 6 * 3600,
-    "unknown": 6 * 3600,
+    "unknown": 3600,
 }
 
 _SCHEMA = """
@@ -47,7 +48,13 @@ def utc_day(epoch: float) -> str:
 
 
 class IntelCache:
-    def __init__(self, path: Path | str, clock: Callable[[], float] = time.time) -> None:
+    def __init__(
+        self,
+        path: Path | str,
+        clock: Callable[[], float] = time.time,
+        ttls: dict[str, int] | None = None,
+    ) -> None:
+        self.ttls = dict(TTL_SECONDS if ttls is None else ttls)
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.path = path
@@ -90,7 +97,7 @@ class IntelCache:
 
     def put(self, result: IntelResult) -> bool:
         """Store a result; returns False for statuses that are never cached."""
-        ttl = TTL_SECONDS.get(result.status)
+        ttl = self.ttls.get(result.status)
         if ttl is None:
             return False
         now = self.clock()

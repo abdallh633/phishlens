@@ -38,7 +38,7 @@ def test_cache_round_trip_uses_current_ioc(clock: FakeClock) -> None:
 
 @pytest.mark.parametrize(
     ("status", "ttl"), [("malicious", 86400), ("suspicious", 86400), ("clean", 21600),
-                        ("unknown", 21600)]
+                        ("unknown", 3600)]
 )  # fmt: skip
 def test_cache_ttls(clock: FakeClock, status: str, ttl: int) -> None:
     assert TTL_SECONDS[status] == ttl

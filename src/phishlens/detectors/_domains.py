@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ipaddress
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 from phishlens.detectors.base import Brand, DetectorContext
 from phishlens.models import ParsedEmail
@@ -146,6 +147,41 @@ def sender_trust(email: ParsedEmail, ctx: DetectorContext) -> SenderTrust:
         dmarc_pass=email.auth.dmarc == "pass",
         brand=brand_for_domain(email.from_addr, ctx),
     )
+
+
+def abused_hosting(url: str, ctx: DetectorContext) -> tuple[str, str] | None:
+    """``(pattern, service)`` when the URL is on a commonly abused hosting platform."""
+    try:
+        parts = urlsplit(url if "://" in url else f"http://{url}")
+        host = (parts.hostname or "").lower().rstrip(".")
+    except ValueError:
+        return None
+    path = parts.path.lower()
+    for pattern, service in ctx.abused_hosting:
+        if pattern.startswith("*."):
+            suffix = pattern[1:]  # ".web.app"
+            if host.endswith(suffix) and host != suffix[1:]:
+                return pattern, service
+            continue
+        p_host, slash, p_path = pattern.partition("/")
+        if host in (p_host, f"www.{p_host}") and (not slash or path.startswith(f"/{p_path}")):
+            return pattern, service
+    return None
+
+
+def is_platform_own_mail(
+    url_host: str, pattern: str, trust: SenderTrust, from_addr: str | None
+) -> bool:
+    """Is the sender the platform itself (DMARC-authenticated), or its own SharePoint tenant?"""
+    if not trust.dmarc_pass or not from_addr:
+        return False
+    if same_org(url_host, from_addr):
+        return True
+    if pattern == "*.sharepoint.com":
+        tenant = url_host.split(".", 1)[0].removesuffix("-my")
+        sender_label = domain_label(org_of(from_addr) or "")
+        return bool(sender_label) and tenant == sender_label
+    return False
 
 
 def _words(text: str) -> str:

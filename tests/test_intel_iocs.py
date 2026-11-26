@@ -52,7 +52,7 @@ def test_priorities_dedupe_and_skips() -> None:
     attachment_hash = email.attachments[0].sha256
     selection = select_iocs(email, run_all(email), load_context())
     assert _ids(selection.lookups) == [
-        (0, "sha256", attachment_hash, "attachment"),
+        (0, "sha256", attachment_hash, "attachment:invoice.html"),
         (1, "url", "https://form.attacker.example.net/collect", "form_action"),
         (1, "domain", "example.net", "form_action"),
         (1, "url", "https://collect.attacker.example.net/p.php", "form_action"),

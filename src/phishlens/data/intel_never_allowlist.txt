@@ -1,0 +1,58 @@
+# Legitimate platforms that are commonly abused to host phishing pages, forms and payloads.
+# A URL matching one of these is ALWAYS sent to intel (it overrides intel_allowlist.txt) and
+# raises URL_ABUSED_HOSTING (low) unless the sender is that platform's own DMARC-authenticated
+# domain (for SharePoint: the sender's own tenant).
+#
+# Format: <pattern>  <service name>
+#   host            exact host                 (forms.gle)
+#   host/path       host + path prefix         (docs.google.com/forms)
+#   *.suffix        any subdomain of suffix    (*.web.app)
+docs.google.com/forms          Google Forms
+forms.gle                      Google Forms
+sites.google.com               Google Sites
+drive.google.com               Google Drive
+docs.google.com/document       Google Docs
+docs.google.com/presentation   Google Slides
+docs.google.com/drawings       Google Drawings
+storage.googleapis.com         Google Cloud Storage
+firebasestorage.googleapis.com Firebase Storage
+*.web.app                      Firebase Hosting
+*.firebaseapp.com              Firebase Hosting
+*.appspot.com                  Google App Engine
+script.google.com              Google Apps Script
+forms.office.com               Microsoft Forms
+forms.microsoft.com            Microsoft Forms
+*.blob.core.windows.net        Azure Blob Storage
+*.web.core.windows.net         Azure Static Website
+*.azurewebsites.net            Azure App Service
+*.sharepoint.com               SharePoint / OneDrive
+onedrive.live.com              OneDrive
+1drv.ms                        OneDrive
+*.r2.dev                       Cloudflare R2
+*.pages.dev                    Cloudflare Pages
+*.workers.dev                  Cloudflare Workers
+*.trycloudflare.com            Cloudflare Tunnel
+*.netlify.app                  Netlify
+*.vercel.app                   Vercel
+*.github.io                    GitHub Pages
+raw.githubusercontent.com      GitHub raw content
+*.glitch.me                    Glitch
+*.repl.co                      Replit
+*.replit.app                   Replit
+*.herokuapp.com                Heroku
+*.onrender.com                 Render
+*.surge.sh                     Surge
+*.weebly.com                   Weebly
+*.wixsite.com                  Wix
+*.webflow.io                   Webflow
+*.000webhostapp.com            000webhost
+ipfs.io                        IPFS gateway
+*.ipfs.dweb.link               IPFS gateway
+*.ipfs.w3s.link                IPFS gateway
+gateway.pinata.cloud           IPFS gateway
+dropbox.com/s                  Dropbox shared link
+dl.dropboxusercontent.com      Dropbox content
+*.s3.amazonaws.com             Amazon S3
+s3.amazonaws.com               Amazon S3
+*.ngrok-free.app               ngrok tunnel
+*.ngrok.io                     ngrok tunnel
