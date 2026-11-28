@@ -2,6 +2,7 @@
   "limit": 500,
   "seed": 1337,
   "model_version": "url-hgb_domain-20261126",
+  "ml_policy": "full",
   "runs": {
     "without_ml": {
       "sets": {
@@ -37,6 +38,7 @@
             "HDR_FREEMAIL_BRAND": 0.0025,
             "ATT_EXECUTABLE": 0.0025,
             "URL_PUNYCODE": 0.0025,
+            "CNT_PAYMENT_REQUEST": 0.0025,
             "ATT_HTML_SMUGGLING": 0.0025
           }
         },
@@ -122,7 +124,7 @@
             "suspicious": 152,
             "malicious": 19
           },
-          "mean_score": 25.7,
+          "mean_score": 25.8,
           "firing_rate": {
             "ML_URL_PHISHY": 0.3548,
             "HDR_DISPLAYNAME_SPOOF": 0.3127,
@@ -147,6 +149,7 @@
             "HDR_FREEMAIL_BRAND": 0.0025,
             "ATT_EXECUTABLE": 0.0025,
             "URL_PUNYCODE": 0.0025,
+            "CNT_PAYMENT_REQUEST": 0.0025,
             "ATT_HTML_SMUGGLING": 0.0025
           }
         },
@@ -157,32 +160,32 @@
             "clean": 495,
             "suspicious": 5
           },
-          "mean_score": 16.7,
+          "mean_score": 16.6,
           "firing_rate": {
             "AUTH_MISSING": 1.0,
             "HDR_RETURNPATH_MISMATCH": 0.64,
             "HDR_REPLYTO_MISMATCH": 0.21,
             "RCV_TIME_ANOMALY": 0.176,
             "CNT_URGENCY": 0.018,
-            "ML_URL_PHISHY": 0.01
+            "ML_URL_PHISHY": 0.008
           }
         },
         "stress": {
           "messages": 250,
           "analyzed": 250,
           "verdicts": {
-            "suspicious": 67,
-            "clean": 183
+            "suspicious": 56,
+            "clean": 194
           },
-          "mean_score": 19.2,
+          "mean_score": 17.9,
           "firing_rate": {
             "AUTH_MISSING": 1.0,
             "HDR_RETURNPATH_MISMATCH": 0.176,
             "RCV_TIME_ANOMALY": 0.156,
-            "ML_URL_PHISHY": 0.152,
             "URL_FORM_ACTION": 0.096,
             "URL_TEXT_MISMATCH": 0.08,
             "HDR_REPLYTO_MISMATCH": 0.076,
+            "ML_URL_PHISHY": 0.064,
             "CNT_URGENCY": 0.048,
             "URL_IP_HOST": 0.016,
             "URL_SHORTENER": 0.016,
@@ -215,13 +218,13 @@
       },
       "stress_at_suspicious": {
         "tp": 171,
-        "fp": 67,
+        "fp": 56,
         "fn": 232,
-        "tn": 183,
-        "precision": 0.7185,
+        "tn": 194,
+        "precision": 0.7533,
         "recall": 0.4243,
-        "f1": 0.5335,
-        "fpr": 0.268
+        "f1": 0.5429,
+        "fpr": 0.224
       }
     }
   }

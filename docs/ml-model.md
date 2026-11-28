@@ -95,16 +95,39 @@ of the registered label (random-looking names).
 
 Email-level impact (offline, [evaluation.md](evaluation.md)): on 403 real phishing / 500
 benign emails, adding the model raises recall at ≥ suspicious from 29.5% to 42.4% (F1 0.454 →
-0.591) for a benign FPR of 0.4% → 1.0%.
+0.591) for a benign FPR of 0.4% → 1.0%. It fires on 6.4% of hard_ham (link-heavy legitimate
+mail), down from 15.2% before the per-email control described under Scoring.
 
 ## Scoring
 
 `ML_URL_PHISHY`: **high** (prob ≥ `t_high`) 20 points, **medium** (`t_medium` ≤ prob <
 `t_high`) 10 points, category `url` (shared on purpose with the URL heuristics; see
-[scoring.md](scoring.md)). Scored URLs: body links, form actions (body and HTML attachments)
-and QR codes, at most 50 per email. Not scored: `data:` URIs, images, allowlisted orgs, and the
-DMARC-authenticated sender brand's own domains. Evidence example:
-`ML model: 0.98 phishing probability for hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&s=1 (threshold 0.69)`.
+[scoring.md](scoring.md)). Candidate URLs: body links, form actions (body and HTML
+attachments) and QR codes. Not scored: `data:` URIs, images, allowlisted orgs, the
+DMARC-authenticated sender *brand's* own domains, and ESP click-tracker domains. Evidence
+example: `ML model: 0.98 phishing probability for hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&s=1 (domain paypa1-account[.]com, threshold 0.69)`.
+
+### Per-email multiple-comparison control (v1.0.0)
+
+Thresholds are set per URL (validation FPR 1% / 5%), but a verdict is per email. An email
+with 30 links gets 30 chances to cross a threshold. Two rules keep the per-email error rate in
+check:
+
+1. **One test per registered domain.** The model only sees the registered domain and TLD, so
+   40 links to one domain are a single test. Each domain is scored once, and its
+   highest-probability URL is kept as evidence (at most 50 domains per email).
+2. **A stricter threshold for link-heavy mail.** When an email has **more than 5** distinct
+   scored domains, only `prob ≥ t_strict` raises a finding. `t_strict` = 0.7765 is the
+   threshold at validation FPR ≤ 0.2%, and it's stored in the manifest. Lower probabilities
+   are still listed in the report, but they add nothing.
+
+This is a simplified, Bonferroni-style family-wise correction: more tests per email, so a
+stricter threshold per test. It isn't an exact Bonferroni bound, because the threshold steps
+once at 5 domains instead of scaling with the count, and the domains in one email aren't
+independent. On the evaluation corpora it cut the hard_ham firing rate from 15.2% to 6.4%
+without losing a single phishing email: every phishing email where ML fired had 4 or fewer
+scored domains. The measurements, including two variants that were tried and rejected, are in
+[evaluation.md](evaluation.md#per-email-ml-control-v100).
 Per-feature contributions are not shown: they are not cheap to compute for a calibrated
 gradient-boosting model.
 
@@ -136,6 +159,13 @@ supply-chain risk. PhishLens therefore:
 - **Old benign check:** SpamAssassin ham is from 2002–2003 (http links, older domains). It is
   the only freely licensed corpus of real deep links we found, but it is not modern mail.
 - Not a standalone verdict: it adds at most 20 points in a category with diminishing returns.
+- **Platform priors:** on abused hosting (`workers.dev`, `r2.dev`, `pages.dev`, Google Forms)
+  the model scores the *platform's* registered domain, not the attacker's subdomain. A high
+  probability there means "this platform is abused a lot", which is useful but coarse. The
+  `URL_ABUSED_HOSTING` finding and intel lookups are the more specific signals.
+- **Link-heavy phishing:** a phishing email that pads itself with more than 5 benign-looking
+  domains is held to `t_strict`. In the 2024 corpus no such email depended on ML, but an
+  attacker could use this deliberately.
 
 ## How to retrain
 

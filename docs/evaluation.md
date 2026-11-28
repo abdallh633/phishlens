@@ -37,7 +37,7 @@ At **≥ suspicious**, the operating point for "look at this":
 | | Recall (phish) | Precision | F1 | Benign FPR (easy_ham) | Stress FPR (hard_ham) |
 |---|---:|---:|---:|---:|---:|
 | Heuristics only | 29.5% | 0.984 | 0.454 | 0.4% | 19.2% |
-| Heuristics + ML | **42.4%** | 0.972 | **0.591** | 1.0% | 26.8% |
+| Heuristics + ML | **42.4%** | 0.972 | **0.591** | 1.0% | 22.4% |
 
 At **≥ malicious** (score ≥ 60):
 
@@ -52,18 +52,67 @@ Verdicts (heuristics + ML):
 |---|---:|---:|---:|
 | phishing (403) | 232 | 152 | 19 |
 | easy_ham (500) | 495 | 5 | 0 |
-| hard_ham (250) | 183 | 67 | 0 |
+| hard_ham (250) | 194 | 56 | 0 |
 
 **What ML adds:** +52 phishing emails flagged (recall +12.9 points, F1 +0.14) for +3 benign
-false positives (FPR 0.4% → 1.0%). The model fires on 35.5% of phishing emails, 1.0% of
-easy_ham and 15.2% of hard_ham. The hard_ham rate shows the per-email effect: a newsletter
-with dozens of links gives the model dozens of chances, even though the per-URL FPR is 0.67%.
+false positives (FPR 0.4% → 1.0%). The model fires on 35.5% of phishing emails, 0.8% of
+easy_ham and 6.4% of hard_ham. In v0.5.0 the hard_ham rate was 15.2%, because a newsletter
+with dozens of links gave the model dozens of chances. The per-email control below fixed that
+(v1.0.0).
+
+## Per-email ML control (v1.0.0)
+
+The URL model has a per-URL false-positive rate of 0.67% at `t_high`, but an email is judged
+on *all* its links. In v0.5.0 the model fired on 15.2% of hard_ham: one link-heavy
+newsletter is many tests. Three steps were each measured on the same emails (offline,
+heuristics + ML, at ≥ suspicious). Rows marked † are exact replays: the per-domain
+probabilities and non-ML findings of every email were collected once, and the variant was
+re-scored with the real scoring engine. Every replayed row that was also run end-to-end
+matched to the email. The final row is a full `scripts/evaluate.py` run.
+
+| Step | Change | Recall (phish) | easy_ham FPR | hard_ham FPR | **ML fires on hard_ham** |
+|---|---|---:|---:|---:|---:|
+| *v0.5.0* | every URL is a test (≤ 50 URLs) | 42.4% | 1.0% | 26.8% | 15.2% |
+| 1 | one test per registered domain (≤ 50 domains) | 42.4% | 1.0% | 28.4% | 19.6% |
+| 2 as briefed | + skip ESP trackers **and** the DMARC-passing sender's own domain | **38.5%** ✗ | 1.0% | 28.4% | 19.6% |
+| 2 shipped † | + skip ESP trackers only | 42.4% | 1.0% | 28.4% | 19.6% |
+| 3 as briefed | + in emails with > 5 domains, `t_high`..`t_strict` becomes *medium* (with the step-2 sender skip) | 38.5% | 1.0% | 22.8% | 19.6% ✗ |
+| 3 shipped † | + in emails with > 5 domains, **only `p ≥ t_strict` raises a finding** | 42.4% | 1.0% | 22.4% | **6.4%** |
+| **v1.0.0** (+ `CNT_PAYMENT_REQUEST`) | full run | **42.4%** | **1.0%** | **22.4%** | **6.4%** ✓ |
+
+Acceptance was hard_ham ML firing ≤ 8% with phishing recall dropping by no more than 2
+points. The result is 6.4%, with recall unchanged.
+
+What the measurements showed:
+
+- **Step 1 alone raises the firing rate.** Scoring counts `ML_URL_PHISHY` once per email
+  anyway, so de-duplicating URLs removes no hits. And the cap of 50 now counts domains instead
+  of URLs, so link-heavy emails get *more* distinct domains scored. Step 1 is still right: it
+  defines what a "test" is (the model only sees the registered domain), and step 3 depends on
+  it.
+- **The sender-org skip costs recall and buys nothing here.** 16 phishing emails sent from
+  attacker-owned, DMARC-passing domains linked to their own domain, and they lost their ML
+  signal. That's case study 02's lesson again: DMARC passing isn't the same as safe. The
+  benign corpora are from 2002 and have no DMARC, so the skip couldn't help on them. It stays
+  available (`MlPolicy(skip_sender_org=True)`) but is off by default.
+- **Demoting to *medium* doesn't reduce firing.** A medium finding still fires (10 points).
+  It lowered hard_ham FPR at ≥ suspicious, but not how often the model fires.
+- **Where the hard_ham hits were:** 40 of the 49 hard_ham emails where ML fired had more than
+  5 scored domains, mostly affiliate and ad-network domains sitting on a calibration plateau
+  just above `t_high`. All 143 phishing emails where ML fired had **4 or fewer**. That's why a
+  stricter rule for link-heavy mail costs no recall here.
+
+`t_strict` = 0.7765 is the threshold at validation FPR ≤ 0.2%. It was computed without
+retraining, by `scripts/compute_t_strict.py`, which re-creates the seeded, domain-grouped
+split. Before writing anything, it verifies that the split sizes, the URL count, `t_high` and
+`t_medium` all match the manifest. Its measured validation FPR is 0.06%, because isotonic
+calibration produces steps.
 
 ### Most useful detectors on phishing (firing rate, with ML)
 
 | Finding | Phishing | easy_ham | hard_ham |
 |---|---:|---:|---:|
-| ML_URL_PHISHY | 35.5% | 1.0% | 15.2% |
+| ML_URL_PHISHY | 35.5% | 0.8% | 6.4% |
 | HDR_DISPLAYNAME_SPOOF | 31.3% | 0.0% | 0.8% |
 | CNT_URGENCY | 19.1% | 1.8% | 4.8% |
 | URL_ABUSED_HOSTING | 17.9% | 0.0% | 0.0% |
@@ -71,6 +120,7 @@ with dozens of links gives the model dozens of chances, even though the per-URL 
 | HDR_RETURNPATH_MISMATCH | 10.4% | 64.0% | 17.6% |
 | AUTH_DKIM_DOMAIN_MISALIGNED | 8.4% | 0.0% | 0.0% |
 | CNT_CREDENTIAL_REQUEST | 6.5% | 0.0% | 0.4% |
+| CNT_PAYMENT_REQUEST (v1.0.0) | 0.2% | 0.0% | 0.0% |
 
 ### Top false-positive drivers on legitimate mail
 
@@ -80,7 +130,7 @@ with dozens of links gives the model dozens of chances, even though the per-URL 
 | HDR_RETURNPATH_MISMATCH | 64.0% | 17.6% | Mailing lists and ESPs (low, 5 pts, by design). |
 | HDR_REPLYTO_MISMATCH | 21.0% | 7.6% | Mailing lists set Reply-To to the list. |
 | RCV_TIME_ANOMALY | 17.6% | 15.6% | 2002 relay clocks. |
-| ML_URL_PHISHY | 1.0% | 15.2% | Link-heavy newsletters (see above). |
+| ML_URL_PHISHY | 0.8% | 6.4% | Was 15.2% on hard_ham before the per-email control (see above). |
 | URL_FORM_ACTION | 0.0% | 9.6% | Newsletter forms that POST (e.g. subscriptions). |
 | URL_TEXT_MISMATCH | 0.0% | 8.0% | Affiliate / click-tracking links showing the merchant's domain. |
 
