@@ -1,0 +1,60 @@
+Return-Path: <bounces+4812-sample=example.com@em4812.news.example.org>
+Received: from o1.ptr4812.news.example.org (o1.ptr4812.news.example.org [203.0.113.18]) by mx1.example.com (Postfix) with ESMTPS id 1NWS for <victim@example.com>; Tue, 25 Nov 2025 14:00:06 +0000
+Received: by filter-send-4812 with SMTP id sample06; Tue, 25 Nov 2025 14:00:05 +0000
+ARC-Seal: i=1; a=rsa-sha256; d=example.com; s=arc; cv=none; b=SAMPLE
+ARC-Authentication-Results: i=1; mx1.example.com; spf=pass smtp.mailfrom=em4812.news.example.org; dkim=pass header.d=news.example.org; dmarc=pass header.from=news.example.org
+Authentication-Results: mx1.example.com; spf=pass smtp.mailfrom=em4812.news.example.org; dkim=pass header.d=news.example.org header.s=s1; dmarc=pass header.from=news.example.org
+From: "Example Monthly" <newsletter@news.example.org>
+To: victim@example.com
+Subject: Example Monthly: Q1 roadmap, release 4.12 and more
+Date: Tue, 25 Nov 2025 14:00:04 +0000
+Message-ID: <newsletter-2025-11.4812@news.example.org>
+List-Unsubscribe: <https://news.example.org/unsubscribe>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="b06-alt"
+
+--b06-alt
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Example Monthly - November 2025
+
+Hi there, here is what happened at Example this month.
+
+- Quarterly product roadmap: what ships in Q1: https://news.example.org/roadmap-q1
+- Customer story: scaling support with fewer tickets: https://news.example.org/customer-story-support
+- Five tips for safer remote work: https://news.example.org/remote-work-tips
+- Webinar: building accessible dashboards: https://news.example.org/webinar-accessible-dashboards
+- Release notes 4.12: faster search and new filters: https://news.example.org/release-4-12
+- Community spotlight: the November meetup: https://news.example.org/community-november
+- Engineering blog: how we cut build times in half: https://news.example.org/build-times
+- Ask the team: your questions about data export: https://news.example.org/ask-data-export
+- Pricing update for annual plans: https://news.example.org/pricing-annual
+- Event recap: Example Conf 2025: https://news.example.org/example-conf-recap
+- Security notice: improving account protection: https://news.example.org/security-protection
+- Help center: new getting-started guides: https://news.example.org/help-getting-started
+
+Manage preferences: https://news.example.org/preferences
+Unsubscribe: https://news.example.org/unsubscribe
+
+--b06-alt
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Example Monthly - November 2025</title></head>
+<body style="margin:0;background:#f3f4f6;font-family:Segoe UI,Arial,sans-serif;color:#1f2937">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;margin:24px 0;border-top:4px solid #0f6cbd">
+<tr><td style="padding:28px 32px;font-size:15px;line-height:1.55">
+<p style="font-size:22px;font-weight:700;margin:0">Example Monthly</p>
+<p style="color:#6b7280;margin:4px 0 18px">November 2025 &middot; news.example.org</p>
+<p>Hi there, here is what happened at Example this month.</p>
+<table role="presentation" width="100%"><tr><td style="padding:12px 0;border-bottom:1px solid #e5e7eb"><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE001-news.example.org-roadmap-q1" style="font-size:16px;color:#0f6cbd;text-decoration:none">Quarterly product roadmap: what ships in Q1</a><br><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE001-news.example.org-roadmap-q1" style="font-size:13px">Read more</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE002-news.example.org-share-roadmap-q1" style="font-size:13px">Share</a></td></tr><tr><td style="padding:12px 0;border-bottom:1px solid #e5e7eb"><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE003-news.example.org-customer-story-support" style="font-size:16px;color:#0f6cbd;text-decoration:none">Customer story: scaling support with fewer tickets</a><br><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE003-news.example.org-customer-story-support" style="font-size:13px">Read more</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE004-news.example.org-share-customer-story-support" style="font-size:13px">Share</a></td></tr><tr><td style="padding:12px 0;border-bottom:1px solid #e5e7eb"><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE005-news.example.org-remote-work-tips" style="font-size:16px;color:#0f6cbd;text-decoration:none">Five tips for safer remote work</a><br><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE005-news.example.org-remote-work-tips" style="font-size:13px">Read more</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE006-news.example.org-share-remote-work-tips" style="font-size:13px">Share</a></td></tr><tr><td style="padding:12px 0;border-bottom:1px solid #e5e7eb"><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE007-news.example.org-webinar-accessible-dashboards" style="font-size:16px;color:#0f6cbd;text-decoration:none">Webinar: building accessible dashboards</a><br><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE007-news.example.org-webinar-accessible-dashboards" style="font-size:13px">Read more</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE008-news.example.org-share-webinar-accessible-dashboards" style="font-size:13px">Share</a></td></tr><tr><td style="padding:12px 0;border-bottom:1px solid #e5e7eb"><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE009-news.example.org-release-4-12" style="font-size:16px;color:#0f6cbd;text-decoration:none">Release notes 4.12: faster search and new filters</a><br><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE009-news.example.org-release-4-12" style="font-size:13px">Read more</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE010-news.example.org-share-release-4-12" style="font-size:13px">Share</a></td></tr><tr><td style="padding:12px 0;border-bottom:1px solid #e5e7eb"><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE011-news.example.org-community-november" style="font-size:16px;color:#0f6cbd;text-decoration:none">Community spotlight: the November meetup</a><br><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE011-news.example.org-community-november" style="font-size:13px">Read more</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE012-news.example.org-share-community-november" style="font-size:13px">Share</a></td></tr><tr><td style="padding:12px 0;border-bottom:1px solid #e5e7eb"><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE013-news.example.org-build-times" style="font-size:16px;color:#0f6cbd;text-decoration:none">Engineering blog: how we cut build times in half</a><br><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE013-news.example.org-build-times" style="font-size:13px">Read more</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE014-news.example.org-share-build-times" style="font-size:13px">Share</a></td></tr><tr><td style="padding:12px 0;border-bottom:1px solid #e5e7eb"><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE015-news.example.org-ask-data-export" style="font-size:16px;color:#0f6cbd;text-decoration:none">Ask the team: your questions about data export</a><br><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE015-news.example.org-ask-data-export" style="font-size:13px">Read more</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE016-news.example.org-share-ask-data-export" style="font-size:13px">Share</a></td></tr><tr><td style="padding:12px 0;border-bottom:1px solid #e5e7eb"><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE017-news.example.org-pricing-annual" style="font-size:16px;color:#0f6cbd;text-decoration:none">Pricing update for annual plans</a><br><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE017-news.example.org-pricing-annual" style="font-size:13px">Read more</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE018-news.example.org-share-pricing-annual" style="font-size:13px">Share</a></td></tr><tr><td style="padding:12px 0;border-bottom:1px solid #e5e7eb"><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE019-news.example.org-example-conf-recap" style="font-size:16px;color:#0f6cbd;text-decoration:none">Event recap: Example Conf 2025</a><br><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE019-news.example.org-example-conf-recap" style="font-size:13px">Read more</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE020-news.example.org-share-example-conf-recap" style="font-size:13px">Share</a></td></tr><tr><td style="padding:12px 0;border-bottom:1px solid #e5e7eb"><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE021-news.example.org-security-protection" style="font-size:16px;color:#0f6cbd;text-decoration:none">Security notice: improving account protection</a><br><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE021-news.example.org-security-protection" style="font-size:13px">Read more</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE022-news.example.org-share-security-protection" style="font-size:13px">Share</a></td></tr><tr><td style="padding:12px 0;border-bottom:1px solid #e5e7eb"><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE023-news.example.org-help-getting-started" style="font-size:16px;color:#0f6cbd;text-decoration:none">Help center: new getting-started guides</a><br><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE023-news.example.org-help-getting-started" style="font-size:13px">Read more</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE024-news.example.org-share-help-getting-started" style="font-size:13px">Share</a></td></tr></table>
+<p style="font-size:12px;color:#6b7280;margin-top:28px">You are receiving this because you
+subscribed at example.org. Example Inc., 100 Example Street, Example City.<br><a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE100-news.example.org-preferences" style="color:#6b7280">Manage preferences</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE101-news.example.org-unsubscribe" style="color:#6b7280">Unsubscribe</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE102-news.example.org-view-2025-11" style="color:#6b7280">View in browser</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE103-www.example.org-privacy" style="color:#6b7280">Privacy policy</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE104-help.example.org-" style="color:#6b7280">Help center</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE105-www.example.org-contact" style="color:#6b7280">Contact us</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE106-blog.example.org-" style="color:#6b7280">Blog</a> &middot; <a href="https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE107-www.example.org-careers" style="color:#6b7280">Careers</a></p>
+</td></tr></table></td></tr></table>
+</body></html>
+
+--b06-alt--

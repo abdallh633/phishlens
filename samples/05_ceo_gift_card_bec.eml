@@ -1,0 +1,52 @@
+Return-Path: <daniel.reyes.office@gmail.com>
+Received: from mail-sor-f69.google.com (mail-sor-f69.google.com [198.51.100.69]) by mx1.example.com (Postfix) with ESMTPS id 8BEC for <victim@example.com>; Fri, 21 Nov 2025 10:03:27 +0000
+Authentication-Results: mx1.example.com; spf=pass smtp.mailfrom=gmail.com; dkim=pass header.d=gmail.com header.s=20230601; dmarc=pass header.from=gmail.com
+From: "Daniel Reyes" <daniel.reyes.office@gmail.com>
+Reply-To: d.reyes.ceo@outlook.com
+To: victim@example.com
+Subject: Urgent request - are you available?
+Date: Fri, 21 Nov 2025 10:03:25 +0000
+Message-ID: <CAsample05.favour@mail.gmail.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="b05-alt"
+
+--b05-alt
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Hi,
+
+Are you at your desk? I need you to handle something for me urgently and confidentially.
+
+I am in a board meeting and can't take calls. We need 8 Apple gift cards ($200 each) for a
+client appreciation event today. Please purchase them and send me the codes by email as soon
+as possible. I will make sure you are reimbursed this afternoon.
+
+Keep this between us for now, it's a surprise.
+
+Daniel Reyes
+Chief Executive Officer
+Sent from my iPhone
+
+--b05-alt
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Quick favour</title></head>
+<body style="margin:0;background:#f3f4f6;font-family:Segoe UI,Arial,sans-serif;color:#1f2937">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;margin:24px 0;border-top:4px solid #6b7280">
+<tr><td style="padding:28px 32px;font-size:15px;line-height:1.55">
+<p>Hi,</p>
+<p>Are you at your desk? I need you to handle something for me <b>urgently</b> and
+confidentially.</p>
+<p>I am in a board meeting and can't take calls. We need 8 Apple gift cards ($200 each) for a
+client appreciation event today. Please purchase them and send me the codes by email as soon
+as possible. I will make sure you are reimbursed this afternoon.</p>
+<p>Keep this between us for now, it's a surprise.</p>
+<p>Daniel Reyes<br>Chief Executive Officer<br><span style="color:#6b7280">Sent from my iPhone</span></p>
+</td></tr></table></td></tr></table>
+</body></html>
+
+--b05-alt--

@@ -52,6 +52,8 @@ dev = [
     "mypy>=1.10",
     "types-requests",
     "types-PyYAML",
+    "qrcode>=7.4",  # scripts/make_samples.py (QR sample)
+    "build>=1.2",
 ]
 
 [project.scripts]

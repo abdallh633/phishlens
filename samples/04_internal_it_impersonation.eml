@@ -1,0 +1,53 @@
+Return-Path: <examplecorp.it.helpdesk@gmail.com>
+Received: from mail-sor-f41.google.com (mail-sor-f41.google.com [198.51.100.41]) by mx1.example.com (Postfix) with ESMTPS id 5HDK for <victim@example.com>; Thu, 13 Nov 2025 15:21:09 +0000
+Received: by mail-sor-f41.google.com with SMTP id a1sample for <victim@example.com>; Thu, 13 Nov 2025 07:21:08 -0800 (PST)
+ARC-Seal: i=1; a=rsa-sha256; d=example.com; s=arc; cv=none; b=SAMPLE
+ARC-Authentication-Results: i=1; mx1.example.com; spf=pass smtp.mailfrom=gmail.com; dkim=pass header.d=gmail.com; dmarc=pass header.from=gmail.com
+Authentication-Results: mx1.example.com; spf=pass smtp.mailfrom=gmail.com; dkim=pass header.d=gmail.com header.s=20230601; dmarc=pass header.from=gmail.com
+From: "IT Helpdesk example.com" <examplecorp.it.helpdesk@gmail.com>
+Reply-To: examplecorp-servicedesk@outlook.com
+To: victim@example.com
+Subject: Mailbox migration - confirm your account today
+Date: Thu, 13 Nov 2025 07:21:08 -0800
+Message-ID: <CAsample04.migration@mail.gmail.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="b04-alt"
+
+--b04-alt
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Hi,
+
+We are migrating Example Corp mailboxes to the new mail server this weekend. To avoid losing
+access, please confirm your account details using the IT verification form below by end of day:
+
+https://docs.google.com/forms/d/e/1FAIpQLSc-SAMPLE-example-account-check/viewform
+
+If you have any issues reply to this email and our helpdesk will help you.
+
+Thanks,
+IT Helpdesk
+Example Corp
+
+--b04-alt
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Mailbox migration</title></head>
+<body style="margin:0;background:#f3f4f6;font-family:Segoe UI,Arial,sans-serif;color:#1f2937">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;margin:24px 0;border-top:4px solid #374151">
+<tr><td style="padding:28px 32px;font-size:15px;line-height:1.55">
+<p>Hi,</p>
+<p>We are migrating Example Corp mailboxes to the new mail server this weekend. To avoid
+losing access, please confirm your account details using the IT verification form below
+by <b>end of day</b>:</p>
+<p><a href="https://docs.google.com/forms/d/e/1FAIpQLSc-SAMPLE-example-account-check/viewform">IT account verification form</a></p>
+<p>If you have any issues reply to this email and our helpdesk will help you.</p>
+<p>Thanks,<br>IT Helpdesk<br>Example Corp</p>
+</td></tr></table></td></tr></table>
+</body></html>
+
+--b04-alt--

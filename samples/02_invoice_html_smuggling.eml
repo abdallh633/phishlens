@@ -1,0 +1,79 @@
+Return-Path: <billing@northwind-facility-services.com>
+Received: from mail.northwind-facility-services.com (mail.northwind-facility-services.com [198.51.100.77]) by mx1.example.com (Postfix) with ESMTPS id 7KQ2 for <victim@example.com>; Wed, 05 Nov 2025 09:14:03 +0000
+Authentication-Results: mx1.example.com; spf=pass smtp.mailfrom=northwind-facility-services.com; dkim=pass header.d=northwind-facility-services.com header.s=s1; dmarc=pass header.from=northwind-facility-services.com
+DKIM-Signature: v=1; a=rsa-sha256; d=northwind-facility-services.com; s=s1; h=from:to:subject:date; bh=SAMPLE; b=SAMPLE
+From: "Laura Mendes" <billing@northwind-facility-services.com>
+To: victim@example.com
+Subject: Invoice INV-2025-0417 - payment due
+Date: Wed, 05 Nov 2025 09:14:01 +0000
+Message-ID: <inv-2025-0417.b8e1@northwind-facility-services.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b02-mix"
+
+--b02-mix
+Content-Type: multipart/alternative; boundary="b02-alt"
+
+--b02-alt
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Hello,
+
+Please find attached invoice INV-2025-0417 for the October maintenance contract
+(EUR 18,460.00). Payment is due within 7 days to avoid a late fee.
+
+The invoice opens in our secure document viewer; sign in with your work account to view it.
+
+Kind regards,
+Laura Mendes
+Accounts Receivable, Northwind Facility Services
+
+--b02-alt
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Invoice</title></head>
+<body style="margin:0;background:#f3f4f6;font-family:Segoe UI,Arial,sans-serif;color:#1f2937">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;margin:24px 0;border-top:4px solid #2f855a">
+<tr><td style="padding:28px 32px;font-size:15px;line-height:1.55">
+<p>Hello,</p>
+<p>Please find attached invoice <b>INV-2025-0417</b> for the October maintenance contract
+(<b>EUR&nbsp;18,460.00</b>). Payment is due within 7 days to avoid a late fee.</p>
+<p>The invoice opens in our secure document viewer; sign in with your work account to view it.</p>
+<p>Kind regards,<br>Laura Mendes<br><span style="color:#6b7280">Accounts Receivable,
+Northwind Facility Services</span></p>
+</td></tr></table></td></tr></table>
+</body></html>
+
+--b02-alt--
+
+--b02-mix
+Content-Type: text/html; name="INV-2025-0417.html"
+Content-Disposition: attachment; filename="INV-2025-0417.html"
+Content-Transfer-Encoding: base64
+
+PCFET0NUWVBFIGh0bWw+CjxodG1sPjxoZWFkPjxtZXRhIGNoYXJzZXQ9InV0Zi04Ij48dGl0bGU+
+SW52b2ljZSBJTlYtMjAyNS0wNDE3PC90aXRsZT48L2hlYWQ+Cjxib2R5IHN0eWxlPSJmb250LWZh
+bWlseTpBcmlhbCxzYW5zLXNlcmlmO2JhY2tncm91bmQ6I2VlZjJmNyI+CjwhLS0gUGhpc2hMZW5z
+IFNBTVBMRSAoaW5lcnQpLiBNaW1pY3MgSFRNTC1zbXVnZ2xpbmcgKyBjcmVkZW50aWFsLWhhcnZl
+c3QgcGF0dGVybnMgb25seS4KICAgICBUaGUgInBheWxvYWQiIGlzIGEgcGxhaW4gc2VudGVuY2U7
+IG5vdGhpbmcgaXMgd3JpdHRlbiwgY2xpY2tlZCBvciBzdWJtaXR0ZWQuIC0tPgo8ZGl2IHN0eWxl
+PSJtYXgtd2lkdGg6NDIwcHg7bWFyZ2luOjYwcHggYXV0bztiYWNrZ3JvdW5kOiNmZmY7cGFkZGlu
+ZzoyOHB4Ij4KPGgyPlNlY3VyZSBkb2N1bWVudCB2aWV3ZXI8L2gyPgo8cD5TaWduIGluIHdpdGgg
+eW91ciB3b3JrIGFjY291bnQgdG8gdmlldyA8Yj5JTlYtMjAyNS0wNDE3LnBkZjwvYj4uPC9wPgo8
+Zm9ybSBhY3Rpb249Imh0dHBzOi8vZG9jcy12aWV3ZXItc2VjdXJlLndvcmtlcnMuZGV2L2NvbGxl
+Y3QiIG1ldGhvZD0icG9zdCI+CjxpbnB1dCB0eXBlPSJlbWFpbCIgbmFtZT0ibG9naW4iIHBsYWNl
+aG9sZGVyPSJuYW1lQGV4YW1wbGUuY29tIj48YnI+CjxpbnB1dCB0eXBlPSJwYXNzd29yZCIgbmFt
+ZT0icGFzc3dkIiBwbGFjZWhvbGRlcj0iUGFzc3dvcmQiPjxicj4KPGJ1dHRvbiB0eXBlPSJzdWJt
+aXQiPlZpZXcgZG9jdW1lbnQ8L2J1dHRvbj4KPC9mb3JtPgo8L2Rpdj4KPHNjcmlwdD4KLy8gSW5l
+cnQgaW1pdGF0aW9uIG9mIGEgc211Z2dsaW5nIGxvYWRlcjogZGVjb2RlcyBhIGhhcm1sZXNzIHNl
+bnRlbmNlLCBuZXZlciBzYXZlcyBpdC4KdmFyIGRhdGEgPSBhdG9iKCJVR2hwYzJoTVpXNXpJSE5o
+YlhCc1pUb2dhVzVsY25RZ2MzUnlhVzVuTENCdWIzUWdZU0J3WVhsc2IyRmtMZz09Iik7CnZhciBi
+bG9iID0gbmV3IEJsb2IoW2RhdGFdLCB7dHlwZTogImFwcGxpY2F0aW9uL29jdGV0LXN0cmVhbSJ9
+KTsKdmFyIGxpbmsgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCJhIik7CmxpbmsuaHJlZiA9IFVS
+TC5jcmVhdGVPYmplY3RVUkwoYmxvYik7CmxpbmsuZG93bmxvYWQgPSAiSU5WLTIwMjUtMDQxNy5p
+c28iOwovLyBUaGUgbGluayBpcyBuZXZlciBhY3RpdmF0ZWQ6IG5vdGhpbmcgaXMgZG93bmxvYWRl
+ZC4KPC9zY3JpcHQ+CjwvYm9keT48L2h0bWw+Cg==
+--b02-mix--
