@@ -108,5 +108,5 @@ _Model url-hgb\_domain-20261126 · thresholds high 0.69 / medium 0.51 · one sco
 |---|---|
 | Analyzed at | 2026-01-01T00:00:00\+00:00 |
 | Source file | 03\_quishing\_mfa.eml |
-| PhishLens version | 0.5.0 |
+| PhishLens version | 1.0.0 |
 | Report schema | 1.2 |

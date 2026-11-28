@@ -97,7 +97,10 @@ def terminal_svg(target: Path) -> None:
 def main(argv: list[str]) -> int:
     browser = find_browser(argv[argv.index("--browser") + 1] if "--browser" in argv else None)
     if not browser:
-        print("No Chromium-based browser found; take the screenshots manually (see HANDOFF.md).")
+        print(
+            "No Chromium-based browser found; take the screenshots manually "
+            "(see docs/dev-log/HANDOFF.md)."
+        )
         return 1
     screenshot(browser, ROOT / "docs" / "examples" / "01_m365_credential_harvest.html",
                IMAGES / "report-html.png", "1100,1500")  # fmt: skip

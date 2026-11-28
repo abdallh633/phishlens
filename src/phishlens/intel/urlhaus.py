@@ -1,6 +1,6 @@
 """abuse.ch URLhaus bulk-query API (https://urlhaus-api.abuse.ch/), lookups only.
 
-Verified against the docs on 2026-11-23 (see PROGRESS.md): POST form requests with an
+Verified against the docs on 2026-11-23 (see docs/dev-log/PROGRESS.md): POST form requests with an
 ``Auth-Key`` header; ``/v1/url/`` (``url``), ``/v1/host/`` (``host``: domain or IPv4) and
 ``/v1/payload/`` (``sha256_hash``). ``query_status`` ``ok`` = listed, ``no_results`` = unknown,
 anything else (``invalid_url``, ``invalid_host``, ``invalid_sha256``, …) = error. The docs do

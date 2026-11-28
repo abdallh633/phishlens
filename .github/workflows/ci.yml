@@ -93,3 +93,20 @@ jobs:
         run: |
           ! docker run --rm --entrypoint sh phishlens:ci -c 'env | grep -E "VT_API_KEY=.|URLHAUS_AUTH_KEY=.|ABUSECH_AUTH_KEY=."'
           ! docker run --rm --entrypoint sh phishlens:ci -c 'find / -name ".env" -not -path "/proc/*" 2>/dev/null | grep .'
+
+  fresh-install:
+    # The v1.0 "fresh clone -> pip install -> analyze in < 2 min" check, timed on Linux.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fresh venv, pip install ".[ml]", analyze a sample (timed, no pip cache)
+        run: |
+          start=$(date +%s)
+          python -m venv /tmp/fresh
+          /tmp/fresh/bin/pip install --no-cache-dir -q ".[ml]"
+          /tmp/fresh/bin/phishlens analyze samples/01_m365_credential_harvest.eml --offline \
+            --fail-on malicious && exit 1 || test $? -eq 1
+          echo "fresh install + analyze: $(( $(date +%s) - start ))s" | tee -a "$GITHUB_STEP_SUMMARY"

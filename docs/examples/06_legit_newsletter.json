@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "tool_version": "0.5.0",
+  "tool_version": "1.0.0",
   "verdict": {
     "verdict": "clean",
     "score": 0,
@@ -930,7 +930,7 @@
   "metadata": {
     "analyzed_at": "2026-01-01T00:00:00+00:00",
     "source": "06_legit_newsletter.eml",
-    "tool_version": "0.5.0",
+    "tool_version": "1.0.0",
     "notes": []
   }
 }

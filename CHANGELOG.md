@@ -6,6 +6,49 @@ All notable changes to PhishLens are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-28
+
+First public release.
+
+### Added
+- **Showcase samples** (`samples/`): seven synthetic, inert emails from
+  `scripts/make_samples.py` (M365 credential harvest, DMARC-passing HTML-smuggling invoice,
+  QR-code quishing, internal IT impersonation, gift-card BEC, legitimate newsletter,
+  legitimate password reset), plus one sanitized real phish from the Nazario 2024 corpus
+  (`scripts/sanitize_real_sample.py`). Calibration test with and without ML; CI `--check`.
+- **Case studies** (`case-studies/`): three analyst write-ups, one on a real email with live
+  VirusTotal results and a gap analysis.
+- `CNT_PAYMENT_REQUEST` (medium, 15 points, T1656): gift-card, bank-detail-change and
+  urgent-wire wording (English and Arabic), with a "verify by phone, hold payments" action.
+- **Docker image:** multi-stage `python:3.12-slim`, libmagic + libzbar, `[full,ml]`,
+  non-root, cache in `/data/.phishlens-cache`, no keys baked in.
+- **Security and hygiene:** CodeQL, Dependabot, pip-audit and bandit in CI, a Docker build
+  and run job, a timed fresh-install job, `SECURITY.md`, `CONTRIBUTING.md`, issue templates
+  (FP/FN reports with sanitized samples only).
+- `docs/release-notes/v1.0.0.md`, `docs/images/social-preview.png`
+  (`scripts/gen_social_preview.py`), `docs/demo.tape` (vhs).
+- `[train]` extra for the training plots (matplotlib).
+
+### Changed
+- **Per-email ML control** ([evaluation](docs/evaluation.md#per-email-ml-control-v100)):
+  one score per registered domain, ESP click trackers skipped, and in emails with more than 5
+  scored domains only `t_strict` (validation FPR ≤ 0.2%, new in the manifest) raises a
+  finding. hard_ham ML firing rate 15.2% → 6.4%, hard_ham FPR 26.8% → 22.4%, phishing recall
+  unchanged at 42.4%.
+- JSON report `schema_version` 1.2: `ml.scored[].domain`, `ml.scored_domains`,
+  `ml.strict_applied`, `ml.skipped_domains`, `ml.thresholds.strict`.
+- The `[ml]` extra no longer installs matplotlib (inference doesn't need it).
+- MD5 and SHA-1 attachment hashes use `usedforsecurity=False` (IOC identifiers).
+- The README is rewritten for v1.0. Example reports now include samples 01, 03 and 06, and
+  the screenshots use sample 01.
+- The planning files moved to `docs/dev-log/`.
+
+### Known limitations
+- The live abuse.ch (URLhaus / MalwareBazaar) check is still pending an API key. Those
+  providers are covered by mocked tests only.
+- Offline recall at ≥ suspicious is 42%. Most misses pass DMARC from attacker-owned domains
+  and need threat intel.
+
 ## [0.5.0] - 2026-11-26
 
 ### Added

@@ -117,5 +117,5 @@ _No attachments._
 |---|---|
 | Analyzed at | 2026-01-01T00:00:00\+00:00 |
 | Source file | html\_mismatch.eml |
-| PhishLens version | 0.5.0 |
+| PhishLens version | 1.0.0 |
 | Report schema | 1.2 |

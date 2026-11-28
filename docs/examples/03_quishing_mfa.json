@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "tool_version": "0.5.0",
+  "tool_version": "1.0.0",
   "verdict": {
     "verdict": "malicious",
     "score": 78,
@@ -247,7 +247,7 @@
   "metadata": {
     "analyzed_at": "2026-01-01T00:00:00+00:00",
     "source": "03_quishing_mfa.eml",
-    "tool_version": "0.5.0",
+    "tool_version": "1.0.0",
     "notes": []
   }
 }

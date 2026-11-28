@@ -1,4 +1,4 @@
-"""Core data model shared by every PhishLens stage (see PLAN.md §4)."""
+"""Core data model shared by every PhishLens stage (see docs/dev-log/PLAN.md §4)."""
 
 from __future__ import annotations
 

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "phishlens"
-version = "0.5.0"
+version = "1.0.0"
 description = "Phishing email analysis & detection tool: parse .eml, detect, enrich, score, report."
 readme = "README.md"
 requires-python = ">=3.11"

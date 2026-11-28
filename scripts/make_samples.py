@@ -4,7 +4,7 @@
     python scripts/make_samples.py           # (re)write samples/*.eml
     python scripts/make_samples.py --check   # exit 1 if a committed sample is out of date
 
-Every sample is synthetic. Rules (PLAN.md §2, NEXT_STEP Phase 6 §1):
+Every sample is synthetic. Rules (docs/dev-log/PLAN.md §2, NEXT_STEP.md Phase 6 §1):
 - recipients are ``victim@example.com`` (Example Corp); other parties use RFC 2606 names,
   documentation IPs (192.0.2/24, 198.51.100/24, 203.0.113/24) or invented lookalike domains;
 - scripts in attachments only *mimic* HTML-smuggling patterns: the "payload" is a plain

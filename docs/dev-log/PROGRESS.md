@@ -7,12 +7,13 @@
 - [x] Phase 3 — Threat intel (VirusTotal, URLhaus, cache, rate limit) — VT smoke-tested live; abuse.ch live test pending a key
 - [x] Phase 4 — Scoring + reports (JSON / MD / HTML) — v0.4.0
 - [x] Phase 5 — ML URL classifier + real-world evaluation — v0.5.0
-- [ ] Phase 6 — Ship it (samples, case studies, README, Docker, v1.0.0)
+- [x] Phase 6 — Ship it (samples, case studies, README, Docker, v1.0.0) — v1.0.0, not pushed yet
 - [ ] Phase 7 — Stretch (optional)
 
 ## Current phase
-Phase 5 complete (v0.5.0) — waiting for the Phase 6 NEXT_STEP.md. Still pending from Phase 3:
-the abuse.ch half of the live smoke test (Mohamed will say "done" if he adds the key).
+Phase 6 complete: v1.0.0 committed and tagged on branch `phase-6/ship-v1`. **Not pushed:**
+waiting for Mohamed's go-ahead (exact commands in docs/dev-log/HANDOFF.md). Still pending from
+Phase 3: the abuse.ch half of the live smoke test (Mohamed will say "done" if he adds the key).
 
 ## Session log
 <!-- Claude Code: append one line per session: date — what was done -->
@@ -51,6 +52,12 @@ the abuse.ch half of the live smoke test (Mohamed will say "done" if he adds the
   ML URL model (features, grouped training, calibration, thresholds, safe loading, CLI, reports,
   schema 1.1); datasets downloaded (PhiUSIIL, SpamAssassin easy/hard ham, Nazario 2024); three
   evaluation-driven FP fixes; docs/ml-model.md, docs/evaluation.md; v0.5.0. 807 tests, 98%.
+- 2026-11-28 — Phase 6: per-email ML control (measured per step; hard_ham ML firing 15.2% →
+  6.4%, recall unchanged), `CNT_PAYMENT_REQUEST`, 7 synthetic samples + 1 sanitized real phish,
+  3 case studies (one with live VirusTotal), final README, Docker image + CI jobs, CodeQL,
+  Dependabot, pip-audit, bandit, SECURITY/CONTRIBUTING, issue templates, gitleaks history
+  scan (clean), fresh-clone timing, `[train]` extra, release notes, dev-log move; v1.0.0.
+  847 tests, 98% coverage. Work is on branch `phase-6/ship-v1`, not pushed.
 
 ## Decisions & deviations
 <!-- Claude Code: record any change from PLAN.md with the reason -->
@@ -269,9 +276,59 @@ the abuse.ch half of the live smoke test (Mohamed will say "done" if he adds the
   26.8%. The Phase 4 fixture calibration holds with and without ML (`test_calibration_holds_with_ml`).
   No weights were changed in Phase 5.
 
+### Phase 6
+- **Branch:** Phase 6 was done on `phase-6/ship-v1` (chosen when the session started) instead of
+  directly on `main`; `v1.0.0` is tagged on that branch. Merge (fast-forward) into `main`
+  before pushing; the commands are in HANDOFF.
+- **§0 step 2, deviation:** skipping the DMARC-passing sender's own org was implemented and
+  measured: phishing recall 42.4% → 38.5% (16 attacker-owned, DMARC-passing phish lost their ML
+  signal) with no benefit on these corpora (2002 ham has no DMARC). It ships **off** by default
+  (`MlPolicy(skip_sender_org=False)`); ESP-tracker skipping ships on.
+- **§0 step 3, deviation:** the brief's rule ("between `t_high` and `t_strict` → medium")
+  was measured: hard_ham FPR fell (28.4% → 22.8%) but the ML *firing* rate stayed 19.6%,
+  because a medium finding still fires. Shipped instead: in emails with > 5 scored domains,
+  only `p ≥ t_strict` raises a finding. Result: hard_ham firing 6.4% (target ≤ 8%), recall
+  unchanged (target: drop ≤ 2 points). 40/49 hard_ham ML hits had > 5 domains; all 143
+  phishing ML hits had ≤ 4.
+- **Step 1 raised the firing rate (15.2% → 19.6%)** because the 50-cap now counts domains, not
+  URLs. Kept: it defines the test unit step 3 needs. Documented in docs/evaluation.md.
+- **Replayed evaluation rows:** to avoid ~5-minute reruns per variant, per-domain
+  probabilities and non-ML findings were collected once and variants re-scored with the real
+  engine. Every replayed row also run end to end matched exactly; the shipped policy was then
+  verified with a full `scripts/evaluate.py` run (docs/eval/results.json, `ml_policy: full`).
+- **`t_strict` without retraining:** `scripts/compute_t_strict.py` re-creates the seeded split
+  and refuses to write unless split sizes, URL count, `t_high` and `t_medium` match the
+  manifest (all matched). `t_strict` = 0.776510; measured validation FPR 0.06% (isotonic steps).
+- **New detector `CNT_PAYMENT_REQUEST`** (medium, 15, content, T1656) so the BEC sample lands
+  suspicious (20 → 33) as the brief expects. Fires on 0.2% of the phishing corpus, 0% of
+  easy_ham/hard_ham. **Weight change:** new key only; no existing weight changed. Phase 4
+  calibration tests unchanged and passing.
+- **Real sample keeps attacker infrastructure raw** inside `samples/real/*.eml` (defanged in
+  all prose): reproducing the analysis and the live VT lookups needs the raw values, and the
+  email is already public in the CC BY corpus. The recipient, the corpus owner's domain, its
+  receiving servers and private headers are replaced or removed
+  (`scripts/sanitize_real_sample.py`, which fails if any trace remains).
+- **Sanitization side effect:** Reply-To now points to `example.org`, so a live VT lookup of
+  `example.org` (clean) appears in case study 03; noted there.
+- **Sample 02 comment fix:** the inert loader's comment originally contained `link.click()`,
+  which the smuggling detector (correctly) matched. Reworded so indicators reflect code only.
+- **matplotlib moved to a `[train]` extra** (also in `[dev]`): inference never needs it, and it
+  made the fresh `pip install ".[ml]"` slower. Plots are skipped with a note without it.
+- **Fresh-clone timing on this Windows machine:** core install (clone → venv → `pip install .`
+  → verdict) 98 s; with `[ml]` 247 s (293 MB of numpy/scipy/scikit-learn unpacked under
+  real-time antivirus; a warm `analyze` takes 3.4 s). The < 2 min target holds for the core
+  install only here; a CI job (`fresh-install`) times `.[ml]` on Linux without a pip cache.
+- **Docker:** no Docker on this machine, so the image is built and run only in CI (`docker`
+  job); image size is reported there.
+- **bandit:** MD5/SHA-1 now `usedforsecurity=False`; one justified `# nosec B704` on the SVG
+  gauge. pip-audit: no known vulnerabilities.
+- **CI installs pyzbar + Pillow + libzbar0** in the test job so the quishing sample and its
+  example report are identical locally and in CI.
+- **Not done here:** demo GIF (`vhs` not available on Windows here; `docs/demo.tape` committed
+  for vhs or ScreenToGif), repo social preview upload (PNG generated), push.
+
 ## Open questions
 <!-- things that need Mohamed or the planner -->
 - **Pending (Phase 3):** abuse.ch half of the live smoke test, once an abuse.ch key is in
   `.env` (Mohamed will say "done").
-- ML fires on 15% of link-heavy hard_ham newsletters (per-email multiple-comparison effect):
-  cap the ML contribution per email by URL count, or keep it as is?
+- Push to GitHub and the GitHub username for the README badges (`OWNER` placeholder).
