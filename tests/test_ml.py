@@ -296,6 +296,17 @@ def test_train_with_ham_check(tmp_path: Path) -> None:
     assert all("high" in v["ham_fpr"] for v in manifest["metrics"].values())
 
 
+def test_plots_skipped_without_matplotlib(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from phishlens.ml import train as train_mod
+
+    monkeypatch.setitem(sys.modules, "matplotlib", None)  # import matplotlib -> ImportError
+    train_mod.save_plots(tmp_path / "plots", [], None, None, None, TrainConfig())  # type: ignore[arg-type]
+    assert train_mod.PLOTS_SKIPPED in capsys.readouterr().out
+    assert not (tmp_path / "plots").exists()
+
+
 # ------------------------------------------------------------- Phase 6: per-email control
 
 

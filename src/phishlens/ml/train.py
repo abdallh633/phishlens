@@ -37,6 +37,7 @@ HIGH_FPR = 0.01
 MEDIUM_FPR = 0.05
 STRICT_FPR = 0.002  # per-email family-wise correction for link-heavy mail (Phase 6)
 STRICT_MIN_DOMAINS = 5  # more distinct scored domains than this -> t_strict for "high"
+PLOTS_SKIPPED = "plots skipped: install phishlens[train] (matplotlib)"
 MAX_HAM_FPR = 0.03  # above this at t_high the homepage bias is hurting (NEXT_STEP A5)
 KNOWN_LEGIT = ("google.com", "wikipedia.org", "microsoft.com", "apple.com", "amazon.com",
                "github.com", "youtube.com", "linkedin.com", "bbc.co.uk", "nytimes.com")  # fmt: skip
@@ -404,7 +405,11 @@ def train(data: Path, out_dir: Path, cfg: TrainConfig, *, url_col: str = "URL",
 def save_plots(plots_dir: Path, variants: list[Variant], chosen: Variant, y_test: Any,
                x_test: Any, cfg: TrainConfig) -> None:  # fmt: skip
     """Confusion matrix, ROC, PR and permutation importance PNGs (matplotlib, Agg)."""
-    import matplotlib
+    try:
+        import matplotlib
+    except ImportError:
+        print(PLOTS_SKIPPED)
+        return
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt

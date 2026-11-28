@@ -170,7 +170,7 @@ supply-chain risk. PhishLens therefore:
 ## How to retrain
 
 ```bash
-pip install -e ".[ml]"
+pip install -e ".[train]"           # [ml] + matplotlib for the plots
 python scripts/download_data.py          # data/raw/PhiUSIIL_Phishing_URL_Dataset.csv (gitignored)
 python scripts/download_eval.py          # data/eval/ (gitignored, untrusted)
 phishlens train-url-model --data data/raw/PhiUSIIL_Phishing_URL_Dataset.csv \

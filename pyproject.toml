@@ -40,8 +40,11 @@ full = [
 ]
 ml = [
     "scikit-learn>=1.9,<1.10",  # the bundled model is version-checked at major.minor
-    "matplotlib>=3.8",
     "joblib>=1.3",
+]
+train = [  # retraining plots only (train-url-model --plots); inference needs just [ml]
+    "phishlens[ml]",
+    "matplotlib>=3.8",
 ]
 dev = [
     "pytest>=8.0",
@@ -53,6 +56,7 @@ dev = [
     "types-requests",
     "types-PyYAML",
     "qrcode>=7.4",  # scripts/make_samples.py (QR sample)
+    "matplotlib>=3.8",  # training-plot tests
     "build>=1.2",
 ]
 
