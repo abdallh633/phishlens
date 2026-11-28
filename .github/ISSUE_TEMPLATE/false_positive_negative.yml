@@ -1,0 +1,47 @@
+name: False positive / false negative
+description: A legitimate email was flagged, or a phishing email was missed.
+labels: [detection]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks, detection reports are the most useful feedback.
+        **Only share a SANITIZED sample.** Before attaching anything:
+        - replace every recipient name and address with `victim@example.com`;
+        - remove internal hostnames, internal IPs, signatures and anything personal;
+        - do not attach live malware (attachment *hashes* are fine);
+        - defang URLs in the text of this issue (`hxxps://evil[.]com`).
+        If you cannot sanitize it, describe the headers and indicators instead.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options: [False positive (legitimate mail flagged), False negative (phishing missed)]
+    validations:
+      required: true
+  - type: input
+    id: verdict
+    attributes:
+      label: PhishLens verdict and score
+      placeholder: "suspicious, 42/100"
+    validations:
+      required: true
+  - type: textarea
+    id: findings
+    attributes:
+      label: Findings / score breakdown
+      description: Paste the trimmed terminal output or the JSON `verdict` section.
+      render: text
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should it have said, and why?
+    validations:
+      required: true
+  - type: checkboxes
+    id: sanitized
+    attributes:
+      label: Confirmation
+      options:
+        - label: Any sample I attach is sanitized and contains no personal data or live malware.
+          required: true

@@ -1,0 +1,37 @@
+name: Bug report
+description: PhishLens crashed, produced wrong output, or a command did not work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach real emails, API keys or `.env` files.** Paste a minimal, sanitized
+        reproduction instead (replace recipients with `victim@example.com`).
+  - type: input
+    id: version
+    attributes:
+      label: PhishLens version
+      description: Output of `phishlens --version`
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, pip or Docker, installed extras ([full], [ml])
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the traceback or trimmed output. Defang any URLs (hxxps://evil[.]com).
+    validations:
+      required: true
