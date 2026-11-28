@@ -55,6 +55,7 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 | [`ATT_ENCRYPTED_ARCHIVE`](#att_encrypted_archive) | Password-protected archive | medium | 15 | T1566.001 |
 | [`ATT_TYPE_MISMATCH`](#att_type_mismatch) | Attachment type does not match its declared type | medium | 15 | T1566.001 |
 | [`CNT_CREDENTIAL_REQUEST`](#cnt_credential_request) | Asks for credentials or account verification | medium | 10 | — |
+| [`CNT_PAYMENT_REQUEST`](#cnt_payment_request) | Asks for gift cards, a payment or new bank details | medium | 15 | T1656 |
 | [`CNT_URGENCY`](#cnt_urgency) | Urgent or threatening language | low | 5 | — |
 | [`INTEL_MALWAREBAZAAR_HIT`](#intel_malwarebazaar_hit) | Attachment hash known to MalwareBazaar | critical | 40 | — |
 | [`INTEL_URLHAUS_HIT`](#intel_urlhaus_hit) | Listed in URLhaus | critical | 40 | — |
@@ -311,6 +312,14 @@ Threat-intel (`INTEL_*`) findings come from lookups described in [intel.md](inte
 - **Logic:** Subject + body contain credential-request phrases from keywords.yaml.
 - **False positives:** Real password-reset mail requested by the user.
 - **Example evidence:** `credential phrases: "verify your account", "confirm your identity"`
+
+### CNT_PAYMENT_REQUEST
+
+**Asks for gift cards, a payment or new bank details** — severity `medium`, 15 pts, ATT&CK T1656
+
+- **Logic:** Subject + body contain business-email-compromise payment phrases from keywords.yaml (gift cards, changed bank details, an urgent wire transfer).
+- **False positives:** Genuine supplier notices about changed bank details; gift-card marketing.
+- **Example evidence:** `payment phrases: "gift cards", "send me the codes"`
 
 ### CNT_URGENCY
 

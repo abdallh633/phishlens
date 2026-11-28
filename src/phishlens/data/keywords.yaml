@@ -54,3 +54,29 @@ credential:
   - كلمة المرور
   - تأكيد هويتك
   - تسجيل الدخول
+
+# Business email compromise (BEC): requests for gift cards, payments or new bank details.
+# Specific phrases only: "invoice" or "payment" alone are everyday business words.
+payment:
+  - gift card
+  - gift cards
+  - itunes card
+  - google play card
+  - send me the codes
+  - send the codes
+  - scratch off the back
+  - purchase them and send
+  - wire transfer today
+  - urgent wire transfer
+  - process a wire transfer
+  - change of bank details
+  - our bank details have changed
+  - new bank account details
+  - update our bank details
+  - updated banking details
+  - are you at your desk
+  - keep this between us
+  - بطاقات هدايا
+  - بطاقة هدايا
+  - حوالة بنكية عاجلة
+  - تغيير بيانات الحساب البنكي

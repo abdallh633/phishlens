@@ -10,7 +10,11 @@ from phishlens.models import Finding, ParsedEmail
 
 MAX_PHRASES = 3
 
-_GROUPS = (("urgency", "CNT_URGENCY"), ("credential", "CNT_CREDENTIAL_REQUEST"))
+_GROUPS = (
+    ("urgency", "CNT_URGENCY"),
+    ("credential", "CNT_CREDENTIAL_REQUEST"),
+    ("payment", "CNT_PAYMENT_REQUEST"),
+)
 
 
 def matched_phrases(text: str, phrases: tuple[str, ...]) -> list[str]:

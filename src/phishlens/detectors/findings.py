@@ -279,6 +279,14 @@ _DEFS: tuple[FindingDef, ...] = (
         "Real password-reset mail requested by the user.",
         'credential phrases: "verify your account", "confirm your identity"',
     ),
+    FindingDef(
+        "CNT_PAYMENT_REQUEST", "Asks for gift cards, a payment or new bank details", "medium",
+        "content", "T1656",
+        "Subject + body contain business-email-compromise payment phrases from keywords.yaml "
+        "(gift cards, changed bank details, an urgent wire transfer).",
+        "Genuine supplier notices about changed bank details; gift-card marketing.",
+        'payment phrases: "gift cards", "send me the codes"',
+    ),
     # ------------------------------------------------------------------ intel
     FindingDef(
         "INTEL_VT_MALICIOUS", "VirusTotal: flagged malicious", "critical", "intel", None,

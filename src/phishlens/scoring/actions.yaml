@@ -31,6 +31,14 @@ actions:
     when:
       - {ids: [CNT_CREDENTIAL_REQUEST, ATT_HTML_CREDENTIAL_FORM, URL_FORM_ACTION]}
 
+  - id: payment_fraud
+    priority: 17
+    text: >-
+      Do not pay or buy anything: confirm the request with the named person or supplier by
+      phone, using a number from your own records, and alert finance to hold related payments.
+    when:
+      - {ids: [CNT_PAYMENT_REQUEST]}
+
   - id: attachments
     priority: 20
     text: >-

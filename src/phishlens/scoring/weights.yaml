@@ -46,6 +46,7 @@ points:
   # --- content
   CNT_URGENCY: 5
   CNT_CREDENTIAL_REQUEST: 10
+  CNT_PAYMENT_REQUEST: 15       # Phase 6: BEC without links/attachments
   # --- threat intel
   INTEL_VT_MALICIOUS: 40
   INTEL_VT_SUSPICIOUS: 15

@@ -153,6 +153,10 @@ CASES: dict[str, tuple[E, E]] = {
         lambda: make_email(body_text="Please verify your account to continue."),
         lambda: make_email(body_text="Your order has shipped."),
     ),
+    "CNT_PAYMENT_REQUEST": (
+        lambda: make_email(body_text="Buy four gift cards and send me the codes."),
+        lambda: make_email(body_text="Your invoice is attached; payment is due in 30 days."),
+    ),
 }
 
 
