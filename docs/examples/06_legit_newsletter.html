@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:;">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>PhishLens report — CLEAN 0/100</title>
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #101828; --muted: #667085; --border: #e4e7ec;
+  --ring: #eaecf0; --code-bg: #f2f4f7; --accent: #079455;
+  --critical: #b42318; --high: #d92d20; --medium: #dc6803; --low: #1570ef; --info: #667085;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0c111d; --card: #161b26; --text: #f5f5f6; --muted: #94969c;
+          --border: #2a303c; --ring: #2a303c; --code-bg: #1f242f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+       font: 14px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 15px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+     color: var(--muted); margin: 0 0 12px; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+section, header.verdict { background: var(--card); border: 1px solid var(--border);
+          border-radius: 12px; padding: 18px 20px; margin: 0 0 16px; }
+header.verdict { display: flex; gap: 24px; align-items: center; border-top: 6px solid var(--accent); }
+.verdict-text .label { font-size: 30px; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
+.verdict-text .note { color: var(--muted); margin-top: 4px; }
+.verdict-text .coverage-none, .verdict-text .coverage-partial { color: var(--medium); font-weight: 600; }
+.gauge-score { font-size: 30px; font-weight: 700; fill: var(--text); }
+.gauge-max { font-size: 12px; fill: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+td.k { color: var(--muted); width: 140px; white-space: nowrap; }
+code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px;
+       font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; word-break: break-all; }
+.pill { display: inline-block; min-width: 72px; text-align: center; border-radius: 999px;
+        padding: 1px 8px; font-size: 11px; font-weight: 700; color: #fff; letter-spacing: .04em; }
+.pill.critical { background: var(--critical); } .pill.high { background: var(--high); }
+.pill.medium { background: var(--medium); } .pill.low { background: var(--low); }
+.pill.info { background: var(--info); }
+.status { font-weight: 600; } .status.malicious { color: var(--high); }
+.status.suspicious { color: var(--medium); } .status.clean { color: #079455; }
+.status.unknown, .status.skipped, .status.not_checked, .status.allowlisted { color: var(--muted); }
+.status.error { color: #9e165f; }
+details.finding { border-bottom: 1px solid var(--border); padding: 8px 0; }
+details.finding > summary { cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+details.finding > summary::-webkit-details-marker { display: none; }
+details.finding > summary .id { font-weight: 600; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+details.finding > summary .pts { margin-left: auto; color: var(--muted); white-space: nowrap; }
+details.finding > summary .pts.uncounted { opacity: .6; font-style: italic; }
+details.finding .body { padding: 8px 0 4px 82px; color: var(--text); }
+details.finding .body p { margin: 4px 0; }
+details.context > summary, details.raw > summary, details.breakdown > summary { cursor: pointer; color: var(--muted); margin-top: 10px; }
+ol { margin: 0; padding-left: 20px; } ol li { margin: 4px 0; }
+.muted { color: var(--muted); }
+pre.body-text { white-space: pre-wrap; word-break: break-word; background: var(--code-bg);
+                padding: 12px; border-radius: 8px; max-height: 420px; overflow: auto; font-size: 12px; }
+.bar { display: inline-block; width: 120px; height: 8px; background: var(--ring);
+       border-radius: 4px; vertical-align: middle; margin-right: 6px; overflow: hidden; }
+.bar .fill { display: block; height: 100%; background: var(--low); }
+.bar .fill.high { background: var(--high); } .bar .fill.medium { background: var(--medium); }
+.band-high { color: var(--high); } .band-medium { color: var(--medium); }
+footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
+@media print {
+  body { background: #fff; color: #000; font-size: 11px; }
+  section, header.verdict { break-inside: avoid; border-color: #ccc; }
+  details > *:not(summary) { display: block; }
+  details.finding .body { padding-left: 0; }
+  a { color: #000; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>PhishLens report</h1>
+<header class="verdict">
+  <svg class="gauge" viewBox="0 0 120 120" width="132" height="132" role="img" aria-label="Score 0 of 100"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--ring)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="#079455" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" class="gauge-score">0</text><text x="60" y="78" text-anchor="middle" class="gauge-max">/ 100</text></svg>
+  <div class="verdict-text">
+    <div class="label">CLEAN</div>
+    <div class="note">Score 0 / 100</div>
+    <div class="note coverage-none">Score computed without threat intel.</div>
+  </div>
+</header>
+<section><h2>Top reasons</h2>
+<p class="muted">No scoring findings.</p></section>
+<section><h2>Summary</h2>
+  <table><tr><td class="k">Subject</td><td>Example Monthly: Q1 roadmap, release 4.12 and more</td></tr><tr><td class="k">From</td><td>&#34;Example Monthly&#34; &lt;newsletter@news[.]example[.]org&gt;</td></tr><tr><td class="k">Reply-To</td><td>—</td></tr><tr><td class="k">Return-Path</td><td>bounces+4812-sample=example.com@em4812[.]news[.]example[.]org</td></tr><tr><td class="k">To</td><td>victim@example[.]com</td></tr><tr><td class="k">Date</td><td>2025-11-25T14:00:04+00:00</td></tr><tr><td class="k">Message-ID</td><td>&lt;newsletter-2025-11.4812@news[.]example[.]org&gt;</td></tr><tr><td class="k">Counts</td><td>2 hops · 46 URLs · 0 attachments</td></tr></table>
+  <details class="raw"><summary>Message text (escaped, defanged)</summary>
+    <pre class="body-text">Example Monthly - November 2025
+
+Hi there, here is what happened at Example this month.
+
+- Quarterly product roadmap: what ships in Q1: hxxps://news[.]example[.]org/roadmap-q1
+- Customer story: scaling support with fewer tickets: hxxps://news[.]example[.]org/customer-story-support
+- Five tips for safer remote work: hxxps://news[.]example[.]org/remote-work-tips
+- Webinar: building accessible dashboards: hxxps://news[.]example[.]org/webinar-accessible-dashboards
+- Release notes 4.12: faster search and new filters: hxxps://news[.]example[.]org/release-4-12
+- Community spotlight: the November meetup: hxxps://news[.]example[.]org/community-november
+- Engineering blog: how we cut build times in half: hxxps://news[.]example[.]org/build-times
+- Ask the team: your questions about data export: hxxps://news[.]example[.]org/ask-data-export
+- Pricing update for annual plans: hxxps://news[.]example[.]org/pricing-annual
+- Event recap: Example Conf 2025: hxxps://news[.]example[.]org/example-conf-recap
+- Security notice: improving account protection: hxxps://news[.]example[.]org/security-protection
+- Help center: new getting-started guides: hxxps://news[.]example[.]org/help-getting-started
+
+Manage preferences: hxxps://news[.]example[.]org/preferences
+Unsubscribe: hxxps://news[.]example[.]org/unsubscribe
+</pre>
+  </details>
+</section>
+<section><h2>Authentication</h2>
+  <table><tr><th>Check</th><th>Result</th><th>Domain</th></tr>
+<tr><td>SPF</td><td class="status">pass</td><td><code>em4812[.]news[.]example[.]org</code></td></tr><tr><td>DKIM</td><td class="status">pass</td><td><code>news[.]example[.]org</code></td></tr><tr><td>DMARC</td><td class="status">pass</td><td><code>news[.]example[.]org</code></td></tr>  </table>
+</section>
+<section><h2>Findings (0)</h2>
+<p class="muted">No findings.</p>
+</section>
+<section><h2>Threat intel</h2>
+<p class="muted">No threat-intel lookups.</p></section>
+<section><h2>ML URL model</h2>
+  <p class="muted">Model url-hgb_domain-20261126 · thresholds high 0.69 / medium 0.51 · one score per domain · lexical features only, URLs never visited</p>
+  <table><tr><th>URL (defanged)</th><th>Phishing probability</th><th>Band</th></tr>
+  <tr><td><code>hxxps://news[.]example[.]org/roadmap-q1</code></td>
+      <td><div class="bar"><span class="fill low" style="width: 17%"></span></div> 0.17</td>
+      <td class="status band-low">low</td></tr>
+</table>
+</section>
+<section><h2>URLs <span class="muted">(defanged, never visited)</span></h2>
+  <table><tr><th>URL</th><th>Registered domain</th><th>Source</th><th>Link text</th></tr>
+<tr><td><code>hxxps://news[.]example[.]org/roadmap-q1</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://news[.]example[.]org/customer-story-support</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://news[.]example[.]org/remote-work-tips</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://news[.]example[.]org/webinar-accessible-dashboards</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://news[.]example[.]org/release-4-12</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://news[.]example[.]org/community-november</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://news[.]example[.]org/build-times</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://news[.]example[.]org/ask-data-export</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://news[.]example[.]org/pricing-annual</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://news[.]example[.]org/example-conf-recap</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://news[.]example[.]org/security-protection</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://news[.]example[.]org/help-getting-started</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://news[.]example[.]org/preferences</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://news[.]example[.]org/unsubscribe</code></td>
+    <td><code>example[.]org</code></td><td>text_body</td><td>—</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE001-news.example.org-roadmap-q1</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Quarterly product roadmap: what ships in Q1</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE002-news.example.org-share-roadmap-q1</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Share</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE003-news.example.org-customer-story-support</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Customer story: scaling support with fewer tickets</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE004-news.example.org-share-customer-story-support</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Share</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE005-news.example.org-remote-work-tips</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Five tips for safer remote work</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE006-news.example.org-share-remote-work-tips</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Share</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE007-news.example.org-webinar-accessible-dashboards</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Webinar: building accessible dashboards</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE008-news.example.org-share-webinar-accessible-dashboards</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Share</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE009-news.example.org-release-4-12</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Release notes 4.12: faster search and new filters</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE010-news.example.org-share-release-4-12</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Share</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE011-news.example.org-community-november</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Community spotlight: the November meetup</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE012-news.example.org-share-community-november</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Share</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE013-news.example.org-build-times</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Engineering blog: how we cut build times in half</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE014-news.example.org-share-build-times</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Share</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE015-news.example.org-ask-data-export</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Ask the team: your questions about data export</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE016-news.example.org-share-ask-data-export</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Share</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE017-news.example.org-pricing-annual</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Pricing update for annual plans</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE018-news.example.org-share-pricing-annual</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Share</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE019-news.example.org-example-conf-recap</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Event recap: Example Conf 2025</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE020-news.example.org-share-example-conf-recap</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Share</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE021-news.example.org-security-protection</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Security notice: improving account protection</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE022-news.example.org-share-security-protection</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Share</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE023-news.example.org-help-getting-started</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Help center: new getting-started guides</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE024-news.example.org-share-help-getting-started</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Share</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE100-news.example.org-preferences</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Manage preferences</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE101-news.example.org-unsubscribe</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Unsubscribe</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE102-news.example.org-view-2025-11</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>View in browser</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE103-www.example.org-privacy</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Privacy policy</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE104-help.example.org-</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Help center</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE105-www.example.org-contact</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Contact us</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE106-blog.example.org-</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Blog</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE107-www.example.org-careers</code></td>
+    <td><code>sendgrid[.]net</code></td><td>html_href</td><td>Careers</td></tr>  </table>
+</section>
+<section><h2>Attachments <span class="muted">(static analysis only)</span></h2>
+<p class="muted">No attachments.</p></section>
+<section><h2>Received hops <span class="muted">(origin → destination)</span></h2>
+  <table><tr><th>#</th><th>From</th><th>By</th><th>IP</th><th>Timestamp</th><th>Delay</th></tr>
+<tr><td>1</td><td><code>—</code></td><td><code>filter-send-4812</code></td>
+    <td><code>—</code></td><td>2025-11-25T14:00:05+00:00</td><td>—</td></tr><tr><td>2</td><td><code>o1[.]ptr4812[.]news[.]example[.]org</code></td><td><code>mx1[.]example[.]com</code></td>
+    <td><code>203.0.113[.]18</code></td><td>2025-11-25T14:00:06+00:00</td><td>+1s</td></tr>  </table>
+</section>
+<section><h2>IOCs</h2>
+  <table><tr><th>IOC (defanged)</th><th>Type</th><th>Origin</th><th>Related findings</th><th>Intel</th></tr>
+<tr><td><code>hxxps://news[.]example[.]org/roadmap-q1</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://news[.]example[.]org/customer-story-support</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://news[.]example[.]org/remote-work-tips</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://news[.]example[.]org/webinar-accessible-dashboards</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://news[.]example[.]org/release-4-12</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://news[.]example[.]org/community-november</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://news[.]example[.]org/build-times</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://news[.]example[.]org/ask-data-export</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://news[.]example[.]org/pricing-annual</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://news[.]example[.]org/example-conf-recap</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://news[.]example[.]org/security-protection</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://news[.]example[.]org/help-getting-started</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://news[.]example[.]org/preferences</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://news[.]example[.]org/unsubscribe</code></td><td>url</td><td>text_body</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE001-news.example.org-roadmap-q1</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE002-news.example.org-share-roadmap-q1</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE003-news.example.org-customer-story-support</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE004-news.example.org-share-customer-story-support</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE005-news.example.org-remote-work-tips</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE006-news.example.org-share-remote-work-tips</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE007-news.example.org-webinar-accessible-dashboards</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE008-news.example.org-share-webinar-accessible-dashboards</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE009-news.example.org-release-4-12</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE010-news.example.org-share-release-4-12</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE011-news.example.org-community-november</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE012-news.example.org-share-community-november</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE013-news.example.org-build-times</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE014-news.example.org-share-build-times</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE015-news.example.org-ask-data-export</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE016-news.example.org-share-ask-data-export</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE017-news.example.org-pricing-annual</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE018-news.example.org-share-pricing-annual</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE019-news.example.org-example-conf-recap</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE020-news.example.org-share-example-conf-recap</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE021-news.example.org-security-protection</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE022-news.example.org-share-security-protection</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE023-news.example.org-help-getting-started</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE024-news.example.org-share-help-getting-started</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE100-news.example.org-preferences</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE101-news.example.org-unsubscribe</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE102-news.example.org-view-2025-11</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE103-www.example.org-privacy</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE104-help.example.org-</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE105-www.example.org-contact</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE106-blog.example.org-</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE107-www.example.org-careers</code></td><td>url</td><td>html_href</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>example[.]org</code></td><td>domain</td><td>from</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr>  </table>
+</section>
+<section><h2>Recommended actions</h2>
+  <ol><li>Re-run with threat intel enabled (API keys configured, without --offline) before closing: this verdict was computed without threat intel.</li><li>No action needed; close the ticket if the user report has no other context.</li></ol>
+</section>
+<section><h2>Metadata</h2>
+  <table><tr><td class="k">Analyzed at</td><td>2026-01-01T00:00:00+00:00</td></tr><tr><td class="k">Source file</td><td>06_legit_newsletter.eml</td></tr><tr><td class="k">PhishLens version</td><td>0.5.0</td></tr><tr><td class="k">Report schema</td><td>1.2</td></tr></table>
+</section>
+<footer>Generated by PhishLens — static analysis only: no URL in this email was visited and no attachment was opened.</footer>
+</main>
+</body>
+</html>

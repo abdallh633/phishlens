@@ -1,0 +1,936 @@
+{
+  "schema_version": "1.2",
+  "tool_version": "0.5.0",
+  "verdict": {
+    "verdict": "clean",
+    "score": 0,
+    "intel_coverage": "none",
+    "raw_total": 0,
+    "overrides": [],
+    "contributions": []
+  },
+  "reasons": [],
+  "summary": {
+    "subject": "Example Monthly: Q1 roadmap, release 4.12 and more",
+    "from_addr": "newsletter@news.example.org",
+    "from_display": "Example Monthly",
+    "reply_to": null,
+    "return_path": "bounces+4812-sample=example.com@em4812.news.example.org",
+    "to": [
+      "victim@example.com"
+    ],
+    "date": "2025-11-25T14:00:04+00:00",
+    "message_id": "<newsletter-2025-11.4812@news.example.org>"
+  },
+  "authentication": {
+    "spf": "pass",
+    "dkim": "pass",
+    "dmarc": "pass",
+    "spf_domain": "em4812.news.example.org",
+    "dkim_domain": "news.example.org",
+    "raw": [
+      "mx1.example.com; spf=pass smtp.mailfrom=em4812.news.example.org; dkim=pass header.d=news.example.org header.s=s1; dmarc=pass header.from=news.example.org",
+      "i=1; mx1.example.com; spf=pass smtp.mailfrom=em4812.news.example.org; dkim=pass header.d=news.example.org; dmarc=pass header.from=news.example.org"
+    ],
+    "dmarc_domain": "news.example.org",
+    "source": "authentication-results"
+  },
+  "findings": [],
+  "intel": [],
+  "ml": {
+    "model_version": "url-hgb_domain-20261126",
+    "feature_version": 1,
+    "thresholds": {
+      "high": 0.694774,
+      "medium": 0.512443,
+      "strict": 0.77651
+    },
+    "scored": [
+      {
+        "url": "https://news.example.org/roadmap-q1",
+        "domain": "example.org",
+        "prob": 0.1725,
+        "band": "low"
+      }
+    ],
+    "scored_domains": 1,
+    "strict_applied": false,
+    "skipped_domains": {
+      "sender_org": 0,
+      "esp_tracker": 1
+    },
+    "skipped_reason": null
+  },
+  "urls": [
+    {
+      "raw": "https://news.example.org/roadmap-q1",
+      "defanged": "hxxps://news[.]example[.]org/roadmap-q1",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://news.example.org/customer-story-support",
+      "defanged": "hxxps://news[.]example[.]org/customer-story-support",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://news.example.org/remote-work-tips",
+      "defanged": "hxxps://news[.]example[.]org/remote-work-tips",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://news.example.org/webinar-accessible-dashboards",
+      "defanged": "hxxps://news[.]example[.]org/webinar-accessible-dashboards",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://news.example.org/release-4-12",
+      "defanged": "hxxps://news[.]example[.]org/release-4-12",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://news.example.org/community-november",
+      "defanged": "hxxps://news[.]example[.]org/community-november",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://news.example.org/build-times",
+      "defanged": "hxxps://news[.]example[.]org/build-times",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://news.example.org/ask-data-export",
+      "defanged": "hxxps://news[.]example[.]org/ask-data-export",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://news.example.org/pricing-annual",
+      "defanged": "hxxps://news[.]example[.]org/pricing-annual",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://news.example.org/example-conf-recap",
+      "defanged": "hxxps://news[.]example[.]org/example-conf-recap",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://news.example.org/security-protection",
+      "defanged": "hxxps://news[.]example[.]org/security-protection",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://news.example.org/help-getting-started",
+      "defanged": "hxxps://news[.]example[.]org/help-getting-started",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://news.example.org/preferences",
+      "defanged": "hxxps://news[.]example[.]org/preferences",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://news.example.org/unsubscribe",
+      "defanged": "hxxps://news[.]example[.]org/unsubscribe",
+      "domain": "news.example.org",
+      "registered_domain": "example.org",
+      "display_text": null,
+      "source": "text_body",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE001-news.example.org-roadmap-q1",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE001-news.example.org-roadmap-q1",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Quarterly product roadmap: what ships in Q1",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE002-news.example.org-share-roadmap-q1",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE002-news.example.org-share-roadmap-q1",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Share",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE003-news.example.org-customer-story-support",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE003-news.example.org-customer-story-support",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Customer story: scaling support with fewer tickets",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE004-news.example.org-share-customer-story-support",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE004-news.example.org-share-customer-story-support",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Share",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE005-news.example.org-remote-work-tips",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE005-news.example.org-remote-work-tips",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Five tips for safer remote work",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE006-news.example.org-share-remote-work-tips",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE006-news.example.org-share-remote-work-tips",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Share",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE007-news.example.org-webinar-accessible-dashboards",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE007-news.example.org-webinar-accessible-dashboards",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Webinar: building accessible dashboards",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE008-news.example.org-share-webinar-accessible-dashboards",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE008-news.example.org-share-webinar-accessible-dashboards",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Share",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE009-news.example.org-release-4-12",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE009-news.example.org-release-4-12",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Release notes 4.12: faster search and new filters",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE010-news.example.org-share-release-4-12",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE010-news.example.org-share-release-4-12",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Share",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE011-news.example.org-community-november",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE011-news.example.org-community-november",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Community spotlight: the November meetup",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE012-news.example.org-share-community-november",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE012-news.example.org-share-community-november",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Share",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE013-news.example.org-build-times",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE013-news.example.org-build-times",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Engineering blog: how we cut build times in half",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE014-news.example.org-share-build-times",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE014-news.example.org-share-build-times",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Share",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE015-news.example.org-ask-data-export",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE015-news.example.org-ask-data-export",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Ask the team: your questions about data export",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE016-news.example.org-share-ask-data-export",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE016-news.example.org-share-ask-data-export",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Share",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE017-news.example.org-pricing-annual",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE017-news.example.org-pricing-annual",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Pricing update for annual plans",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE018-news.example.org-share-pricing-annual",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE018-news.example.org-share-pricing-annual",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Share",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE019-news.example.org-example-conf-recap",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE019-news.example.org-example-conf-recap",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Event recap: Example Conf 2025",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE020-news.example.org-share-example-conf-recap",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE020-news.example.org-share-example-conf-recap",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Share",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE021-news.example.org-security-protection",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE021-news.example.org-security-protection",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Security notice: improving account protection",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE022-news.example.org-share-security-protection",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE022-news.example.org-share-security-protection",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Share",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE023-news.example.org-help-getting-started",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE023-news.example.org-help-getting-started",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Help center: new getting-started guides",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE024-news.example.org-share-help-getting-started",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE024-news.example.org-share-help-getting-started",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Share",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE100-news.example.org-preferences",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE100-news.example.org-preferences",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Manage preferences",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE101-news.example.org-unsubscribe",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE101-news.example.org-unsubscribe",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Unsubscribe",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE102-news.example.org-view-2025-11",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE102-news.example.org-view-2025-11",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "View in browser",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE103-www.example.org-privacy",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE103-www.example.org-privacy",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Privacy policy",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE104-help.example.org-",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE104-help.example.org-",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Help center",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE105-www.example.org-contact",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE105-www.example.org-contact",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Contact us",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE106-blog.example.org-",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE106-blog.example.org-",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Blog",
+      "source": "html_href",
+      "wrapped_url": null
+    },
+    {
+      "raw": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE107-www.example.org-careers",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE107-www.example.org-careers",
+      "domain": "u4812.ct.sendgrid.net",
+      "registered_domain": "sendgrid.net",
+      "display_text": "Careers",
+      "source": "html_href",
+      "wrapped_url": null
+    }
+  ],
+  "attachments": [],
+  "received": [
+    {
+      "index": 1,
+      "from_host": null,
+      "by_host": "filter-send-4812",
+      "ip": null,
+      "timestamp": "2025-11-25T14:00:05+00:00",
+      "delay_seconds": null,
+      "raw": "by filter-send-4812 with SMTP id sample06; Tue, 25 Nov 2025 14:00:05 +0000"
+    },
+    {
+      "index": 2,
+      "from_host": "o1.ptr4812.news.example.org",
+      "by_host": "mx1.example.com",
+      "ip": "203.0.113.18",
+      "timestamp": "2025-11-25T14:00:06+00:00",
+      "delay_seconds": 1.0,
+      "raw": "from o1.ptr4812.news.example.org (o1.ptr4812.news.example.org [203.0.113.18]) by mx1.example.com (Postfix) with ESMTPS id 1NWS for <victim@example.com>; Tue, 25 Nov 2025 14:00:06 +0000"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "url",
+      "value": "https://news.example.org/roadmap-q1",
+      "defanged": "hxxps://news[.]example[.]org/roadmap-q1",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://news.example.org/customer-story-support",
+      "defanged": "hxxps://news[.]example[.]org/customer-story-support",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://news.example.org/remote-work-tips",
+      "defanged": "hxxps://news[.]example[.]org/remote-work-tips",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://news.example.org/webinar-accessible-dashboards",
+      "defanged": "hxxps://news[.]example[.]org/webinar-accessible-dashboards",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://news.example.org/release-4-12",
+      "defanged": "hxxps://news[.]example[.]org/release-4-12",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://news.example.org/community-november",
+      "defanged": "hxxps://news[.]example[.]org/community-november",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://news.example.org/build-times",
+      "defanged": "hxxps://news[.]example[.]org/build-times",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://news.example.org/ask-data-export",
+      "defanged": "hxxps://news[.]example[.]org/ask-data-export",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://news.example.org/pricing-annual",
+      "defanged": "hxxps://news[.]example[.]org/pricing-annual",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://news.example.org/example-conf-recap",
+      "defanged": "hxxps://news[.]example[.]org/example-conf-recap",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://news.example.org/security-protection",
+      "defanged": "hxxps://news[.]example[.]org/security-protection",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://news.example.org/help-getting-started",
+      "defanged": "hxxps://news[.]example[.]org/help-getting-started",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://news.example.org/preferences",
+      "defanged": "hxxps://news[.]example[.]org/preferences",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://news.example.org/unsubscribe",
+      "defanged": "hxxps://news[.]example[.]org/unsubscribe",
+      "origin": "text_body",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE001-news.example.org-roadmap-q1",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE001-news.example.org-roadmap-q1",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE002-news.example.org-share-roadmap-q1",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE002-news.example.org-share-roadmap-q1",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE003-news.example.org-customer-story-support",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE003-news.example.org-customer-story-support",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE004-news.example.org-share-customer-story-support",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE004-news.example.org-share-customer-story-support",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE005-news.example.org-remote-work-tips",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE005-news.example.org-remote-work-tips",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE006-news.example.org-share-remote-work-tips",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE006-news.example.org-share-remote-work-tips",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE007-news.example.org-webinar-accessible-dashboards",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE007-news.example.org-webinar-accessible-dashboards",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE008-news.example.org-share-webinar-accessible-dashboards",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE008-news.example.org-share-webinar-accessible-dashboards",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE009-news.example.org-release-4-12",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE009-news.example.org-release-4-12",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE010-news.example.org-share-release-4-12",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE010-news.example.org-share-release-4-12",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE011-news.example.org-community-november",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE011-news.example.org-community-november",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE012-news.example.org-share-community-november",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE012-news.example.org-share-community-november",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE013-news.example.org-build-times",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE013-news.example.org-build-times",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE014-news.example.org-share-build-times",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE014-news.example.org-share-build-times",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE015-news.example.org-ask-data-export",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE015-news.example.org-ask-data-export",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE016-news.example.org-share-ask-data-export",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE016-news.example.org-share-ask-data-export",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE017-news.example.org-pricing-annual",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE017-news.example.org-pricing-annual",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE018-news.example.org-share-pricing-annual",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE018-news.example.org-share-pricing-annual",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE019-news.example.org-example-conf-recap",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE019-news.example.org-example-conf-recap",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE020-news.example.org-share-example-conf-recap",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE020-news.example.org-share-example-conf-recap",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE021-news.example.org-security-protection",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE021-news.example.org-security-protection",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE022-news.example.org-share-security-protection",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE022-news.example.org-share-security-protection",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE023-news.example.org-help-getting-started",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE023-news.example.org-help-getting-started",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE024-news.example.org-share-help-getting-started",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE024-news.example.org-share-help-getting-started",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE100-news.example.org-preferences",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE100-news.example.org-preferences",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE101-news.example.org-unsubscribe",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE101-news.example.org-unsubscribe",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE102-news.example.org-view-2025-11",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE102-news.example.org-view-2025-11",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE103-www.example.org-privacy",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE103-www.example.org-privacy",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE104-help.example.org-",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE104-help.example.org-",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE105-www.example.org-contact",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE105-www.example.org-contact",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE106-blog.example.org-",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE106-blog.example.org-",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://u4812.ct.sendgrid.net/ls/click?upn=SAMPLE107-www.example.org-careers",
+      "defanged": "hxxps://u4812[.]ct[.]sendgrid[.]net/ls/click?upn=SAMPLE107-www.example.org-careers",
+      "origin": "html_href",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "domain",
+      "value": "example.org",
+      "defanged": "example[.]org",
+      "origin": "from",
+      "filename": null,
+      "related_findings": [],
+      "intel_status": "not_checked"
+    }
+  ],
+  "actions": [
+    "Re-run with threat intel enabled (API keys configured, without --offline) before closing: this verdict was computed without threat intel.",
+    "No action needed; close the ticket if the user report has no other context."
+  ],
+  "metadata": {
+    "analyzed_at": "2026-01-01T00:00:00+00:00",
+    "source": "06_legit_newsletter.eml",
+    "tool_version": "0.5.0",
+    "notes": []
+  }
+}

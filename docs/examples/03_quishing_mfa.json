@@ -1,0 +1,253 @@
+{
+  "schema_version": "1.2",
+  "tool_version": "0.5.0",
+  "verdict": {
+    "verdict": "malicious",
+    "score": 78,
+    "intel_coverage": "none",
+    "raw_total": 78,
+    "overrides": [],
+    "contributions": [
+      {
+        "finding_id": "AUTH_DMARC_FAIL",
+        "category": "auth",
+        "base_points": 25,
+        "multiplier": 1.0,
+        "applied_points": 25,
+        "instances": 1
+      },
+      {
+        "finding_id": "HDR_DISPLAYNAME_SPOOF",
+        "category": "header",
+        "base_points": 25,
+        "multiplier": 1.0,
+        "applied_points": 25,
+        "instances": 1
+      },
+      {
+        "finding_id": "URL_QR_CODE",
+        "category": "url",
+        "base_points": 15,
+        "multiplier": 1.0,
+        "applied_points": 15,
+        "instances": 1
+      },
+      {
+        "finding_id": "AUTH_SPF_SOFTFAIL",
+        "category": "auth",
+        "base_points": 10,
+        "multiplier": 0.5,
+        "applied_points": 5,
+        "instances": 1
+      },
+      {
+        "finding_id": "CNT_URGENCY",
+        "category": "content",
+        "base_points": 5,
+        "multiplier": 1.0,
+        "applied_points": 5,
+        "instances": 1
+      },
+      {
+        "finding_id": "URL_ABUSED_HOSTING",
+        "category": "url",
+        "base_points": 5,
+        "multiplier": 0.5,
+        "applied_points": 3,
+        "instances": 1
+      }
+    ]
+  },
+  "reasons": [
+    "DMARC failed: dmarc=fail for header.from secure-identity-alerts[.]example[.]net",
+    "Display name impersonates another sender: display name \"Microsoft Authenticator\" but From domain is example[.]net (not a microsoft domain)",
+    "URL hidden in a QR code: QR code → hxxps://mfa-reenroll-example[.]pages[.]dev/m365/enroll?u=victim%40example.com (From example[.]net)"
+  ],
+  "summary": {
+    "subject": "Urgent: MFA re-enrollment required for victim@example.com",
+    "from_addr": "notify@secure-identity-alerts.example.net",
+    "from_display": "Microsoft Authenticator",
+    "reply_to": null,
+    "return_path": "notify@secure-identity-alerts.example.net",
+    "to": [
+      "victim@example.com"
+    ],
+    "date": "2025-11-10T07:58:40+00:00",
+    "message_id": "<mfa.reenroll.55c1@secure-identity-alerts.example.net>"
+  },
+  "authentication": {
+    "spf": "softfail",
+    "dkim": "none",
+    "dmarc": "fail",
+    "spf_domain": "secure-identity-alerts.example.net",
+    "dkim_domain": null,
+    "raw": [
+      "mx1.example.com; spf=softfail (domain does not designate 192.0.2.141) smtp.mailfrom=secure-identity-alerts.example.net; dkim=none; dmarc=fail header.from=secure-identity-alerts.example.net"
+    ],
+    "dmarc_domain": "secure-identity-alerts.example.net",
+    "source": "authentication-results"
+  },
+  "findings": [
+    {
+      "id": "AUTH_DMARC_FAIL",
+      "title": "DMARC failed",
+      "severity": "high",
+      "score": 25,
+      "evidence": "dmarc=fail for header.from secure-identity-alerts[.]example[.]net",
+      "category": "auth",
+      "attack_id": "T1566"
+    },
+    {
+      "id": "HDR_DISPLAYNAME_SPOOF",
+      "title": "Display name impersonates another sender",
+      "severity": "high",
+      "score": 25,
+      "evidence": "display name \"Microsoft Authenticator\" but From domain is example[.]net (not a microsoft domain)",
+      "category": "header",
+      "attack_id": "T1566"
+    },
+    {
+      "id": "AUTH_SPF_SOFTFAIL",
+      "title": "SPF soft-failed",
+      "severity": "medium",
+      "score": 10,
+      "evidence": "spf=softfail for smtp.mailfrom secure-identity-alerts[.]example[.]net",
+      "category": "auth",
+      "attack_id": "T1566"
+    },
+    {
+      "id": "URL_QR_CODE",
+      "title": "URL hidden in a QR code",
+      "severity": "medium",
+      "score": 15,
+      "evidence": "QR code → hxxps://mfa-reenroll-example[.]pages[.]dev/m365/enroll?u=victim%40example.com (From example[.]net)",
+      "category": "url",
+      "attack_id": "T1566.002"
+    },
+    {
+      "id": "CNT_URGENCY",
+      "title": "Urgent or threatening language",
+      "severity": "low",
+      "score": 5,
+      "evidence": "urgency phrases: \"urgent\", \"within 24 hours\", \"expires today\"",
+      "category": "content",
+      "attack_id": null
+    },
+    {
+      "id": "URL_ABUSED_HOSTING",
+      "title": "Link to a commonly abused hosting service",
+      "severity": "low",
+      "score": 5,
+      "evidence": "hxxps://mfa-reenroll-example[.]pages[.]dev/m365/enroll?u=victim%40example.com is hosted on Cloudflare Pages",
+      "category": "url",
+      "attack_id": "T1566.002"
+    }
+  ],
+  "intel": [],
+  "ml": {
+    "model_version": "url-hgb_domain-20261126",
+    "feature_version": 1,
+    "thresholds": {
+      "high": 0.694774,
+      "medium": 0.512443,
+      "strict": 0.77651
+    },
+    "scored": [
+      {
+        "url": "https://mfa-reenroll-example.pages.dev/m365/enroll?u=victim%40example.com",
+        "domain": "pages.dev",
+        "prob": 0.4952,
+        "band": "low"
+      }
+    ],
+    "scored_domains": 1,
+    "strict_applied": false,
+    "skipped_domains": {
+      "sender_org": 0,
+      "esp_tracker": 0
+    },
+    "skipped_reason": null
+  },
+  "urls": [
+    {
+      "raw": "https://mfa-reenroll-example.pages.dev/m365/enroll?u=victim%40example.com",
+      "defanged": "hxxps://mfa-reenroll-example[.]pages[.]dev/m365/enroll?u=victim%40example.com",
+      "domain": "mfa-reenroll-example.pages.dev",
+      "registered_domain": "pages.dev",
+      "display_text": null,
+      "source": "qr_code",
+      "wrapped_url": null
+    }
+  ],
+  "attachments": [
+    {
+      "filename": "enroll.png",
+      "content_type_declared": "image/png",
+      "content_type_detected": "image/png",
+      "size": 672,
+      "md5": "182303fe60959451c6846b62b30183ce",
+      "sha1": "b29516d63f955f061554ae0214dd0a6df1e78952",
+      "sha256": "49dfa012d4f631fc767cbd7fbc08790aa41b11b1e437dcef06811f2a700d48ac",
+      "flags": [],
+      "details": {}
+    }
+  ],
+  "received": [
+    {
+      "index": 1,
+      "from_host": "smtp.secure-identity-alerts.example.net",
+      "by_host": "mx1.example.com",
+      "ip": "192.0.2.141",
+      "timestamp": "2025-11-10T07:58:44+00:00",
+      "delay_seconds": null,
+      "raw": "from smtp.secure-identity-alerts.example.net (smtp.secure-identity-alerts.example.net [192.0.2.141]) by mx1.example.com (Postfix) with ESMTPS id 2QRA for <victim@example.com>; Mon, 10 Nov 2025 07:58:44 +0000"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "49dfa012d4f631fc767cbd7fbc08790aa41b11b1e437dcef06811f2a700d48ac",
+      "defanged": "enroll.png (sha256 49dfa012…48ac)",
+      "origin": "attachment",
+      "filename": "enroll.png",
+      "related_findings": [],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "url",
+      "value": "https://mfa-reenroll-example.pages.dev/m365/enroll?u=victim%40example.com",
+      "defanged": "hxxps://mfa-reenroll-example[.]pages[.]dev/m365/enroll?u=victim%40example.com",
+      "origin": "qr_code",
+      "filename": null,
+      "related_findings": [
+        "URL_ABUSED_HOSTING",
+        "URL_QR_CODE"
+      ],
+      "intel_status": "not_checked"
+    },
+    {
+      "type": "domain",
+      "value": "example.net",
+      "defanged": "example[.]net",
+      "origin": "from",
+      "filename": null,
+      "related_findings": [
+        "HDR_DISPLAYNAME_SPOOF",
+        "URL_QR_CODE"
+      ],
+      "intel_status": "not_checked"
+    }
+  ],
+  "actions": [
+    "Quarantine the message tenant-wide (all recipients) and keep the original as evidence.",
+    "Block the listed URLs and domains at the web proxy / DNS filter, and search mail logs for other recipients of this sender or these links.",
+    "Report the impersonating domain to the brand's abuse contact (and its registrar) and consider a takedown request.",
+    "Warn the recipients; if a user reported this message, thank them and share the outcome."
+  ],
+  "metadata": {
+    "analyzed_at": "2026-01-01T00:00:00+00:00",
+    "source": "03_quishing_mfa.eml",
+    "tool_version": "0.5.0",
+    "notes": []
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "tool_version": "0.5.0",
   "verdict": {
     "verdict": "malicious",
@@ -78,15 +78,23 @@
     "feature_version": 1,
     "thresholds": {
       "high": 0.694774,
-      "medium": 0.512443
+      "medium": 0.512443,
+      "strict": 0.77651
     },
     "scored": [
       {
         "url": "https://collect.example.net/p",
+        "domain": "example.net",
         "prob": 0.4375,
         "band": "low"
       }
     ],
+    "scored_domains": 1,
+    "strict_applied": false,
+    "skipped_domains": {
+      "sender_org": 0,
+      "esp_tracker": 0
+    },
     "skipped_reason": null
   },
   "urls": [],

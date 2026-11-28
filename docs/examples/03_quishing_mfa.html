@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data:;">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>PhishLens report — MALICIOUS 78/100</title>
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #101828; --muted: #667085; --border: #e4e7ec;
+  --ring: #eaecf0; --code-bg: #f2f4f7; --accent: #d92d20;
+  --critical: #b42318; --high: #d92d20; --medium: #dc6803; --low: #1570ef; --info: #667085;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0c111d; --card: #161b26; --text: #f5f5f6; --muted: #94969c;
+          --border: #2a303c; --ring: #2a303c; --code-bg: #1f242f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+       font: 14px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 15px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+     color: var(--muted); margin: 0 0 12px; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+section, header.verdict { background: var(--card); border: 1px solid var(--border);
+          border-radius: 12px; padding: 18px 20px; margin: 0 0 16px; }
+header.verdict { display: flex; gap: 24px; align-items: center; border-top: 6px solid var(--accent); }
+.verdict-text .label { font-size: 30px; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
+.verdict-text .note { color: var(--muted); margin-top: 4px; }
+.verdict-text .coverage-none, .verdict-text .coverage-partial { color: var(--medium); font-weight: 600; }
+.gauge-score { font-size: 30px; font-weight: 700; fill: var(--text); }
+.gauge-max { font-size: 12px; fill: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+td.k { color: var(--muted); width: 140px; white-space: nowrap; }
+code { background: var(--code-bg); border-radius: 4px; padding: 1px 5px;
+       font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; word-break: break-all; }
+.pill { display: inline-block; min-width: 72px; text-align: center; border-radius: 999px;
+        padding: 1px 8px; font-size: 11px; font-weight: 700; color: #fff; letter-spacing: .04em; }
+.pill.critical { background: var(--critical); } .pill.high { background: var(--high); }
+.pill.medium { background: var(--medium); } .pill.low { background: var(--low); }
+.pill.info { background: var(--info); }
+.status { font-weight: 600; } .status.malicious { color: var(--high); }
+.status.suspicious { color: var(--medium); } .status.clean { color: #079455; }
+.status.unknown, .status.skipped, .status.not_checked, .status.allowlisted { color: var(--muted); }
+.status.error { color: #9e165f; }
+details.finding { border-bottom: 1px solid var(--border); padding: 8px 0; }
+details.finding > summary { cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+details.finding > summary::-webkit-details-marker { display: none; }
+details.finding > summary .id { font-weight: 600; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+details.finding > summary .pts { margin-left: auto; color: var(--muted); white-space: nowrap; }
+details.finding > summary .pts.uncounted { opacity: .6; font-style: italic; }
+details.finding .body { padding: 8px 0 4px 82px; color: var(--text); }
+details.finding .body p { margin: 4px 0; }
+details.context > summary, details.raw > summary, details.breakdown > summary { cursor: pointer; color: var(--muted); margin-top: 10px; }
+ol { margin: 0; padding-left: 20px; } ol li { margin: 4px 0; }
+.muted { color: var(--muted); }
+pre.body-text { white-space: pre-wrap; word-break: break-word; background: var(--code-bg);
+                padding: 12px; border-radius: 8px; max-height: 420px; overflow: auto; font-size: 12px; }
+.bar { display: inline-block; width: 120px; height: 8px; background: var(--ring);
+       border-radius: 4px; vertical-align: middle; margin-right: 6px; overflow: hidden; }
+.bar .fill { display: block; height: 100%; background: var(--low); }
+.bar .fill.high { background: var(--high); } .bar .fill.medium { background: var(--medium); }
+.band-high { color: var(--high); } .band-medium { color: var(--medium); }
+footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
+@media print {
+  body { background: #fff; color: #000; font-size: 11px; }
+  section, header.verdict { break-inside: avoid; border-color: #ccc; }
+  details > *:not(summary) { display: block; }
+  details.finding .body { padding-left: 0; }
+  a { color: #000; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>PhishLens report</h1>
+<header class="verdict">
+  <svg class="gauge" viewBox="0 0 120 120" width="132" height="132" role="img" aria-label="Score 78 of 100"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--ring)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="#d92d20" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="71.88" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" class="gauge-score">78</text><text x="60" y="78" text-anchor="middle" class="gauge-max">/ 100</text></svg>
+  <div class="verdict-text">
+    <div class="label">MALICIOUS</div>
+    <div class="note">Score 78 / 100</div>
+    <div class="note coverage-none">Score computed without threat intel.</div>
+    <details class="breakdown"><summary>Score breakdown</summary>
+      <table>
+        <tr><th>Finding</th><th>Category</th><th>Base</th><th>×</th><th>Points</th></tr>
+        <tr><td><code>AUTH_DMARC_FAIL</code></td><td>auth</td><td>25</td>
+            <td>1.0</td><td>25</td></tr>
+        <tr><td><code>HDR_DISPLAYNAME_SPOOF</code></td><td>header</td><td>25</td>
+            <td>1.0</td><td>25</td></tr>
+        <tr><td><code>URL_QR_CODE</code></td><td>url</td><td>15</td>
+            <td>1.0</td><td>15</td></tr>
+        <tr><td><code>AUTH_SPF_SOFTFAIL</code></td><td>auth</td><td>10</td>
+            <td>0.5</td><td>5</td></tr>
+        <tr><td><code>CNT_URGENCY</code></td><td>content</td><td>5</td>
+            <td>1.0</td><td>5</td></tr>
+        <tr><td><code>URL_ABUSED_HOSTING</code></td><td>url</td><td>5</td>
+            <td>0.5</td><td>3</td></tr>
+        <tr><td colspan="4">Raw total (cap 100)</td><td>78</td></tr>
+      </table>
+    </details>
+  </div>
+</header>
+<section><h2>Top reasons</h2>
+<ol><li>DMARC failed: dmarc=fail for header.from secure-identity-alerts[.]example[.]net</li><li>Display name impersonates another sender: display name &#34;Microsoft Authenticator&#34; but From domain is example[.]net (not a microsoft domain)</li><li>URL hidden in a QR code: QR code → hxxps://mfa-reenroll-example[.]pages[.]dev/m365/enroll?u=victim%40example.com (From example[.]net)</li></ol>
+</section>
+<section><h2>Summary</h2>
+  <table><tr><td class="k">Subject</td><td>Urgent: MFA re-enrollment required for victim@example[.]com</td></tr><tr><td class="k">From</td><td>&#34;Microsoft Authenticator&#34; &lt;notify@secure-identity-alerts[.]example[.]net&gt;</td></tr><tr><td class="k">Reply-To</td><td>—</td></tr><tr><td class="k">Return-Path</td><td>notify@secure-identity-alerts[.]example[.]net</td></tr><tr><td class="k">To</td><td>victim@example[.]com</td></tr><tr><td class="k">Date</td><td>2025-11-10T07:58:40+00:00</td></tr><tr><td class="k">Message-ID</td><td>&lt;mfa.reenroll.55c1@secure-identity-alerts[.]example[.]net&gt;</td></tr><tr><td class="k">Counts</td><td>1 hops · 1 URLs · 1 attachments</td></tr></table>
+  <details class="raw"><summary>Message text (escaped, defanged)</summary>
+    <pre class="body-text">Multi-factor authentication re-enrollment required
+
+Example Corp is moving all accounts to the new Microsoft Authenticator policy.
+Your current MFA registration for victim@example[.]com expires today.
+
+Scan the QR code in this message with your phone camera to re-enroll.
+Accounts that are not re-enrolled within 24 hours will be locked.
+
+IT Security Team
+</pre>
+  </details>
+</section>
+<section><h2>Authentication</h2>
+  <table><tr><th>Check</th><th>Result</th><th>Domain</th></tr>
+<tr><td>SPF</td><td class="status">softfail</td><td><code>secure-identity-alerts[.]example[.]net</code></td></tr><tr><td>DKIM</td><td class="status">none</td><td><code>—</code></td></tr><tr><td>DMARC</td><td class="status">fail</td><td><code>secure-identity-alerts[.]example[.]net</code></td></tr>  </table>
+</section>
+<section><h2>Findings (6)</h2>
+  <details class="finding">
+    <summary><span class="pill high">HIGH</span>
+      <span class="id">AUTH_DMARC_FAIL</span><span>DMARC failed</span><span class="pts" title="points added to the score">25</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>dmarc=fail for header.from secure-identity-alerts[.]example[.]net</code></p>
+      <p><strong>ATT&amp;CK:</strong> T1566 · <strong>Category:</strong> auth</p>
+<p class="muted"><strong>False positives:</strong> Rare for legitimate bulk senders; usually a forwarding or third-party sender setup.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill high">HIGH</span>
+      <span class="id">HDR_DISPLAYNAME_SPOOF</span><span>Display name impersonates another sender</span><span class="pts" title="points added to the score">25</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>display name &#34;Microsoft Authenticator&#34; but From domain is example[.]net (not a microsoft domain)</code></p>
+      <p><strong>ATT&amp;CK:</strong> T1566 · <strong>Category:</strong> header</p>
+<p class="muted"><strong>False positives:</strong> Senders whose display name mentions a brand they resell or partner with.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill medium">MEDIUM</span>
+      <span class="id">AUTH_SPF_SOFTFAIL</span><span>SPF soft-failed</span><span class="pts" title="points added to the score">5 (10 × 0.5)</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>spf=softfail for smtp.mailfrom secure-identity-alerts[.]example[.]net</code></p>
+      <p><strong>ATT&amp;CK:</strong> T1566 · <strong>Category:</strong> auth</p>
+<p class="muted"><strong>False positives:</strong> Many domains publish `~all` and soft-fail on forwarding.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill medium">MEDIUM</span>
+      <span class="id">URL_QR_CODE</span><span>URL hidden in a QR code</span><span class="pts" title="points added to the score">15</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>QR code → hxxps://mfa-reenroll-example[.]pages[.]dev/m365/enroll?u=victim%40example.com (From example[.]net)</code></p>
+      <p><strong>ATT&amp;CK:</strong> T1566.002 · <strong>Category:</strong> url</p>
+<p class="muted"><strong>False positives:</strong> Event tickets, invoices and MFA enrolment mail legitimately contain QR codes.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill low">LOW</span>
+      <span class="id">CNT_URGENCY</span><span>Urgent or threatening language</span><span class="pts" title="points added to the score">5</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>urgency phrases: &#34;urgent&#34;, &#34;within 24 hours&#34;, &#34;expires today&#34;</code></p>
+      <p><strong>ATT&amp;CK:</strong> — · <strong>Category:</strong> content</p>
+<p class="muted"><strong>False positives:</strong> Genuine security notices and payment reminders.</p>    </div>
+  </details>
+  <details class="finding">
+    <summary><span class="pill low">LOW</span>
+      <span class="id">URL_ABUSED_HOSTING</span><span>Link to a commonly abused hosting service</span><span class="pts" title="points added to the score">3 (5 × 0.5)</span></summary>
+    <div class="body">
+      <p><strong>Evidence:</strong> <code>hxxps://mfa-reenroll-example[.]pages[.]dev/m365/enroll?u=victim%40example.com is hosted on Cloudflare Pages</code></p>
+      <p><strong>ATT&amp;CK:</strong> T1566.002 · <strong>Category:</strong> url</p>
+<p class="muted"><strong>False positives:</strong> Companies that really share documents or surveys through these services.</p>    </div>
+  </details>
+</section>
+<section><h2>Threat intel</h2>
+<p class="muted">No threat-intel lookups.</p></section>
+<section><h2>ML URL model</h2>
+  <p class="muted">Model url-hgb_domain-20261126 · thresholds high 0.69 / medium 0.51 · one score per domain · lexical features only, URLs never visited</p>
+  <table><tr><th>URL (defanged)</th><th>Phishing probability</th><th>Band</th></tr>
+  <tr><td><code>hxxps://mfa-reenroll-example[.]pages[.]dev/m365/enroll?u=victim%40example.com</code></td>
+      <td><div class="bar"><span class="fill low" style="width: 50%"></span></div> 0.50</td>
+      <td class="status band-low">low</td></tr>
+</table>
+</section>
+<section><h2>URLs <span class="muted">(defanged, never visited)</span></h2>
+  <table><tr><th>URL</th><th>Registered domain</th><th>Source</th><th>Link text</th></tr>
+<tr><td><code>hxxps://mfa-reenroll-example[.]pages[.]dev/m365/enroll?u=victim%40example.com</code></td>
+    <td><code>pages[.]dev</code></td><td>qr_code</td><td>—</td></tr>  </table>
+</section>
+<section><h2>Attachments <span class="muted">(static analysis only)</span></h2>
+  <table><tr><th>Name</th><th>Declared / detected</th><th>Size</th><th>SHA-256</th><th>Flags</th></tr>
+<tr><td><code>enroll.png</code></td><td>image/png<br><span class="muted">image/png</span></td>
+    <td>672</td><td><code>49dfa012d4f631fc767cbd7fbc08790aa41b11b1e437dcef06811f2a700d48ac</code></td><td>—</td></tr>  </table>
+</section>
+<section><h2>Received hops <span class="muted">(origin → destination)</span></h2>
+  <table><tr><th>#</th><th>From</th><th>By</th><th>IP</th><th>Timestamp</th><th>Delay</th></tr>
+<tr><td>1</td><td><code>smtp[.]secure-identity-alerts[.]example[.]net</code></td><td><code>mx1[.]example[.]com</code></td>
+    <td><code>192.0.2[.]141</code></td><td>2025-11-10T07:58:44+00:00</td><td>—</td></tr>  </table>
+</section>
+<section><h2>IOCs</h2>
+  <table><tr><th>IOC (defanged)</th><th>Type</th><th>Origin</th><th>Related findings</th><th>Intel</th></tr>
+<tr><td><code>enroll.png (sha256 49dfa012…48ac)</code></td><td>sha256</td><td>attachment</td>
+    <td>—</td><td class="status not_checked">not_checked</td></tr><tr><td><code>hxxps://mfa-reenroll-example[.]pages[.]dev/m365/enroll?u=victim%40example.com</code></td><td>url</td><td>qr_code</td>
+    <td>URL_ABUSED_HOSTING, URL_QR_CODE</td><td class="status not_checked">not_checked</td></tr><tr><td><code>example[.]net</code></td><td>domain</td><td>from</td>
+    <td>HDR_DISPLAYNAME_SPOOF, URL_QR_CODE</td><td class="status not_checked">not_checked</td></tr>  </table>
+</section>
+<section><h2>Recommended actions</h2>
+  <ol><li>Quarantine the message tenant-wide (all recipients) and keep the original as evidence.</li><li>Block the listed URLs and domains at the web proxy / DNS filter, and search mail logs for other recipients of this sender or these links.</li><li>Report the impersonating domain to the brand&#39;s abuse contact (and its registrar) and consider a takedown request.</li><li>Warn the recipients; if a user reported this message, thank them and share the outcome.</li></ol>
+</section>
+<section><h2>Metadata</h2>
+  <table><tr><td class="k">Analyzed at</td><td>2026-01-01T00:00:00+00:00</td></tr><tr><td class="k">Source file</td><td>03_quishing_mfa.eml</td></tr><tr><td class="k">PhishLens version</td><td>0.5.0</td></tr><tr><td class="k">Report schema</td><td>1.2</td></tr></table>
+</section>
+<footer>Generated by PhishLens — static analysis only: no URL in this email was visited and no attachment was opened.</footer>
+</main>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
     python scripts/gen_screenshots.py [--browser PATH]
 
-- docs/images/report-html.png: docs/examples/html_mismatch.html rendered by the browser.
+- docs/images/report-html.png: docs/examples/01_m365_credential_harvest.html, rendered.
 - docs/images/terminal.png: the Rich terminal view, recorded as SVG and rendered the same way.
 
 Looks for Microsoft Edge / Google Chrome / Chromium in the usual places. Everything is local:
@@ -78,13 +78,16 @@ def terminal_svg(target: Path) -> None:
 
     from phishlens.analysis import analyze_email
     from phishlens.cli import render_terminal
+    from phishlens.ml.predict import try_load_model
     from phishlens.parser import parse_email
 
     console = Console(record=True, width=118, force_terminal=True, color_system="truecolor",
                       file=io.StringIO(), legacy_windows=False)  # fmt: skip
-    path = ROOT / "tests" / "fixtures" / "html_mismatch.eml"
-    render_terminal(analyze_email(parse_email(path), source=path.name), console)
-    svg = console.export_svg(title="phishlens analyze html_mismatch.eml --offline")
+    path = ROOT / "samples" / "01_m365_credential_harvest.eml"
+    model, note = try_load_model()  # same as the CLI: bundled, hash-verified model
+    result = analyze_email(parse_email(path), source=path.name, ml=model, ml_note=note)
+    render_terminal(result, console)
+    svg = console.export_svg(title=f"phishlens analyze samples/{path.name} --offline")
     svg = re.sub(r"@font-face\s*\{[^}]*\}", "", svg)  # no web fonts: stay offline
     # Browsers won't screenshot a bare .svg file reliably: wrap it in a minimal page.
     page = f'<!DOCTYPE html><html><body style="margin:0;background:#fff">{svg}</body></html>'
@@ -96,7 +99,7 @@ def main(argv: list[str]) -> int:
     if not browser:
         print("No Chromium-based browser found; take the screenshots manually (see HANDOFF.md).")
         return 1
-    screenshot(browser, ROOT / "docs" / "examples" / "html_mismatch.html",
+    screenshot(browser, ROOT / "docs" / "examples" / "01_m365_credential_harvest.html",
                IMAGES / "report-html.png", "1100,1500")  # fmt: skip
     with tempfile.TemporaryDirectory() as tmp:
         page = Path(tmp) / "terminal.html"

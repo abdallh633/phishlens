@@ -54,7 +54,7 @@ _No threat-intel lookups._
 
 ### ML URL model
 
-_Model url-hgb\_domain-20261126 · thresholds high 0.69 / medium 0.51 · lexical features only, URLs never visited_
+_Model url-hgb\_domain-20261126 · thresholds high 0.69 / medium 0.51 · one score per domain · lexical features only, URLs never visited_
 
 | URL (defanged) | Phishing probability | Band |
 |---|---|---|
@@ -97,4 +97,4 @@ _No Received headers._
 | Analyzed at | 2026-01-01T00:00:00\+00:00 |
 | Source file | html\_login\_attachment.eml |
 | PhishLens version | 0.5.0 |
-| Report schema | 1.1 |
+| Report schema | 1.2 |

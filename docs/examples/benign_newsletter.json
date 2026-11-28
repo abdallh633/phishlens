@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "tool_version": "0.5.0",
   "verdict": {
     "verdict": "clean",
@@ -62,35 +62,23 @@
     "feature_version": 1,
     "thresholds": {
       "high": 0.694774,
-      "medium": 0.512443
+      "medium": 0.512443,
+      "strict": 0.77651
     },
     "scored": [
       {
-        "url": "https://u4471.ct.sendgrid.net/ls/click?upn=aGVsbG8td2ludGVy",
-        "prob": 0.5124,
-        "band": "low"
-      },
-      {
         "url": "https://www.contoso-outdoors.com/stores",
-        "prob": 0.4952,
-        "band": "low"
-      },
-      {
-        "url": "https://u4471.ct.sendgrid.net/asm/unsubscribe/?user_id=4471",
-        "prob": 0.5124,
-        "band": "low"
-      },
-      {
-        "url": "https://u4471.ct.sendgrid.net/ls/click?upn=dmlldy1icm93c2Vy",
-        "prob": 0.5124,
-        "band": "low"
-      },
-      {
-        "url": "https://www.contoso-outdoors.com",
+        "domain": "contoso-outdoors.com",
         "prob": 0.4952,
         "band": "low"
       }
     ],
+    "scored_domains": 1,
+    "strict_applied": false,
+    "skipped_domains": {
+      "sender_org": 0,
+      "esp_tracker": 1
+    },
     "skipped_reason": null
   },
   "urls": [

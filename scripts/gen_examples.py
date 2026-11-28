@@ -17,7 +17,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "examples"
 FIXTURES = ROOT / "tests" / "fixtures"
-EXAMPLES = ("html_mismatch", "benign_newsletter", "html_login_attachment")
+SAMPLES = ROOT / "samples"
+# report name -> source .eml (test fixtures + the Phase 6 showcase samples)
+EXAMPLES = {
+    "html_mismatch": FIXTURES / "html_mismatch.eml",
+    "benign_newsletter": FIXTURES / "benign_newsletter.eml",
+    "html_login_attachment": FIXTURES / "html_login_attachment.eml",
+    "01_m365_credential_harvest": SAMPLES / "01_m365_credential_harvest.eml",
+    "03_quishing_mfa": SAMPLES / "03_quishing_mfa.eml",  # QR decoding needs pyzbar + libzbar
+    "06_legit_newsletter": SAMPLES / "06_legit_newsletter.eml",
+}
 FIXED_TIME = "2026-01-01T00:00:00+00:00"
 
 
@@ -32,8 +41,7 @@ def render_all() -> dict[str, str]:
     model, note = try_load_model()  # the bundled, hash-verified URL model (needs the ml extra)
 
     out: dict[str, str] = {}
-    for name in EXAMPLES:
-        path = FIXTURES / f"{name}.eml"
+    for name, path in EXAMPLES.items():
         result = analyze_email(  # no intel session: offline
             parse_email(path), source=path.name, ml=model, ml_note=note
         )

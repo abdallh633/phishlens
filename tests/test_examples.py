@@ -32,8 +32,10 @@ def test_committed_examples_are_up_to_date(gen: ModuleType) -> None:
 
 def test_examples_are_offline_and_cover_three_verdicts(gen: ModuleType) -> None:
     files = gen.render_all()
-    assert len(files) == 9
+    assert len(files) == 18  # 3 fixtures + 3 showcase samples, x JSON / Markdown / HTML
     assert '"intel_coverage": "none"' in files["html_mismatch.json"]
+    assert "## 🔴 MALICIOUS" in files["01_m365_credential_harvest.md"]
+    assert "## 🟢 CLEAN" in files["06_legit_newsletter.md"]
     assert "## 🔴 MALICIOUS" in files["html_mismatch.md"]
     assert "## 🟢 CLEAN" in files["benign_newsletter.md"]
     assert "MALICIOUS" in files["html_login_attachment.html"]

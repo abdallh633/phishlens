@@ -51,15 +51,11 @@ _No threat-intel lookups._
 
 ### ML URL model
 
-_Model url-hgb\_domain-20261126 · thresholds high 0.69 / medium 0.51 · lexical features only, URLs never visited_
+_Model url-hgb\_domain-20261126 · thresholds high 0.69 / medium 0.51 · one score per domain · lexical features only, URLs never visited_
 
 | URL (defanged) | Phishing probability | Band |
 |---|---|---|
-| hxxps://u4471\[.\]ct\[.\]sendgrid\[.\]net/ls/click?upn=aGVsbG8td2ludGVy | 0.51 █████ | low |
 | hxxps://www\[.\]contoso-outdoors\[.\]com/stores | 0.50 █████ | low |
-| hxxps://u4471\[.\]ct\[.\]sendgrid\[.\]net/asm/unsubscribe/?user\_id=4471 | 0.51 █████ | low |
-| hxxps://u4471\[.\]ct\[.\]sendgrid\[.\]net/ls/click?upn=dmlldy1icm93c2Vy | 0.51 █████ | low |
-| hxxps://www\[.\]contoso-outdoors\[.\]com | 0.50 █████ | low |
 
 ### URLs
 
@@ -111,4 +107,4 @@ _No attachments._
 | Analyzed at | 2026-01-01T00:00:00\+00:00 |
 | Source file | benign\_newsletter.eml |
 | PhishLens version | 0.5.0 |
-| Report schema | 1.1 |
+| Report schema | 1.2 |

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "tool_version": "0.5.0",
   "verdict": {
     "verdict": "malicious",
@@ -135,7 +135,7 @@
       "title": "ML model: URL looks like phishing",
       "severity": "high",
       "score": 20,
-      "evidence": "ML model: 0.98 phishing probability for hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&s=1 (threshold 0.69)",
+      "evidence": "ML model: 0.98 phishing probability for hxxps://secure-login[.]paypa1-account[.]com/verify?id=8842&s=1 (domain paypa1-account[.]com, threshold 0.69)",
       "category": "url",
       "attack_id": "T1566.002"
     },
@@ -209,20 +209,29 @@
     "feature_version": 1,
     "thresholds": {
       "high": 0.694774,
-      "medium": 0.512443
+      "medium": 0.512443,
+      "strict": 0.77651
     },
     "scored": [
       {
         "url": "https://secure-login.paypa1-account.com/verify?id=8842&s=1",
+        "domain": "paypa1-account.com",
         "prob": 0.9839,
         "band": "high"
       },
       {
         "url": "https://www.paypal.com/help",
+        "domain": "paypal.com",
         "prob": 0.4562,
         "band": "low"
       }
     ],
+    "scored_domains": 2,
+    "strict_applied": false,
+    "skipped_domains": {
+      "sender_org": 0,
+      "esp_tracker": 0
+    },
     "skipped_reason": null
   },
   "urls": [
@@ -290,6 +299,7 @@
         "AUTH_SPF_SOFTFAIL",
         "HDR_DISPLAYNAME_SPOOF",
         "HDR_REPLYTO_MISMATCH",
+        "ML_URL_PHISHY",
         "URL_LOOKALIKE"
       ],
       "intel_status": "not_checked"
