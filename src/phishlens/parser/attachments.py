@@ -427,8 +427,9 @@ def build_attachment(filename: str, declared: str, data: bytes) -> Attachment:
         content_type_declared=declared,
         content_type_detected=detected,
         size=len(data),
-        md5=hashlib.md5(data).hexdigest(),
-        sha1=hashlib.sha1(data).hexdigest(),
+        # MD5 / SHA-1 are IOC identifiers for block lists and intel, not a security control
+        md5=hashlib.md5(data, usedforsecurity=False).hexdigest(),
+        sha1=hashlib.sha1(data, usedforsecurity=False).hexdigest(),
         sha256=hashlib.sha256(data).hexdigest(),
         flags=flags + extra,
         details=details,

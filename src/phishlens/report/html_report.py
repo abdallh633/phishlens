@@ -39,7 +39,9 @@ def gauge_svg(score: int, verdict: str) -> Markup:
     circumference = 2 * math.pi * radius
     offset = circumference * (1 - score / 100)
     color = VERDICT_COLORS.get(verdict, "#667085")
-    return Markup(
+    # nosec B704: only our own SVG is marked safe; its inputs are an int clamped to 0-100 and
+    # a colour from a fixed table. No attacker-controlled text reaches this string.
+    return Markup(  # nosec B704
         '<svg class="gauge" viewBox="0 0 120 120" width="132" height="132" role="img" '
         f'aria-label="Score {score} of 100">'
         f'<circle cx="60" cy="60" r="{radius}" fill="none" stroke="var(--ring)" '
