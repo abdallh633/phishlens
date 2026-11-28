@@ -47,8 +47,9 @@
 - bandit `-ll`: clean (1 justified `# nosec B704`, on the SVG gauge built from an int)
 - pip-audit: **no known vulnerabilities**
 - **Secret scan:** gitleaks 8.30.1 `gitleaks git --log-opts=--all` on the full history:
-  **no leaks found** before release (35 commits) and again after the release commit (see the
-  numbers below). `git log --all -- .env` returns nothing: `.env` was never committed.
+  **no leaks found**, both before Phase 6 (35 commits) and after tagging v1.0.0 (44 commits,
+  all refs). The staged release diff was scanned too (`--pre-commit --staged`, clean).
+  `git log --all -- .env` returns nothing: `.env` was never committed.
 
 ## Demo
 ```
