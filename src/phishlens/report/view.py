@@ -14,7 +14,7 @@ from phishlens.intel.iocs import defang_ioc, origin_label, safe_filename
 from phishlens.models import AnalysisResult
 from phishlens.utils.defang import defang_email, defang_host, defang_ip, defang_text, defang_url
 
-SCHEMA_VERSION = "1.1"  # 1.1: additive "ml" section
+SCHEMA_VERSION = "1.2"  # 1.1: additive "ml" section; 1.2: per-domain ML fields
 BODY_PREVIEW_CHARS = 5000
 
 SECTIONS: tuple[tuple[str, str], ...] = (
@@ -159,9 +159,15 @@ def _ml_view(ml: dict[str, object] | None) -> tuple[list[dict[str, str]], str]:
         return [], str(ml["skipped_reason"])
     thresholds = ml.get("thresholds") or {}
     assert isinstance(thresholds, dict)
+    strict = (
+        f" · strict {float(thresholds['strict']):.2f} applied ({ml.get('scored_domains')} domains)"
+        if ml.get("strict_applied") and "strict" in thresholds
+        else ""
+    )
     info = (
         f"Model {ml.get('model_version')} · thresholds high {float(thresholds['high']):.2f} / "
-        f"medium {float(thresholds['medium']):.2f} · lexical features only, URLs never visited"
+        f"medium {float(thresholds['medium']):.2f}{strict} · one score per domain · "
+        "lexical features only, URLs never visited"
     )
     scored = ml.get("scored") or []
     assert isinstance(scored, list)

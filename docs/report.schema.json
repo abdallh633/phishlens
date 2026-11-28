@@ -8,7 +8,7 @@
   "required": ["schema_version", "tool_version", "verdict", "reasons", "summary", "authentication",
                "findings", "intel", "ml", "urls", "attachments", "received", "iocs", "actions", "metadata"],
   "properties": {
-    "schema_version": {"const": "1.1"},
+    "schema_version": {"const": "1.2"},
     "tool_version": {"type": "string"},
     "verdict": {
       "type": "object",
@@ -59,15 +59,17 @@
     "ml": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["model_version", "feature_version", "thresholds", "scored", "skipped_reason"],
+      "required": ["model_version", "feature_version", "thresholds", "scored", "scored_domains",
+                   "strict_applied", "skipped_domains", "skipped_reason"],
       "properties": {
         "model_version": {"type": ["string", "null"]},
         "feature_version": {"type": "integer"},
         "thresholds": {
           "type": ["object", "null"],
           "additionalProperties": false,
-          "required": ["high", "medium"],
-          "properties": {"high": {"type": "number"}, "medium": {"type": "number"}}
+          "required": ["high", "medium", "strict"],
+          "properties": {"high": {"type": "number"}, "medium": {"type": "number"},
+                         "strict": {"type": "number", "description": "High threshold when more than 5 domains are scored."}}
         },
         "scored": {
           "type": "array",
@@ -75,13 +77,22 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["url", "prob", "band"],
+            "required": ["url", "domain", "prob", "band"],
             "properties": {
-              "url": {"type": "string", "description": "Raw (live) URL; never visited."},
+              "url": {"type": "string", "description": "Raw (live) URL; never visited. Highest-probability URL of its domain."},
+              "domain": {"type": "string", "description": "Registered domain (or host/IP) scored once per email."},
               "prob": {"type": "number", "minimum": 0, "maximum": 1},
               "band": {"enum": ["high", "medium", "low"]}
             }
           }
+        },
+        "scored_domains": {"type": "integer", "minimum": 0},
+        "strict_applied": {"type": "boolean"},
+        "skipped_domains": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sender_org", "esp_tracker"],
+          "properties": {"sender_org": {"type": "integer", "minimum": 0}, "esp_tracker": {"type": "integer", "minimum": 0}}
         },
         "skipped_reason": {"type": ["string", "null"]}
       }

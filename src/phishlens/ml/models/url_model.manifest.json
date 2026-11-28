@@ -36,11 +36,13 @@
   ],
   "thresholds": {
     "high": 0.694774,
-    "medium": 0.512443
+    "medium": 0.512443,
+    "strict": 0.77651
   },
   "threshold_policy": {
     "high": "validation FPR <= 1%",
-    "medium": "validation FPR <= 5%"
+    "medium": "validation FPR <= 5%",
+    "strict": "validation FPR <= 0.2% (in an email with more than 5 distinct scored domains, only this threshold raises a finding)"
   },
   "sklearn_version": "1.9.1",
   "dataset": {

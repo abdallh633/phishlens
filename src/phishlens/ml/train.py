@@ -8,7 +8,8 @@ Method (docs/ml-model.md):
 - models: LogisticRegression baseline (scaled) and HistGradientBoosting, wrapped in
   CalibratedClassifierCV (isotonic, grouped CV folds on the training split);
 - an ablation without the path-length features (``host_tokens`` feature set);
-- thresholds on the validation split: ``t_high`` at FPR <= 1%, ``t_medium`` at FPR <= 5%;
+- thresholds on the validation split: ``t_high`` at FPR <= 1%, ``t_medium`` at FPR <= 5%,
+  ``t_strict`` at FPR <= 0.2% (link-heavy emails);
 - metrics on the held-out test split; optional cross-dataset benign check on URLs extracted
   from real legitimate mail (``--ham``); the feature set with the lower real-world benign
   FPR at ``t_high`` is shipped.
@@ -34,6 +35,8 @@ MODEL_FILE = "url_model.joblib"
 MANIFEST_FILE = "url_model.manifest.json"
 HIGH_FPR = 0.01
 MEDIUM_FPR = 0.05
+STRICT_FPR = 0.002  # per-email family-wise correction for link-heavy mail (Phase 6)
+STRICT_MIN_DOMAINS = 5  # more distinct scored domains than this -> t_strict for "high"
 MAX_HAM_FPR = 0.03  # above this at t_high the homepage bias is hurting (NEXT_STEP A5)
 KNOWN_LEGIT = ("google.com", "wikipedia.org", "microsoft.com", "apple.com", "amazon.com",
                "github.com", "youtube.com", "linkedin.com", "bbc.co.uk", "nytimes.com")  # fmt: skip
@@ -258,6 +261,7 @@ class Variant:
     test: dict[str, float]
     ham_fpr: dict[str, float] = field(default_factory=dict)
     test_probs: Any = None
+    t_strict: float = 1.0
 
 
 def train(data: Path, out_dir: Path, cfg: TrainConfig, *, url_col: str = "URL",
@@ -297,10 +301,18 @@ def train(data: Path, out_dir: Path, cfg: TrainConfig, *, url_col: str = "URL",
         val_probs = model.predict_proba(x[va])[:, 1]
         t_high = _threshold_at_fpr(val_probs[y[va] == 0], HIGH_FPR)
         t_medium = min(t_high, _threshold_at_fpr(val_probs[y[va] == 0], MEDIUM_FPR))
+        t_strict = max(t_high, _threshold_at_fpr(val_probs[y[va] == 0], STRICT_FPR))
         test_probs = model.predict_proba(x[te])[:, 1]
         test_metrics = _metrics(y[te], test_probs, t_high, t_medium)
         variant = Variant(
-            name, feature_set, model, t_high, t_medium, test_metrics, test_probs=test_probs
+            name,
+            feature_set,
+            model,
+            t_high,
+            t_medium,
+            test_metrics,
+            test_probs=test_probs,
+            t_strict=t_strict,
         )
         if ham:
             ham_probs = model.predict_proba(_matrix(ham, names))[:, 1]
@@ -332,10 +344,17 @@ def train(data: Path, out_dir: Path, cfg: TrainConfig, *, url_col: str = "URL",
         "feature_version": FEATURE_VERSION,
         "feature_set": chosen.feature_set,
         "feature_names": list(FEATURE_SETS[chosen.feature_set]),
-        "thresholds": {"high": round(chosen.t_high, 6), "medium": round(chosen.t_medium, 6)},
+        "thresholds": {
+            "high": round(chosen.t_high, 6),
+            "medium": round(chosen.t_medium, 6),
+            "strict": round(chosen.t_strict, 6),
+        },
         "threshold_policy": {
             "high": f"validation FPR <= {HIGH_FPR:.0%}",
             "medium": f"validation FPR <= {MEDIUM_FPR:.0%}",
+            "strict": f"validation FPR <= {STRICT_FPR:.1%} (in an email with more than "
+            f"{STRICT_MIN_DOMAINS} distinct scored domains, only this threshold "
+            "raises a finding)",
         },  # fmt: skip
         "sklearn_version": sklearn.__version__,
         "dataset": {

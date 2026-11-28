@@ -3,7 +3,13 @@
     python scripts/evaluate.py --phish data/eval/nazario/phishing-2024.mbox \\
         --benign data/eval/spamassassin/20030228_easy_ham.tar.bz2 \\
         --stress data/eval/spamassassin/20030228_hard_ham.tar.bz2 \\
-        [--limit 500] [--out docs/eval/results.json]
+        [--limit 500] [--out docs/eval/results.json] [--ml-policy full]
+
+``--ml-policy`` measures the Phase 6 per-email ML steps one at a time: ``urls`` (v0.5.0: every
+URL is a test), ``domains`` (step 1: one test per registered domain), ``skip-sender`` (step 2 as
+briefed: + skip ESP trackers and the DMARC-passing sender's own org), ``skip-trackers`` (step 2
+as shipped: trackers only), ``full`` (step 3: + only ``t_strict`` counts in link-heavy mail;
+the shipped default), ``full-sender`` (step 3 with the sender-org skip).
 
 Corpora are real, UNTRUSTED email (the phishing set contains live malicious links). They are
 read in memory only (mbox via ``mailbox``, SpamAssassin ``.tar.bz2`` via ``tarfile``): nothing
@@ -25,6 +31,14 @@ from pathlib import Path
 from typing import Any
 
 SEED = 1337
+POLICIES = {  # MlPolicy(per_domain, skip_trackers, skip_sender_org, strict_for_link_heavy)
+    "urls": (False, False, False, False),
+    "domains": (True, False, False, False),
+    "skip-sender": (True, True, True, False),
+    "skip-trackers": (True, True, False, False),
+    "full": (True, True, False, True),
+    "full-sender": (True, True, True, True),
+}
 RANK = {"clean": 0, "suspicious": 1, "malicious": 2}
 
 
@@ -119,9 +133,14 @@ def main(argv: list[str]) -> int:
         help="always on: evaluation never uses threat intel",
     )
     parser.add_argument("--out", type=Path, default=Path("docs/eval/results.json"))
+    parser.add_argument("--ml-policy", choices=sorted(POLICIES), default="full")
+    parser.add_argument("--only-ml", action="store_true", help="skip the without-ML run")
     args = parser.parse_args(argv)  # fmt: skip
 
+    from phishlens.ml import score as ml_score
     from phishlens.ml.predict import try_load_model
+
+    ml_score.POLICY = ml_score.MlPolicy(*POLICIES[args.ml_policy])
 
     model, note = try_load_model()
     if model is None:
@@ -133,9 +152,11 @@ def main(argv: list[str]) -> int:
         "limit": args.limit,
         "seed": SEED,
         "model_version": model.version if model else None,
+        "ml_policy": args.ml_policy,
         "runs": {},
     }
-    for label, use_model in (("without_ml", None), ("with_ml", model)):
+    plan = [("without_ml", None), ("with_ml", model)]
+    for label, use_model in plan[1:] if args.only_ml else plan:
         runs = {name: run(msgs, use_model) for name, msgs in sets.items()}
         results["runs"][label] = {
             "sets": runs,

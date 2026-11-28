@@ -49,6 +49,7 @@ class LoadedModel:
     t_high: float
     t_medium: float
     notes: list[str] = field(default_factory=list)
+    t_strict: float = 1.0  # link-heavy emails (Phase 6); older manifests: = t_high
 
     @property
     def version(self) -> str:
@@ -132,6 +133,9 @@ def load_model(path: Path | None = None, *, trust: bool = False) -> LoadedModel:
         feature_names=names,
         t_high=float(thresholds["high"]),
         t_medium=float(thresholds["medium"]),
+        t_strict=max(
+            float(thresholds["high"]), float(thresholds.get("strict", thresholds["high"]))
+        ),
     )
     if path is not None:
         loaded.notes.append(UNTRUSTED_WARNING)

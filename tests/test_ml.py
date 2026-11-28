@@ -18,13 +18,15 @@ from phishlens.cli import app  # noqa: E402
 from phishlens.detectors import load_context  # noqa: E402
 from phishlens.detectors.findings import make_finding  # noqa: E402
 from phishlens.ml import predict  # noqa: E402
+from phishlens.ml import score as ml_score  # noqa: E402
 from phishlens.ml.predict import (  # noqa: E402
     NOT_INSTALLED,
     ModelUnavailable,
+    bundled_dir,
     load_model,
     try_load_model,
 )
-from phishlens.ml.score import MAX_ML_URLS, score_email  # noqa: E402
+from phishlens.ml.score import MAX_ML_URLS, STRICT_MIN_DOMAINS, score_email  # noqa: E402
 from phishlens.ml.train import (  # noqa: E402
     TrainConfig,
     _threshold_at_fpr,
@@ -35,7 +37,7 @@ from phishlens.ml.train import (  # noqa: E402
 from phishlens.models import ParsedEmail  # noqa: E402
 from phishlens.scoring.engine import score_findings  # noqa: E402
 from phishlens.scoring.weights import default_weights  # noqa: E402
-from tests.conftest import make_email, url  # noqa: E402
+from tests.conftest import auth, make_email, url  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "data" / "sample_urls.csv"
@@ -196,9 +198,9 @@ def test_ml_weights_per_band_and_diminishing_returns() -> None:
 
 def test_ml_url_cap_and_skips() -> None:
     model = load_model()
-    many = make_email(urls=[url(f"https://site{i}.example.net/") for i in range(80)])
+    many = make_email(urls=[url(f"https://site{i}-shop.example/") for i in range(80)])
     section, _ = score_email(many, [], load_context(), model)
-    assert len(section["scored"]) == MAX_ML_URLS
+    assert len(section["scored"]) == section["scored_domains"] == MAX_ML_URLS
     skipped = make_email(urls=[url("https://www.google.com/x"), url("https://x.example.net/a.png",
                                                                     "html_img")])  # fmt: skip
     assert score_email(skipped, [], load_context(), model)[0]["scored"] == []
@@ -292,3 +294,74 @@ def test_train_with_ham_check(tmp_path: Path) -> None:
                      log=lambda m: None)  # fmt: skip
     assert manifest["cross_dataset"]["ham_urls"] >= 3
     assert all("high" in v["ham_fpr"] for v in manifest["metrics"].values())
+
+
+# ------------------------------------------------------------- Phase 6: per-email control
+
+
+PHISHY = "https://secure-login.paypa1-account.com/verify"
+
+
+def test_one_score_per_registered_domain() -> None:
+    model = load_model()
+    links = [url(f"https://a{i}.paypa1-account.com/verify?id={i}") for i in range(40)]
+    section, findings = score_email(make_email(urls=links), [], load_context(), model)
+    assert section["scored_domains"] == 1
+    (scored,) = section["scored"]
+    assert scored["domain"] == "paypa1-account.com"
+    assert len(findings) <= 1  # 40 links to one domain are one test
+
+
+def test_trackers_skipped_and_sender_org_kept_by_default() -> None:
+    model = load_model()
+    links = [url("https://www.example.com/news"), url("https://u1.sendgrid.net/ls/click?x=1")]
+    section, _ = score_email(make_email(urls=links), [], load_context(), model)
+    assert [s["domain"] for s in section["scored"]] == ["example.com"]  # DMARC pass != safe
+    assert section["skipped_domains"] == {"sender_org": 0, "esp_tracker": 1}
+
+
+def test_optional_sender_org_skip_needs_dmarc_pass(monkeypatch: pytest.MonkeyPatch) -> None:
+    model = load_model()
+    monkeypatch.setattr(ml_score, "POLICY", ml_score.MlPolicy(skip_sender_org=True))
+    links = [url("https://www.example.com/news"), url("https://u1.sendgrid.net/ls/click?x=1")]
+    section, _ = score_email(make_email(urls=links), [], load_context(), model)
+    assert section["scored"] == []
+    assert section["skipped_domains"] == {"sender_org": 1, "esp_tracker": 1}
+    failing = make_email(urls=links, auth=auth(dmarc="fail"))
+    section, _ = score_email(failing, [], load_context(), model)
+    assert [s["domain"] for s in section["scored"]] == ["example.com"]
+    assert section["skipped_domains"] == {"sender_org": 0, "esp_tracker": 1}
+
+
+def test_strict_threshold_for_link_heavy_mail(monkeypatch: pytest.MonkeyPatch) -> None:
+    model = load_model()
+    assert model.t_high < model.t_strict <= 1
+    monkeypatch.setattr(model, "t_strict", 0.999)  # make the effect deterministic
+    few = make_email(urls=[url(PHISHY)])
+    _, alone = score_email(few, [], load_context(), model)
+    fillers = [url(f"https://news{i}-portal.example/") for i in range(STRICT_MIN_DOMAINS)]
+    heavy = make_email(urls=[url(PHISHY), *fillers])
+    section, crowd = score_email(heavy, [], load_context(), model)
+    assert section["strict_applied"] and section["scored_domains"] == STRICT_MIN_DOMAINS + 1
+    assert any(f.severity == "high" for f in alone)
+    assert crowd == []  # below t_strict in a link-heavy email: recorded, no finding
+    row = next(s for s in section["scored"] if s["domain"] == "paypa1-account.com")
+    assert row["band"] == "low"
+    monkeypatch.setattr(model, "t_strict", 0.5)
+    _, crowd = score_email(heavy, [], load_context(), model)
+    hit = next(f for f in crowd if "paypa1-account" in f.evidence)
+    assert hit.severity == "high" and "strict threshold" in hit.evidence
+
+
+def test_policy_switches_restore_v050_behaviour(monkeypatch: pytest.MonkeyPatch) -> None:
+    model = load_model()
+    monkeypatch.setattr(ml_score, "POLICY", ml_score.MlPolicy(False, False, False, False))
+    links = [url(f"https://a{i}.paypa1-account.com/x") for i in range(3)]
+    section, _ = score_email(make_email(urls=links), [], load_context(), model)
+    assert len(section["scored"]) == 3 and not section["strict_applied"]
+
+
+def test_manifest_strict_threshold_policy() -> None:
+    manifest = json.loads((bundled_dir() / "url_model.manifest.json").read_text("utf-8"))
+    assert manifest["thresholds"]["high"] <= manifest["thresholds"]["strict"] <= 1
+    assert "0.2%" in manifest["threshold_policy"]["strict"]
