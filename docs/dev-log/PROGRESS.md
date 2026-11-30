@@ -325,7 +325,18 @@ Phase 3: the abuse.ch half of the live smoke test (Mohamed will say "done" if he
 - **CI installs pyzbar + Pillow + libzbar0** in the test job so the quishing sample and its
   example report are identical locally and in CI.
 - **Not done here:** demo GIF (`vhs` not available on Windows here; `docs/demo.tape` committed
-  for vhs or ScreenToGif), repo social preview upload (PNG generated), push.
+  for vhs or ScreenToGif), repo social preview upload (PNG generated; GitHub has no API for it).
+- **First CI run on GitHub (2026-11-30) found three environment-only issues**, all fixed:
+  - Dockerfile `useradd` step had a literal `\n` instead of a line continuation.
+  - The QR PNG in sample 03 was not byte-identical across OSes (Pillow's bundled zlib differs
+    between the Windows and Linux wheels). `make_samples.py` now writes the PNG itself with
+    stored (level 0) deflate; the image decodes the same and the verdict is unchanged (78).
+  - Typer forces terminal rendering when `GITHUB_ACTIONS` is set, which garbled `--help` in
+    CliRunner. `tests/conftest.py` sets `_TYPER_FORCE_DISABLE_TERMINAL`.
+- **Byte-exact example reports need numpy >= 2.5.** On Python 3.11 the newest numpy is 2.4,
+  under which the model's probabilities shift in the 3rd decimal (0.1725 → 0.1691 for the
+  newsletter link; no band or verdict changes). The example check is skipped on 3.11 in CI and
+  in `test_examples.py`; it still runs on 3.12.
 
 ## Open questions
 <!-- things that need Mohamed or the planner -->
