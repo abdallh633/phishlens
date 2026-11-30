@@ -7,12 +7,12 @@
 - [x] Phase 3 — Threat intel (VirusTotal, URLhaus, cache, rate limit) — VT smoke-tested live; abuse.ch live test pending a key
 - [x] Phase 4 — Scoring + reports (JSON / MD / HTML) — v0.4.0
 - [x] Phase 5 — ML URL classifier + real-world evaluation — v0.5.0
-- [x] Phase 6 — Ship it (samples, case studies, README, Docker, v1.0.0) — v1.0.0, not pushed yet
+- [x] Phase 6 — Ship it (samples, case studies, README, Docker, v1.0.0) — v1.0.0, published 2026-11-30
 - [ ] Phase 7 — Stretch (optional)
 
 ## Current phase
-Phase 6 complete: v1.0.0 committed and tagged on branch `phase-6/ship-v1`. **Not pushed:**
-waiting for Mohamed's go-ahead (exact commands in docs/dev-log/HANDOFF.md). Still pending from
+Phase 6 complete and **published**: https://github.com/abdallh633/phishlens, release v1.0.0,
+CI and CodeQL green on `main` (details in docs/dev-log/HANDOFF.md). Still pending from
 Phase 3: the abuse.ch half of the live smoke test (Mohamed will say "done" if he adds the key).
 
 ## Session log
@@ -57,7 +57,12 @@ Phase 3: the abuse.ch half of the live smoke test (Mohamed will say "done" if he
   3 case studies (one with live VirusTotal), final README, Docker image + CI jobs, CodeQL,
   Dependabot, pip-audit, bandit, SECURITY/CONTRIBUTING, issue templates, gitleaks history
   scan (clean), fresh-clone timing, `[train]` extra, release notes, dev-log move; v1.0.0.
-  847 tests, 98% coverage. Work is on branch `phase-6/ship-v1`, not pushed.
+  847 tests, 98% coverage. Work is on branch `phase-6/ship-v1`, merged to `main`.
+- 2026-11-30 — README rewritten in plain language. Created the public GitHub repo, pushed
+  `main` + tags, published the v1.0.0 release (wheel + sdist), added topics, enabled private
+  vulnerability reporting. Fixed three CI-only issues (Dockerfile, QR PNG bytes, Typer in
+  Actions) and skipped the byte-exact example check on numpy < 2.5. CI + CodeQL green;
+  Docker image 678 MB; Linux fresh install 15 s.
 
 ## Decisions & deviations
 <!-- Claude Code: record any change from PLAN.md with the reason -->

@@ -120,41 +120,38 @@ All are in PROGRESS.md under "Decisions & deviations → Phase 6". The main ones
 - The fresh-clone check is under 2 min only for the core install on this machine (see above).
 
 ## Known issues / TODOs
-- **For Mohamed:**
-  - **Docker image size:** read it from the CI `docker` job ("Image size" step) after the
-    first push. Docker isn't installed on this machine.
-  - **Demo GIF:** `vhs` isn't available here. Either run `vhs docs/demo.tape` (Linux/macOS or
-    WSL), or record with ScreenToGif following the tape's steps, and save it as
-    `docs/images/demo.gif`. Then swap the README's top image for the GIF.
+- **For Mohamed (GitHub has no API for these):**
   - **Social preview:** upload `docs/images/social-preview.png` in GitHub → Settings →
     General → Social preview.
-  - **README badges:** replace `OWNER` with your GitHub username. A one-liner is in the push
-    commands.
-  - **Private vulnerability reporting:** enable it under Settings → Code security, as
-    `SECURITY.md` refers to it.
+  - **Demo GIF:** `vhs` isn't available here. Run `vhs docs/demo.tape` (Linux/macOS or WSL),
+    or record with ScreenToGif following the tape, save as `docs/images/demo.gif`, and swap
+    the README's top image for it.
+  - **Dependabot PRs** #1–#3 (actions/checkout 4→7, actions/setup-python 5→7,
+    github/codeql-action 3→4) are open; review and merge once their CI is green.
 - **abuse.ch live smoke test still pending** (needs a key; mocked tests cover it).
 - Keyword rules can be dodged by obfuscated wording (`passvvord`, soft hyphens), as case study
   03 shows. This is on the roadmap rather than tuned on that one email.
 - For internal impersonation, the "report to the brand's abuse contact" action isn't quite
   right (case study 03).
 - The ML model on abused hosting scores the platform, not the subdomain (documented).
+- Example reports are byte-exact only with numpy >= 2.5, so that check is skipped on Python
+  3.11 (see PROGRESS.md).
 
-## Push commands (run only with Mohamed's go-ahead)
-
-`gh` isn't installed here: `winget install GitHub.cli`, then `gh auth login`.
-
-```powershell
-cd C:\Users\abdal\Documents\phishlens
-git switch main
-git merge --ff-only phase-6/ship-v1          # main fast-forwards to the tagged release commit
-# README / release-notes badge placeholders → your GitHub username (one commit on top of the tag is fine):
-#   (Get-Content README.md) -replace 'OWNER','<your-username>' | Set-Content -Encoding utf8 README.md
-gh repo create phishlens --public --source . --remote origin --description "Explainable phishing email triage: header/URL/attachment/QR analysis, threat intel, ML URL model, ATT&CK-mapped findings"
-git push -u origin main --tags
-gh release create v1.0.0 dist/phishlens-1.0.0-py3-none-any.whl dist/phishlens-1.0.0.tar.gz --title "PhishLens v1.0.0" --notes-file docs/release-notes/v1.0.0.md
-gh repo edit --add-topic phishing,email-security,threat-intelligence,soc,dfir,python,virustotal,machine-learning,mitre-attack,blue-team
-gh run watch                                  # confirm CI (test, security, docker, fresh-install) and CodeQL go green
-```
+## Published (2026-11-30)
+- Repo: https://github.com/abdallh633/phishlens (public, 10 topics, private vulnerability
+  reporting enabled). `main` and tags v0.4.0, v0.5.0, v1.0.0 pushed.
+- Release: https://github.com/abdallh633/phishlens/releases/tag/v1.0.0 with the wheel and
+  sdist. Both were rebuilt from `main` after the README rewrite; no file under `src/` or
+  `pyproject.toml` changed since the tag. Secret scans were clean before pushing (47 commits)
+  and on the rebuilt `dist/`.
+- **CI on `main` is green** (test 3.11 + 3.12, security, docker, fresh-install), and so is
+  **CodeQL**. The first run found three environment-only issues, fixed in follow-up commits
+  (Dockerfile line continuation, OS-independent QR PNG, Typer's forced terminal in Actions);
+  see PROGRESS.md.
+- **Docker image:** 678 MB (`python:3.12-slim` + libmagic/libzbar + numpy/scipy/scikit-learn).
+- **Fresh install on Linux CI** (new venv, no pip cache, `pip install ".[ml]"`, analyze a
+  sample): **15 s**, so the < 2 min target holds there.
+- README rewritten in plain, beginner-friendly language (same facts and links).
 
 ## Questions for the planner
 - Should the sender-org ML skip come back once there's a modern, DMARC-era benign corpus to
