@@ -9,12 +9,12 @@ to trust a black box.
 
 And it's safe: PhishLens **never clicks a link and never opens an attachment.**
 
-[![CI](https://github.com/OWNER/phishlens/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/phishlens/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/OWNER/phishlens/actions/workflows/codeql.yml/badge.svg)](https://github.com/OWNER/phishlens/actions/workflows/codeql.yml)
+[![CI](https://github.com/abdallh633/phishlens/actions/workflows/ci.yml/badge.svg)](https://github.com/abdallh633/phishlens/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/abdallh633/phishlens/actions/workflows/codeql.yml/badge.svg)](https://github.com/abdallh633/phishlens/actions/workflows/codeql.yml)
 ![coverage](https://img.shields.io/badge/coverage-98%25-brightgreen)
 ![python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![release](https://img.shields.io/github/v/release/OWNER/phishlens)](https://github.com/OWNER/phishlens/releases)
+[![release](https://img.shields.io/github/v/release/abdallh633/phishlens)](https://github.com/abdallh633/phishlens/releases)
 
 ![PhishLens checking a fake Microsoft 365 email](docs/images/terminal.png)
 
@@ -30,8 +30,8 @@ And it's safe: PhishLens **never clicks a link and never opens an attachment.**
 You need Python 3.11 or newer.
 
 ```bash
-pip install "phishlens[ml] @ git+https://github.com/OWNER/phishlens"
-git clone https://github.com/OWNER/phishlens && cd phishlens
+pip install "phishlens[ml] @ git+https://github.com/abdallh633/phishlens"
+git clone https://github.com/abdallh633/phishlens && cd phishlens
 phishlens analyze samples/01_m365_credential_harvest.eml --offline
 ```
 
