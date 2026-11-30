@@ -1,6 +1,14 @@
 from __future__ import annotations
 
-import socket
+import os
+
+# Typer forces "terminal" rendering when GITHUB_ACTIONS is set, which pads and truncates
+# `--help` output in CliRunner. Disable it before typer.rich_utils is imported, so the
+# help-text assertions behave the same locally and in CI.
+os.environ["_TYPER_FORCE_DISABLE_TERMINAL"] = "1"
+os.environ.setdefault("TERMINAL_WIDTH", "120")
+
+import socket  # noqa: E402
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from email import policy
