@@ -29,7 +29,8 @@ COPY --from=build /wheels /wheels
 RUN whl="$(ls /wheels/phishlens-*.whl)" \
  && pip install --no-cache-dir "${whl}[full,ml]" \
  && rm -rf /wheels
-RUN useradd --uid "${PHISHLENS_UID}" --create-home --shell /usr/sbin/nologin phishlens \n && mkdir -p /data && chown phishlens:phishlens /data
+RUN useradd --uid "${PHISHLENS_UID}" --create-home --shell /usr/sbin/nologin phishlens \
+ && mkdir -p /data && chown phishlens:phishlens /data
 USER phishlens
 WORKDIR /data
 ENTRYPOINT ["phishlens"]
