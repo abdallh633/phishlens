@@ -10,6 +10,7 @@ fixtures change.
 
 from __future__ import annotations
 
+import difflib
 import os
 import sys
 from pathlib import Path
@@ -61,6 +62,13 @@ def main(argv: list[str]) -> int:
         ]
         if stale:
             print(f"stale examples: {', '.join(stale)} — run python scripts/gen_examples.py")
+            for name in stale:  # show what changed, so a CI-only difference can be diagnosed
+                target = OUTPUT / name
+                old = target.read_text(encoding="utf-8") if target.exists() else ""
+                diff = difflib.unified_diff(
+                    old.splitlines(), files[name].splitlines(), name, f"{name} (now)", lineterm=""
+                )
+                print("\n".join(list(diff)[:60]))
             return 1
         print(f"{OUTPUT} is up to date ({len(files)} files)")
         return 0
