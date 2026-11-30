@@ -184,10 +184,10 @@
       "filename": "enroll.png",
       "content_type_declared": "image/png",
       "content_type_detected": "image/png",
-      "size": 672,
-      "md5": "182303fe60959451c6846b62b30183ce",
-      "sha1": "b29516d63f955f061554ae0214dd0a6df1e78952",
-      "sha256": "49dfa012d4f631fc767cbd7fbc08790aa41b11b1e437dcef06811f2a700d48ac",
+      "size": 7940,
+      "md5": "3bf02e5f2fa0003523e9f25d2a84512f",
+      "sha1": "844deb8df49939bb9293457c7b9be554568de74d",
+      "sha256": "dbee105eff49dd947b72313059344a0c9a08b7818ce4487bf71dcd90bc7668aa",
       "flags": [],
       "details": {}
     }
@@ -206,8 +206,8 @@
   "iocs": [
     {
       "type": "sha256",
-      "value": "49dfa012d4f631fc767cbd7fbc08790aa41b11b1e437dcef06811f2a700d48ac",
-      "defanged": "enroll.png (sha256 49dfa012…48ac)",
+      "value": "dbee105eff49dd947b72313059344a0c9a08b7818ce4487bf71dcd90bc7668aa",
+      "defanged": "enroll.png (sha256 dbee105e…68aa)",
       "origin": "attachment",
       "filename": "enroll.png",
       "related_findings": [],

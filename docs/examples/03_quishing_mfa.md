@@ -79,7 +79,7 @@ _Model url-hgb\_domain-20261126 · thresholds high 0.69 / medium 0.51 · one sco
 
 | Name | Declared | Detected | Size | SHA-256 | Flags |
 |---|---|---|---|---|---|
-| enroll.png | image/png | image/png | 672 | 49dfa012d4f631fc767cbd7fbc08790aa41b11b1e437dcef06811f2a700d48ac | — |
+| enroll.png | image/png | image/png | 7,940 | dbee105eff49dd947b72313059344a0c9a08b7818ce4487bf71dcd90bc7668aa | — |
 
 ### Received hops
 
@@ -91,7 +91,7 @@ _Model url-hgb\_domain-20261126 · thresholds high 0.69 / medium 0.51 · one sco
 
 | IOC (defanged) | Type | Origin | Related findings | Intel |
 |---|---|---|---|---|
-| enroll.png \(sha256 49dfa012…48ac\) | sha256 | attachment | — | not\_checked |
+| enroll.png \(sha256 dbee105e…68aa\) | sha256 | attachment | — | not\_checked |
 | hxxps://mfa-reenroll-example\[.\]pages\[.\]dev/m365/enroll?u=victim%40example.com | url | qr\_code | URL\_ABUSED\_HOSTING, URL\_QR\_CODE | not\_checked |
 | example\[.\]net | domain | from | HDR\_DISPLAYNAME\_SPOOF, URL\_QR\_CODE | not\_checked |
 

@@ -18,8 +18,9 @@ from __future__ import annotations
 
 import argparse
 import base64
-import io
+import struct
 import sys
+import zlib
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[1] / "samples"
@@ -220,15 +221,38 @@ Northwind Facility Services</span></p>""",
 QR_URL = "https://mfa-reenroll-example.pages.dev/m365/enroll?u=victim%40example.com"
 
 
-def qr_png(data: str) -> bytes:
+def qr_png(data: str, box: int = 6, border: int = 2) -> bytes:
+    """A 1-bit greyscale PNG of the QR code, byte-identical on every OS and library version.
+
+    ``qrcode`` only builds the module matrix. The PNG is written here with *stored* (level 0)
+    deflate blocks, because Pillow's compressed output depends on the zlib build it ships with
+    (it differed between Windows and Linux wheels, which made ``--check`` fail in CI).
+    """
     import qrcode
 
-    qr = qrcode.QRCode(border=2, box_size=6)
+    qr = qrcode.QRCode(border=border)
     qr.add_data(data)
     qr.make(fit=True)
-    buf = io.BytesIO()
-    qr.make_image(fill_color="black", back_color="white").save(buf, format="PNG")
-    return buf.getvalue()
+    matrix = qr.get_matrix()  # includes the border, True = dark module
+    width = len(matrix) * box
+    raw = bytearray()
+    for row in matrix:
+        bits = "".join(("0" if dark else "1") * box for dark in row)  # 0 = black
+        bits += "0" * (-len(bits) % 8)
+        line = b"\x00" + int(bits, 2).to_bytes(len(bits) // 8, "big")  # filter type 0
+        raw += line * box
+
+    def chunk(kind: bytes, payload: bytes) -> bytes:
+        body = kind + payload
+        return struct.pack(">I", len(payload)) + body + struct.pack(">I", zlib.crc32(body))
+
+    header = struct.pack(">IIBBBBB", width, width, 1, 0, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", header)
+        + chunk(b"IDAT", zlib.compress(bytes(raw), 0))
+        + chunk(b"IEND", b"")
+    )
 
 
 def sample_03() -> str:
