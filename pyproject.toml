@@ -36,7 +36,7 @@ full = [
     "oletools>=0.60",
     "pyzbar>=0.1.9",
     "Pillow>=10.0",
-    "dkimpy>=1.1",
+    "dkimpy>=1.1.8",
 ]
 ml = [
     "scikit-learn>=1.9,<1.10",  # the bundled model is version-checked at major.minor
