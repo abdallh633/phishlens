@@ -6,7 +6,7 @@
 # API keys are never baked into the image: pass them at run time (--env-file / -e).
 
 # ---- build stage: build the wheel (no compilers needed in the final image)
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1
 WORKDIR /src
 COPY pyproject.toml README.md LICENSE ./
@@ -14,7 +14,7 @@ COPY src ./src
 RUN pip wheel --no-deps --wheel-dir /wheels .
 
 # ---- runtime stage
-FROM python:3.12-slim
+FROM python:3.15-slim
 ARG PHISHLENS_UID=10001
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PYTHONDONTWRITEBYTECODE=1 \
